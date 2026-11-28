@@ -630,7 +630,7 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
 #ut .wst{display:flex;gap:8px;justify-content:center;margin-bottom:12px}#ut .wst div{background:rgba(255,255,255,.06);border-radius:10px;padding:6px 10px;font-size:11px;color:#94a3b8}#ut .wst b{display:block;font-size:20px;color:#fff}
 @media (max-width:760px){#ut .ust{min-width:0;padding:5px 9px}#ut .ust b{font-size:18px}#ut .ubtn{margin-left:0;width:100%}#ut .ubtn button{flex:1;padding:9px 6px}}
 </style>
-</head>
+<style id="noSel">html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable],[contenteditable] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}</style></head>
 <body>
 <div class="wrap">
   <span class="pill"><i></i>Game Parlor &#xb7; Untangle</span>

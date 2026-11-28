@@ -615,7 +615,7 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
 .hst h4{margin:0 0 4px;display:flex;justify-content:space-between;font-size:14px}.hst h4 b{font-size:18px}.hst p{margin:2px 0;font-size:13px;color:#cbd5e1}.hst small{color:#94a3b8}
 @media (max-width:760px){.sp .tslot{width:56px;height:78px}.sp .tslot.w{transform:translate(-125%,-50%) rotate(-8deg)}.sp .tslot.e{transform:translate(25%,-50%) rotate(8deg)}.sp .tslot.n{transform:translate(-50%,-105%)}.sp .tslot.s{transform:translate(-50%,5%)}.sp .seat.w,.sp .seat.e{padding:4px}#felt.sp{grid-template-columns:.8fr 1.4fr .8fr;padding:8px}.sp .face{width:46px;height:46px}.sp .score{font-size:11px}.sp .score b{font-size:17px}.sp .hc{margin-left:calc(var(--cw)*-.62)}.sp .trick{min-height:250px}.sp .mini{display:none}}
 </style>
-</head>
+<style id="noSel">html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable],[contenteditable] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}</style></head>
 <body>
 <div class="wrap">
   <span class="pill"><i></i>Game Parlor &#xb7; Spades</span>

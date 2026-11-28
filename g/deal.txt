@@ -481,7 +481,7 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
 .pnote{display:inline-block;margin-top:6px;opacity:.75;font-size:.9em}
 .mode{margin-left:auto;margin-right:12px;font:800 11px Inter,sans-serif;letter-spacing:.06em;border-radius:6px;padding:3px 8px}.mode:empty{display:none}.mode.prac{background:rgba(255,255,255,.12);color:#e5e7eb}.mode.real{background:#16a34a;color:#fff}
 </style>
-</head>
+<style id="noSel">html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable],[contenteditable] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}</style></head>
 <body>
 <div class="wrap">
   <span class="pill"><i></i>Arcade &#xb7; Game Parlor &#xb7; Game Shows</span>

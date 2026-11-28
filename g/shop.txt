@@ -449,7 +449,7 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),inset 0 2px 2px rgba(255,255,255,.45),0 2px 0 rgba(0,0,0,.45),0 3px 5px rgba(0,0,0,.4)!important;border:0!important}
 .chipi.g{--cc:#0f9d58}.chipi.n{--cc:#1f2937}.chipi.r{--cc:#c81e1e}
 </style>
-</head>
+<style id="noSel">html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable],[contenteditable] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}</style></head>
 <body>
 <div class="wrap">
   <span class="pill"><i></i>Arcade &#xb7; Card Shop</span>

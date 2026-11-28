@@ -737,7 +737,7 @@ html,html.fs{overflow-y:auto!important;overflow-x:hidden!important;height:auto!i
 .slate .retry{margin-top:6px;font:800 13.5px Inter;color:#1a1206;background:linear-gradient(180deg,#fde68a,#d6a73a);border:0;border-radius:999px;padding:9px 16px;cursor:pointer;pointer-events:auto}
 
 </style>
-</head>
+<style id="noSel">html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable],[contenteditable] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}</style></head>
 <body>
 <div class="tvapp" id="app">
   <header class="top">

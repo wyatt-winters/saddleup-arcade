@@ -636,7 +636,7 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
 #bob{filter:drop-shadow(0 0 4px rgba(255,255,255,.5))}
 
 </style>
-</head>
+<style id="noSel">html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,select,[contenteditable],[contenteditable] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}</style></head>
 <body>
 <div class="wrap">
   <span class="pill"><i></i>Game Parlor &#xb7; Fishing Hole</span>
