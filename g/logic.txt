@@ -57,7 +57,7 @@ html.fs #felt{flex:1;min-height:0;overflow:auto;padding-top:46px}
 .lgrid th.ch div{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;padding:4px 0;margin:0 auto;max-height:calc(var(--c)*3.1);overflow:hidden;text-overflow:ellipsis}
 .lgrid th.cat{font:900 10.5px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#7c4a14;padding:2px 0 4px;text-align:center;border-bottom:2px solid #7c4a14}
 .lgrid th.rh{text-align:right;padding:0 8px 0 4px;white-space:nowrap;height:var(--c);max-width:130px;overflow:hidden;text-overflow:ellipsis}
-.lgrid th.rcat{writing-mode:vertical-rl;transform:rotate(180deg);font:900 10.5px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#7c4a14;padding:0 3px;border-left:2px solid #7c4a14;text-align:center}
+@media (max-width:480px){.tools{gap:6px;width:100%}.tools .seg{display:flex;width:100%}.tools .seg button{flex:1;padding:7px 4px!important}.tools .clock{flex:1}.tools .sm{flex:1}}.lgrid th.rcat{position:relative;width:20px;min-width:20px;padding:0;border-left:2px solid #7c4a14}.lgrid th.rcat div{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font:900 10.5px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#7c4a14;white-space:nowrap;overflow:hidden}
 .lgrid td{width:var(--c);height:var(--c);padding:0;border:1px solid #b9a47f;text-align:center;cursor:pointer;font:900 calc(var(--c)*.5) Inter,sans-serif;background:#fffaf0;transition:background .12s}
 .lgrid td:hover{background:#fdf0cf}
 .lgrid td.x{color:#b91c1c}.lgrid td.o{color:#047857}
@@ -603,7 +603,7 @@ function pairs(r,c){return r===0||c<r;}
 function render(){var k=PZ.k,n=PZ.n,C=PZ.C,cols=[];for(var c=1;c<k;c++)cols.push(c);var h='<tr><th></th><th></th>';
   cols.forEach(function(c){h+='<th class="cat" colspan="'+n+'">'+esc(C[c].name)+'</th>';});h+='</tr><tr><th></th><th></th>';
   cols.forEach(function(c){C[c].items.forEach(function(it,j){h+='<th class="ch" data-c="'+c+'" data-j="'+j+'"><div>'+esc(it)+'</div></th>';});});h+='</tr>';
-  blocks().forEach(function(r,bi){C[r].items.forEach(function(it,i){h+='<tr>'+(i===0?'<th class="rcat" rowspan="'+n+'">'+esc(C[r].name)+'</th>':'')+'<th class="rh" data-r="'+r+'" data-i="'+i+'">'+esc(it)+'</th>';
+  blocks().forEach(function(r,bi){C[r].items.forEach(function(it,i){h+='<tr>'+(i===0?'<th class="rcat" rowspan="'+n+'"><div>'+esc(C[r].name)+'</div></th>':'')+'<th class="rh" data-r="'+r+'" data-i="'+i+'">'+esc(it)+'</th>';
       cols.forEach(function(c,ci){for(var j=0;j<n;j++){var cls=(j===0&&ci>0?' bl':'')+(i===0&&bi>0?' bt':'');
         h+=pairs(r,c)?'<td class="'+cls.trim()+'" data-a="'+r+'" data-b="'+c+'" data-i="'+i+'" data-j="'+j+'"></td>':'<td class="gap'+cls+'"></td>';}});h+='</tr>';});});
   $('lgrid').innerHTML=h;
