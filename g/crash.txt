@@ -2147,5 +2147,72 @@ window.__crash_dbg={
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 <\u002fscript>
+<script>
+/* ===== Animated pictures: portraits breathe and sway, the room's light flickers, dust drifts, cards glint.
+   Pictures with a real clip in LV_CLIPS play the clip instead. Turned on from the theme menu (localStorage su_living). ===== */
+(function(){if(window.__lvInit)return;window.__lvInit=1;
+var LV_CLIPS=/*LVCLIPS*/{}/*LVCLIPS*/;
+var on=false,seen=new WeakSet(),cv=null,cx=null,raf=0,motes=[],t0=0,mo=null,scanT=null,reduce=false;
+try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+function css(){if(document.getElementById('lvCss'))return;var st=document.createElement('style');st.id='lvCss';st.textContent=
+ '@keyframes lvBreathe{0%,100%{transform:scale(1,1) rotate(0deg)}28%{transform:scale(1.012,1.022) rotate(.35deg)}55%{transform:scale(1.004,1.008) rotate(-.15deg)}78%{transform:scale(1.01,1.016) rotate(-.4deg)}}'+
+ '@keyframes lvDrift{0%,100%{transform:scale(1.03) translate(0,0)}33%{transform:scale(1.055) translate(-1.2%,-.8%)}66%{transform:scale(1.04) translate(1%,.6%)}}'+
+ '@keyframes lvGlint{0%,78%{transform:translateX(-120%) skewX(-18deg);opacity:0}84%{opacity:.55}96%,100%{transform:translateX(220%) skewX(-18deg);opacity:0}}'+
+ 'html.living .lv-p{animation:lvBreathe var(--lvd,6.5s) ease-in-out var(--lvo,0s) infinite;transform-origin:50% 90%;will-change:transform}'+
+ 'html.living .lv-s{animation:lvDrift var(--lvd,18s) ease-in-out var(--lvo,0s) infinite;transform-origin:50% 50%;will-change:transform}'+
+ 'html.living .lv-g{position:relative;overflow:hidden}'+
+ 'html.living .lv-g::after{content:"";position:absolute;top:-10%;bottom:-10%;left:0;width:35%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:lvGlint var(--lvg,9s) ease-in-out var(--lvo,0s) infinite;mix-blend-mode:soft-light;z-index:3}'+
+ 'video.lv-clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:1;border-radius:inherit}'+
+ '#lvCv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147482000}';
+ (document.head||document.documentElement).appendChild(st);}
+function bgUrl(el){var b=getComputedStyle(el).backgroundImage;if(!b||b==='none')return '';var m=b.match(/url\(["']?([^"')]+)["']?\)/);return m?m[1]:'';}
+function clipFor(u){if(!u)return null;var name=u.split('?')[0].split('/').pop().replace(/\.(webp|png|jpe?g)$/i,'');var path=u.split('/art/')[1];path=path?path.split('?')[0].replace(/\.(webp|png|jpe?g)$/i,''):'';return LV_CLIPS[path]||LV_CLIPS[name]||null;}
+function crowded(el){var p=el.parentElement;if(!p)return false;var n=0,c=p.children;for(var i=0;i<c.length&&n<6;i++)if(c[i].tagName===el.tagName&&c[i].className===el.className)n++;return n>=6;}
+function rnd(a,b){return a+Math.random()*(b-a);}
+function mark(el,kind){el.classList.add(kind);el.style.setProperty('--lvd',(kind==='lv-s'?rnd(16,24):rnd(5.2,8)).toFixed(1)+'s');el.style.setProperty('--lvo',(-rnd(0,8)).toFixed(1)+'s');}
+function addClip(el,src,poster){if(el.querySelector(':scope>video.lv-clip'))return;var v=document.createElement('video');v.className='lv-clip';v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');if(poster)v.poster=poster;v.src=src;
+  if(getComputedStyle(el).position==='static')el.style.position='relative';el.appendChild(v);var p=v.play();if(p&&p.catch)p.catch(function(){});}
+function scan(){if(!on)return;var all=document.querySelectorAll('img,div,span,i,figure,section,main');
+  for(var i=0;i<all.length;i++){var el=all[i];if(seen.has(el))continue;var r=el.getBoundingClientRect();var face=/(^|[\s_-])(av|ava|avatar|face|port|portrait|pic|seat|mug)([\s_-]|$)/i.test(String(el.className||'')+' '+(el.id||''))||!!(el.closest&&el.closest('.tcOv'));if(r.width<(face?28:56)||r.height<(face?28:56)){if(r.width>0)seen.add(el);continue;}seen.add(el);
+    if(el.closest('button.tab,.gi,.tabs,.cmenu,#lvCv,svg,canvas,input,textarea,select'))continue;
+    var isImg=el.tagName==='IMG',u=isImg?(el.currentSrc||el.src):bgUrl(el);if(!u||/^data:image\/svg/.test(u)||/gradient/.test(u))continue;
+    var clip=clipFor(u);
+    if(clip){if(isImg){var w=el.parentElement;if(w&&!w.querySelector(':scope>video.lv-clip')){if(getComputedStyle(w).position==='static')w.style.position='relative';addClip(w,clip,u);var vv=w.querySelector(':scope>video.lv-clip');if(vv){vv.style.inset='auto';vv.style.left=el.offsetLeft+'px';vv.style.top=el.offsetTop+'px';vv.style.width=el.offsetWidth+'px';vv.style.height=el.offsetHeight+'px';vv.style.borderRadius=getComputedStyle(el).borderRadius;}}}else addClip(el,clip,u);continue;}
+    if(crowded(el))continue;
+    var big=r.width*r.height>window.innerWidth*window.innerHeight*0.35;
+    if(isImg||el.children.length===0){mark(el,big?'lv-s':'lv-p');}
+    else if(big){/* a scene behind the UI: leave it still and let the light layer bring it to life */}
+    else if(r.width<520&&r.height<720)mark(el,'lv-p');
+    /* trading cards and portraits get an occasional glint */
+    var card=el.closest('.tc,.card,.tcCard,.cardart,.portrait');if(card&&!card.classList.contains('lv-g')){card.classList.add('lv-g');card.style.setProperty('--lvg',rnd(7,12).toFixed(1)+'s');card.style.setProperty('--lvo',(-rnd(0,9)).toFixed(1)+'s');}}}
+function queue(){clearTimeout(scanT);scanT=setTimeout(scan,700);}
+/* the light layer: warm lantern flicker at the edges and dust drifting up through the air */
+function layer(){if(cv)return;cv=document.createElement('canvas');cv.id='lvCv';cv.setAttribute('aria-hidden','true');(document.body||document.documentElement).appendChild(cv);cx=cv.getContext('2d');size();
+  motes=[];for(var i=0;i<34;i++)motes.push(newMote(true));t0=performance.now();loop();}
+function size(){if(!cv)return;var d=Math.min(1.5,window.devicePixelRatio||1);cv.width=Math.round(innerWidth*d);cv.height=Math.round(innerHeight*d);cx.setTransform(d,0,0,d,0,0);}
+function newMote(any){return {x:Math.random()*innerWidth,y:any?Math.random()*innerHeight:innerHeight+10,r:rnd(.6,2.1),v:rnd(6,18),a:rnd(.12,.42),ph:Math.random()*6.28,sw:rnd(8,26)};}
+function loop(){if(!on||!cv)return;var now=performance.now(),t=(now-t0)/1000,W=innerWidth,H=innerHeight;cx.clearRect(0,0,W,H);
+  /* lantern flicker: two soft warm pools that breathe at slightly different rhythms */
+  var f1=.06+.03*Math.sin(t*2.1)+.02*Math.sin(t*5.3+1)+.015*Math.sin(t*11.7),f2=.05+.03*Math.sin(t*1.7+2)+.02*Math.sin(t*6.1);
+  var g=cx.createRadialGradient(W*.12,H*.08,0,W*.12,H*.08,Math.max(W,H)*.55);g.addColorStop(0,'rgba(255,190,90,'+f1.toFixed(3)+')');g.addColorStop(1,'rgba(255,190,90,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  g=cx.createRadialGradient(W*.9,H*.15,0,W*.9,H*.15,Math.max(W,H)*.5);g.addColorStop(0,'rgba(255,170,70,'+f2.toFixed(3)+')');g.addColorStop(1,'rgba(255,170,70,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  /* dust */
+  var dt=Math.min(.05,(now-(loop.l||now))/1000);loop.l=now;
+  for(var i=0;i<motes.length;i++){var m=motes[i];m.y-=m.v*dt;m.ph+=dt*.8;var x=m.x+Math.sin(m.ph)*m.sw;if(m.y<-10){motes[i]=newMote(false);continue;}
+    cx.beginPath();cx.fillStyle='rgba(255,236,180,'+(m.a*(.6+.4*Math.sin(m.ph*2.3))).toFixed(3)+')';cx.arc(x,m.y,m.r,0,6.283);cx.fill();}
+  raf=requestAnimationFrame(loop);}
+function set(v){v=!!v&&!reduce;if(v===on)return;on=v;var h=document.documentElement;h.classList.toggle('living',on);
+  if(on){css();layer();scan();if(!mo){mo=new MutationObserver(queue);mo.observe(document.documentElement,{childList:true,subtree:true});}addEventListener('resize',size);}
+  else{cancelAnimationFrame(raf);if(cv){cv.remove();cv=null;}if(mo){mo.disconnect();mo=null;}[].forEach.call(document.querySelectorAll('video.lv-clip'),function(v){v.remove();});seen=new WeakSet();}}
+function read(){try{return localStorage.getItem('su_living')==='1';}catch(e){return false;}}
+addEventListener('message',function(e){var d=e.data;if(d&&d.arcade==='living')set(d.on);});
+addEventListener('storage',function(e){if(e.key==='su_living')set(read());});
+function boot(){set(read());}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+setInterval(function(){if(on&&!document.hidden)scan();},4000);
+window.__lv={set:set,on:function(){return on;},scan:scan};
+})();
+
+<\u002fscript>
 </body>
 </html>
