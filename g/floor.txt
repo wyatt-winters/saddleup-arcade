@@ -2321,7 +2321,7 @@ window.__floor_dbg={live:function(m){onLive(m);},tables:function(){var o={};for(
 <script>/* ===== Daily quests: one shared list, the same 7 picks for everyone each day =====
    Progress is written by the arcade shell (it hears every game), payouts are trading cards (cards_collect.js). */
 var SUQ=(function(){
-  var CASINO=['bj','holdem','bacc','war','craps','roul','slots','wheel','crash','derby','pool','backgammon','bingo','keno','bspins','vpoker','coach'];
+  var CASINO=['bj','holdem','bacc','war','tcp','craps','roul','slots','wheel','crash','derby','pool','backgammon','bingo','keno','bspins','vpoker','coach'];
   var PARLOR=['sol','spider','mines','gold','dominoes','mjsol','mahjong','cwar','spades','untangle','loop','fish','xword','wsearch','logic','jigsaw','flap','cross','chess','checkers','pdice','trail','wrangler','ironclads','sudoku','drop4','freecell','survey','pwheel'];
   /* t: e/m/h   g: a game id, 'casino', 'parlor' or 'any'   ev: open | bet | pay | over | win | spin | war | daub | play
      amt: count dollars instead of times   distinct: count different games */
@@ -2379,6 +2379,9 @@ var SUQ=(function(){
     ['cp2','m','Win 3 bets at Craps','craps','pay',3],
     ['wr2','m','Win 5 hands of Casino War','war','pay',5],
     ['wr3','m','Go to war at Casino War','war','war',1],
+    ['tc1','e','Play a hand of Three Card Poker','tcp','hand',1],
+    ['tc2','m','Win 5 hands of Three Card Poker','tcp','win',5],
+    ['tc3','h','Make a flush or better in Three Card Poker','tcp','flush',1],
     ['he2','m','Win a pot at Texas Hold\u2019em','holdem','pay',1],
     ['ca1','m','Wager $1,000 in the casino','casino','bet',1000,1],
     ['ca2','m','Collect $1,500 in casino payouts','casino','pay',1500,1],
