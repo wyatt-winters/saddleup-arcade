@@ -2297,7 +2297,7 @@ window.__floor_dbg={live:function(m){onLive(m);},tables:function(){var o={};for(
    Progress is written by the arcade shell (it hears every game), payouts are trading cards (cards_collect.js). */
 var SUQ=(function(){
   var CASINO=['bj','holdem','bacc','war','craps','roul','slots','wheel','crash','derby','pool','backgammon','bingo','keno','bspins','vpoker','coach'];
-  var PARLOR=['sol','spider','mines','gold','dominoes','mjsol','mahjong','cwar','spades','untangle','loop','fish','xword','wsearch','logic','jigsaw','chess','checkers','pdice','trail','wrangler','ironclads','sudoku','drop4','freecell','survey','pwheel'];
+  var PARLOR=['sol','spider','mines','gold','dominoes','mjsol','mahjong','cwar','spades','untangle','loop','fish','xword','wsearch','logic','jigsaw','flap','cross','chess','checkers','pdice','trail','wrangler','ironclads','sudoku','drop4','freecell','survey','pwheel'];
   /* t: e/m/h   g: a game id, 'casino', 'parlor' or 'any'   ev: open | bet | pay | over | win | spin | war | daub | play
      amt: count dollars instead of times   distinct: count different games */
   /* quests added later join the rotation from NEWDAY, so a day's picks never change mid-day */
@@ -2336,6 +2336,12 @@ var SUQ=(function(){
     ['lg3','h','Solve a logic puzzle with no help','logic','clean',1],
     ['jg1','e','Finish a jigsaw puzzle','jigsaw','solve',1],
     ['jg2','h','Finish a jigsaw with 96 or more pieces','jigsaw','big',1],
+    ['fl1','e','Play a round of Buzzard Flap','flap','over',1],
+    ['fl2','m','Fly through 10 gates in Buzzard Flap','flap','p10',1],
+    ['fl3','h','Fly through 25 gates in Buzzard Flap','flap','p25',1],
+    ['cx1','e','Hop 20 rows in Critter Crossing','cross','p20',1],
+    ['cx2','m','Hop 50 rows in Critter Crossing','cross','p50',1],
+    ['cx3','h','Hop 100 rows in Critter Crossing','cross','p100',1],
     ['mn1','e','Try a round of Minesweeper','mines','open',1],
     ['gr1','e','Work the sluice at Gold Rush','gold','open',1],
     ['bg1','e','Play a game of Bingo','bingo','play',1],
