@@ -2003,7 +2003,7 @@ document.getElementById('cardX').addEventListener('click',function(){if(selT)sel
 document.getElementById('cGo').addEventListener('click',function(){if(selT)go(selT);});
 var pcard=document.getElementById('pcard'),pSel=null;
 function showPatron(p){if(!p||!p.art||!p.art.f)return;pSel=p;select(null);var a=p.art;
-  document.getElementById('pImg').src=a.f;(function(){var im=document.getElementById('pImg'),pv=document.getElementById('pVid'),cu=null;try{cu=window.__lv&&__lv.clip?__lv.clip(im.currentSrc||im.src||a.f):null;}catch(e){}
+  document.getElementById('pImg').src=a.f;(function(){var im=document.getElementById('pImg'),pv=document.getElementById('pVid'),cu=null;try{cu=window.__lv&&__lv.clip?__lv.clip(a.f):null;}catch(e){}
     /* a regular with a moving portrait plays it here, whether or not Animated pictures is switched on */
     if(cu){if(pv.getAttribute('src')!==cu)pv.src=cu;pv.muted=true;pv.hidden=false;im.style.display='none';var pp=pv.play();if(pp&&pp.catch)pp.catch(function(){});}else{pv.pause();pv.removeAttribute('src');pv.hidden=true;im.style.display='';}})();document.getElementById('pName').textContent=p.name;document.getElementById('pTag').textContent=a.tag;
   document.getElementById('pQ').textContent=a.q;document.getElementById('pBio').textContent=a.bio;
