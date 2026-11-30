@@ -364,6 +364,7 @@ html.fs .m-phone .topbar{top:22px}
 .pcard .go2{margin:6px 0 0}
 .pcard .x{position:absolute;right:12px;top:12px;z-index:3;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:1;padding:0;border:1px solid rgba(242,210,126,.6)}
 @media (max-height:640px){.pcard img,.pcard video,.m-land .pcard img,.m-land .pcard video{aspect-ratio:16/10}}
+.pfr{margin:8px 0 2px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.28);font:600 12px Inter,sans-serif;color:#cbd5e1}.pfr:empty{display:none}.pfr1{display:flex;justify-content:space-between;align-items:center;gap:8px}.pfr1 b{color:#fde68a;font-weight:800}.pfr .hrt{color:#f472b6;letter-spacing:1px;font-size:13px}.pfrb{display:block;height:5px;border-radius:5px;background:rgba(255,255,255,.1);margin:5px 0 4px;overflow:hidden}.pfrb b{display:block;height:100%;background:linear-gradient(90deg,#f472b6,#fb7185)}.pfr small{color:#94a3b8;font-size:11px}
 </style>
 <style>.wrap{padding-top:12px!important}</style><style>:root{--su-word:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad790e8c5c884efe3e529e6.svg");--su-mark:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad79093c5c884efe3e51d61.svg")}.pill>i:first-child{width:22px!important;height:22px!important;border-radius:0!important;background:var(--su-mark) center/contain no-repeat!important;box-shadow:none!important;margin:-4px 0}</style><style>
 html.fs,html.fs body{height:100%;overflow:hidden!important}
@@ -2009,6 +2010,13 @@ function showPatron(p){if(!p||!p.art||!p.art.f)return;pSel=p;select(null);var a=
   document.getElementById('pQ').textContent=a.q;document.getElementById('pBio').textContent=a.bio;
   var key=p.key||Object.keys(PAT).filter(function(k){return PAT[k]===a;})[0],inf=key&&PINFO[key];
   document.getElementById('pF').innerHTML=inf?'Favorite game: <b>'+esc(inf[0])+'</b> &middot; Style: <b>'+esc(inf[1])+'</b><br>'+esc(inf[2]):'';
+  /* friendship: grows with every minute you play at the same table as them */
+  (function(){var el=document.getElementById('pFr');if(!el){el=document.createElement('div');el.id='pFr';el.className='pfr';var pf=document.getElementById('pF');pf.parentNode.insertBefore(el,pf.nextSibling);}
+    var m=0;try{var s=JSON.parse(localStorage.getItem('su_cards')||'null');m=(s&&s.pals&&key&&s.pals[key])||0;}catch(e){}
+    if(!key||p.ghost){el.innerHTML='';return;}
+    var L=[[0,'New face'],[10,'Familiar'],[30,'Pal'],[60,'Friend'],[120,'Old friend'],[300,'Best friend']],i=0;while(i+1<L.length&&m>=L[i+1][0])i++;
+    var nx=L[i+1],pc=nx?Math.min(1,(m-L[i][0])/(nx[0]-L[i][0])):1,h='';for(var k=1;k<L.length;k++)h+=k<=i?'&#x2665;':'&#x2661;';
+    var mins=Math.round(m);el.innerHTML='<div class="pfr1"><b>Friendship: '+L[i][1]+'</b><span class="hrt">'+h+'</span></div><i class="pfrb"><b style="width:'+(pc*100).toFixed(0)+'%"></b></i><small>'+(mins?(mins<60?mins+' min':(m/60).toFixed(1)+' hr')+' at the same table':'Sit at their table to get to know them')+(nx?' &middot; '+L[i+1][1]+' at '+(nx[0]<60?nx[0]+' min':(nx[0]/60)+' hr'):'')+'</small>';})();
   var fb=document.getElementById('pFind');fb.classList.toggle('hide',!!p.ghost);fb.onclick=function(){hidePatron();var w=W/3.4;flyTo({x:p.x-w/2,y:p.y-w*H/W/2,w:w,h:w*H/W},700);p.g.classList.add('show');setTimeout(function(){p.g.classList.remove('show');},3000);};
   if(p.ghost){document.getElementById('pSt').innerHTML='<b>Not in tonight</b> &middot; Check back later';document.getElementById('pGo').classList.add('hide');pcard.classList.add('on');return;}
   var T=p.seat&&tableOfSeat(p.seat),where=p.art&&p.art.where&&(p.kind==='dealer'||p.staff)?(p.art.where==='Dealing cards'&&p.dealT?'Dealing '+p.dealT:p.art.where):p.path?'Walking the floor':p.seat&&p.seat.bar?'Having a drink at the bar':T?'Playing '+T.kind.name:'On the floor';
