@@ -171,6 +171,18 @@ html.fs .pane{flex:1;min-height:0;overflow:auto}
 .ck b{position:relative;z-index:2;margin-left:22px;margin-top:20px;font-size:11px;font-weight:900;background:#0f172a;border:1px solid #f2d27e;color:#fde68a;border-radius:8px;padding:0 5px;line-height:16px}
 .q.done .ck i{border-color:#34d399}
 .vaultrow .vi{font-size:28px}
+
+/* ===== saloon community goal ===== */
+.goal{margin:0 0 14px;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,rgba(120,53,15,.55),rgba(30,16,8,.85));border:2px solid #c6a75e;box-shadow:inset 0 0 30px rgba(242,210,126,.12),0 10px 28px rgba(0,0,0,.4);color:#f8fafc}
+.goal .gh{display:flex;align-items:center;gap:10px}.goal .gi{font-size:30px;line-height:1}.goal .gt{flex:1;min-width:0}
+.goal .gt small{display:block;font:800 10.5px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f2d27e}.goal .gt b{display:block;font:400 20px Rye,Georgia,serif;color:#fde68a;line-height:1.2}
+.goal .gw{font:700 11.5px Inter,sans-serif;color:#cbb07a;white-space:nowrap}
+.goal .gb{position:relative;height:16px;border-radius:10px;background:rgba(0,0,0,.45);margin:10px 0 6px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(242,210,126,.25)}
+.goal .gb b{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#10b981,#a3e635,#fde047);transition:width .8s}
+.goal .gb span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 11px Inter,sans-serif;color:#fff;text-shadow:0 1px 2px #000}
+.goal .gs{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font:600 12.5px Inter,sans-serif;color:#cbd5e1}.goal .gs b{color:#fff}
+.goal .gc{width:100%;margin-top:10px;min-height:42px;border:0;border-radius:12px;font:900 14.5px Inter,sans-serif;color:#422006;background:linear-gradient(180deg,#fde68a,#f2d27e 50%,#c6a75e);box-shadow:0 4px 0 #7c4a14;cursor:pointer}
+.goal .gn{margin-top:8px;font:600 12px Inter,sans-serif;color:#94a3b8;line-height:1.45}
 </style>
 <style>.wrap{padding-top:12px!important}</style><style>:root{--su-word:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad790e8c5c884efe3e529e6.svg");--su-mark:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad79093c5c884efe3e51d61.svg")}.pill>i:first-child{width:22px!important;height:22px!important;border-radius:0!important;background:var(--su-mark) center/contain no-repeat!important;box-shadow:none!important;margin:-4px 0}</style><style>
 html.fs,html.fs body{height:100%;overflow:hidden!important}
@@ -601,6 +613,7 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
   <p class="sub">Every day brings <b>7 new quests</b> from all over the casino and the parlor. Finish one and you instantly earn <b>trading cards of the regulars</b>. Easy quests give 1 card, medium 2, hard 3, and finishing all 7 adds a 5-card pack. Every theme has its own version of each card to collect.</p>
   <div id="app">
     <div class="top"><div class="ttl">Daily Quests</div><div class="cardp"><div class="ct">Cards collected<b id="ccount">0</b></div><button type="button" class="cbtn" id="cOpen">My cards<span class="n hide" id="cPk"></span></button></div></div>
+    <div class="goal hide" id="goal"></div>
     <div class="pane" id="pQ">
       <div class="when"><span>Today&rsquo;s quests &middot; new ones in <b id="reset">--</b></span><span id="qsum"></span></div>
       <div class="qs" id="qs"></div>
@@ -1551,5 +1564,26 @@ window.__lv={set:set,on:function(){return on;},scan:scan,clip:clipFor};
 })();
 
 <\u002fscript>
+<script>
+/* saloon community goal card: the shell sends this week's goal and progress */
+(function(){var el=document.getElementById('goal'),st=null,pend=0;
+  function fmt(n){return Math.round(n).toLocaleString('en-US');}
+  function left(ends){var ms=new Date(ends+'T00:00:00-06:00').getTime()-Date.now();if(ms<0)return 'ending';var d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return d?d+'d '+h+'h left':h+'h left';}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function paint(){if(!st){return;}el.classList.remove('hide');var tot=(+st.total||0)+pend,n=+st.n||1,pc=Math.min(1,tot/n),mine=(+st.mine||0)+pend,done=tot>=n;
+    var h='<div class="gh"><div class="gi">'+esc(st.ic||'🤠')+'</div><div class="gt"><small>Saloon goal &middot; this week</small><b>'+esc(st.t)+'</b></div><div class="gw">'+left(st.ends)+'</div></div>'+
+      '<div class="gb"><b style="width:'+(pc*100).toFixed(1)+'%"></b><span>'+fmt(Math.min(tot,n))+' / '+fmt(n)+(done?' &middot; Reached!':'')+'</span></div>'+
+      '<div class="gs"><span>You chipped in <b>'+fmt(mine)+'</b></span><span><b>'+fmt(st.people||0)+'</b> '+((st.people|0)===1?'player':'players')+' so far</span></div>';
+    if(done&&mine>0&&!st.claimed)h+='<button type="button" class="gc" id="gClaim">Claim your reward</button>';
+    else if(done&&st.claimed)h+='<div class="gn">&#x2705; You claimed this week&rsquo;s reward. A new goal starts Monday.</div>';
+    else if(done)h+='<div class="gn">The saloon did it! Play toward next week&rsquo;s goal to earn the reward.</div>';
+    else h+='<div class="gn">Everyone in the saloon works on this together. When it&rsquo;s reached, everyone who chipped in gets a 3-card pack and a bankroll bonus.</div>';
+    var L=st.last;if(L&&L.done&&L.mine>0&&!L.claimed)h+='<button type="button" class="gc" id="gClaimL">Claim last week&rsquo;s reward ('+esc(L.t)+')</button>';
+    el.innerHTML=h;var b=document.getElementById('gClaim');if(b)b.onclick=function(){b.disabled=true;b.textContent='Claiming…';parent.postMessage({arcade:'goalclaim'},'*');};
+    var b2=document.getElementById('gClaimL');if(b2)b2.onclick=function(){b2.disabled=true;b2.textContent='Claiming…';parent.postMessage({arcade:'goalclaim',last:1},'*');};}
+  addEventListener('message',function(e){var d=e.data;if(!d)return;if(d.arcade==='goal'){st=d.st;pend=d.pend||0;paint();}if(d.arcade==='visible'&&d.on){try{parent.postMessage({arcade:'goalask'},'*');}catch(x){}}});
+  try{parent.postMessage({arcade:'goalask'},'*');}catch(e){}setInterval(paint,60000);
+})();
+</script>
 </body>
 </html>
