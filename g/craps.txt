@@ -537,7 +537,7 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
     var ex=document.querySelector('.su-host');if(ex)return ex;
     var p=document.querySelector('.panel[data-opt]'),h=p&&p.querySelector('h4');
     if(p&&h&&h.parentNode===p){p.classList.add('su-host');p.__after=h;return p;}
-    var first=document.querySelector('[data-opt]');if(!first)return null;
+    var first=document.querySelector('[data-opt]');if(!first){var bd0=document.querySelector('.fsopt-body');if(!bd0)return null;var bx=document.createElement('div');bx.className='su-optbox su-host';bx.setAttribute('data-opt','');bd0.insertBefore(bx,bd0.firstChild);return bx;}
     var box=document.createElement('div');box.className='su-optbox su-host';box.setAttribute('data-opt','');
     var bd=document.querySelector('.fsopt-body');
     if(document.documentElement.classList.contains('fs')&&bd&&first.parentNode===bd)bd.insertBefore(box,bd.firstChild);else first.parentNode.insertBefore(box,first);
