@@ -2293,7 +2293,7 @@ window.__floor_dbg={live:function(m){onLive(m);},tables:function(){var o={};for(
    Progress is written by the arcade shell (it hears every game), payouts are trading cards (cards_collect.js). */
 var SUQ=(function(){
   var CASINO=['bj','holdem','bacc','war','craps','roul','slots','wheel','crash','derby','pool','backgammon','bingo','keno','bspins','vpoker','coach'];
-  var PARLOR=['sol','spider','mines','gold','dominoes','mjsol','mahjong','cwar','spades','untangle','loop','fish','gb','gbc','gba','psx','theater','xword','wsearch','logic','jigsaw','chess','checkers','pdice','trail','wrangler','ironclads','sudoku','drop4','freecell','survey','pwheel'];
+  var PARLOR=['sol','spider','mines','gold','dominoes','mjsol','mahjong','cwar','spades','untangle','loop','fish','xword','wsearch','logic','jigsaw','chess','checkers','pdice','trail','wrangler','ironclads','sudoku','drop4','freecell','survey','pwheel'];
   /* t: e/m/h   g: a game id, 'casino', 'parlor' or 'any'   ev: open | bet | pay | over | win | spin | war | daub | play
      amt: count dollars instead of times   distinct: count different games */
   /* quests added later join the rotation from NEWDAY, so a day's picks never change mid-day */
@@ -2321,15 +2321,6 @@ var SUQ=(function(){
     ['fh1','e','Catch a fish at the Fishing Hole','fish','catch',1],
     ['fh2','m','Catch 10 fish at the Fishing Hole','fish','catch',10],
     ['fh3','h','Land a rare fish or better','fish','rare',1],
-    ['rh1','e','Pop a cartridge into the Retro Pocket','gb','play',1],
-    ['rh2','m','Play a minute on the Retro Pocket','gb','minute',1],
-    ['rh3','e','Start a game on the Retro Color','gbc','play',1],
-    ['rh4','m','Play a minute on the Retro Color','gbc','minute',1],
-    ['rh5','e','Start a game on the Retro Advance','gba','play',1],
-    ['rh6','m','Play a minute on the Retro Advance','gba','minute',1],
-    ['rs1','e','Start a game on the Retro Station','psx','play',1],
-    ['rs2','m','Play a minute on the Retro Station','psx','minute',1],
-    ['ph1','e','Tune in at the Picture House','theater','tune',1],
     ['xw1','e','Solve a crossword','xword','solve',1],
     ['xw2','m','Solve the Crossword of the Day','xword','daily',1],
     ['xw3','h','Solve a crossword with no help','xword','clean',1],
@@ -2341,7 +2332,6 @@ var SUQ=(function(){
     ['lg3','h','Solve a logic puzzle with no help','logic','clean',1],
     ['jg1','e','Finish a jigsaw puzzle','jigsaw','solve',1],
     ['jg2','h','Finish a jigsaw with 96 or more pieces','jigsaw','big',1],
-    ['ph2','m','Watch 5 minutes of Saddle Up TV','theater','minute',1],
     ['mn1','e','Try a round of Minesweeper','mines','open',1],
     ['gr1','e','Work the sluice at Gold Rush','gold','open',1],
     ['bg1','e','Play a game of Bingo','bingo','play',1],
