@@ -955,7 +955,7 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
     </div>
     <div class="panel">
       <h3>Table settings</h3>
-      <div class="opt"><span>Aim guide</span><div class="seg" id="optGuide"><button type="button" data-v="full" class="on">Full</button><button type="button" data-v="short">Short</button><button type="button" data-v="off">Off</button></div></div>
+      <div class="opt"><span>Aim guide</span><div class="seg" id="optGuide"><button type="button" data-v="pro" class="on" title="The whole path: where the cue ball and the ball you hit travel, off the rails, at your current power and spin">Pro</button><button type="button" data-v="full">Full</button><button type="button" data-v="short">Short</button><button type="button" data-v="off">Off</button></div></div>
       <div class="opt"><span>Table talk</span><div class="seg" id="optTalk"><button type="button" data-v="1" class="on">On</button><button type="button" data-v="0">Off</button></div></div>
       <div class="opt"><span>Sound</span><div class="seg" id="optSound"><button type="button" data-v="1" class="on">On</button><button type="button" data-v="0">Off</button></div></div>
       <div class="opt"><span>Game</span><button type="button" class="btn2" id="newBtn2">New game / change stake</button></div>
@@ -1674,11 +1674,12 @@ function rackBalls(mode){
 }
 
 /* ================= game state ================= */
-var OPP={easy:{name:'Hank',col:'#60a5fa',key:'hank',err:0.025,perr:0.15,think:1250,cand:24,pos:0.12},
-         normal:{name:'Dusty',col:'#c6a75e',key:'dusty',err:0.018,perr:0.12,think:1100,cand:36,pos:0.3},
-         hard:{name:'June',col:'#a78bfa',key:'june',err:0.0075,perr:0.06,think:900,cand:100,pos:0.8}};
+/* err/perr: aim and power wobble on every shot. slip: chance the bot settles for a worse shot it liked less. Hank plays like a weekend player. */
+var OPP={easy:{name:'Hank',col:'#60a5fa',key:'hank',err:0.05,perr:0.24,think:1250,cand:14,pos:0,slip:0.35},
+         normal:{name:'Dusty',col:'#c6a75e',key:'dusty',err:0.028,perr:0.16,think:1100,cand:28,pos:0.2,slip:0.15},
+         hard:{name:'June',col:'#a78bfa',key:'june',err:0.011,perr:0.08,think:900,cand:80,pos:0.7,slip:0}};
 var CT_MATE={easy:'normal',normal:'easy',hard:'normal',guest:'normal'};
-var opt={mode:'8',opp:'normal',stake:0,guide:'full',talk:true,sound:true};
+var opt={mode:'8',opp:'normal',stake:0,guide:'pro',talk:true,sound:true};
 var G={mode:'8',phase:'setup',players:[{name:'You',kind:'me',col:'#10b981'},{name:'Dusty',kind:'bot',col:'#c6a75e',skill:'normal'}],
   balls:rackBalls('8'),turn:0,groups:[null,null],open:true,breakShot:true,bih:true,kitchen:true,shotNo:0,winner:-1,reason:'',pocketOrder:[],
   call:-1,callEight:false,stake:0,live:false,gid:'',ids:null,mySeat:0,nextBreaker:0,settled:true,pre:null,clock:0,waitSync:false};
@@ -2188,6 +2189,23 @@ function drawTable(){
     ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(p.x,p.y,p.r+1,Math.PI*0.95,Math.PI*1.75);ctx.stroke();});
 }
 function lw(px){return px/SC;}
+/* Pro aim guide: run the real physics on a copy of the table with your current aim, power and spin,
+   and draw where the cue ball and the first ball it hits will travel, rails and all (the same look-ahead the computer players get) */
+var PRO={k:'',cue:null,obj:null};
+function proTrace(){var c=G.balls[0],p=AIM.p>0.02?AIM.p:0.5,v=powToV(p),k=[c.x.toFixed(1),c.y.toFixed(1),AIM.a.toFixed(4),p.toFixed(3),AIM.sx||0,AIM.sy||0,G.balls.map(function(o){return o.on?(o.x|0)+','+(o.y|0):'-';}).join('|')].join(';');
+  if(k===PRO.k)return PRO;PRO.k=k;
+  var b=cloneBalls(G.balls),S={b:b,sx:AIM.sx||0,sy:AIM.sy||0,ev:newEv(false)},tr=[],first=null,steps=0;b[0].vx=Math.cos(AIM.a)*v;b[0].vy=Math.sin(AIM.a)*v;
+  var cueP=[[b[0].x,b[0].y]],objP=null,on0=true;
+  for(;steps<MAXSTEPS;steps++){var mv=step(S);if(first==null&&S.ev.first!=null){first=S.ev.first;objP=[[b[first].x,b[first].y]];}
+    if(steps%3===0){if(b[0].on)cueP.push([b[0].x,b[0].y]);else if(on0){on0=false;}if(objP&&b[first]&&b[first].on)objP.push([b[first].x,b[first].y]);}
+    if(!mv)break;}
+  if(b[0].on)cueP.push([b[0].x,b[0].y]);if(objP&&b[first]&&b[first].on)objP.push([b[first].x,b[first].y]);
+  PRO.cue=cueP;PRO.obj=objP;PRO.sunkCue=!b[0].on;PRO.sunkObj=first!=null&&!b[first].on;PRO.first=first;return PRO;}
+function drawPro(cue,b){var P=proTrace();
+  function line(pts,col,w,dash){if(!pts||pts.length<2)return;ctx.save();ctx.strokeStyle=col;ctx.lineWidth=lw(w);ctx.setLineDash(dash?[lw(7),lw(5)]:[]);ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(var i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.stroke();ctx.restore();}
+  line(P.obj,'rgba(242,210,126,0.85)',2,false);line(P.cue,'rgba(255,255,255,0.55)',1.4,true);
+  var e=P.cue&&P.cue[P.cue.length-1];if(e){ctx.strokeStyle=P.sunkCue?'rgba(248,113,113,.9)':'rgba(255,255,255,.7)';ctx.lineWidth=lw(1.5);ctx.beginPath();ctx.arc(e[0],e[1],R,0,7);ctx.stroke();}
+  var eo=P.obj&&P.obj[P.obj.length-1];if(eo&&!P.sunkObj){ctx.strokeStyle='rgba(242,210,126,.8)';ctx.lineWidth=lw(1.5);ctx.beginPath();ctx.arc(eo[0],eo[1],R,0,7);ctx.stroke();}}
 function draw(t){
   layoutCheck();
   setWorld();ctx.clearRect(-50,-50,ART_W+100,ART_H+100);
@@ -2211,7 +2229,8 @@ function draw(t){
     if(pr.ball!==null){var lg=legalTargets(G.turn);bad=lg.indexOf(pr.ball)<0&&!(G.mode==='8'&&G.open&&G.breakShot)&&G.mode!=='ct';
       /* cut-throat: mark the ball if it's one of the shooter's own */
       if(G.mode==='ct'&&G.groups[G.turn]!=null&&ctSet(pr.ball)===G.groups[G.turn])bad=true;}
-    var alpha=shooterMe?0.9:0.55,full=opt.guide==='full';
+    var alpha=shooterMe?0.9:0.55,full=opt.guide==='full'||opt.guide==='pro';
+    if(opt.guide==='pro'&&shooterMe)drawPro(cue,b);
     ctx.lineWidth=lw(1.6);ctx.strokeStyle='rgba(255,255,255,'+alpha+')';ctx.shadowColor='rgba(0,0,0,0.75)';ctx.shadowBlur=4*DPR;
     var ex=pr.gx,ey=pr.gy;if(!full){var L0=Math.min(Math.hypot(ex-cue.x,ey-cue.y),160);ex=cue.x+Math.cos(VIEW.a)*L0;ey=cue.y+Math.sin(VIEW.a)*L0;}
     ctx.beginPath();ctx.moveTo(cue.x+Math.cos(VIEW.a)*R,cue.y+Math.sin(VIEW.a)*R);ctx.lineTo(ex,ey);ctx.stroke();ctx.shadowBlur=0;
@@ -2415,6 +2434,8 @@ function planShot(balls,seat,skill,done){
   /* the shot that actually goes off has the bot's aim and power wobble in it, and the bigger pockets punish a cue ball that only just misses:
      re-check the leading shots with that wobble and steer clear of any that scratch or foul when slightly off */
   function robust(){var P=OPP[skill]||{err:0.01,perr:0.1};if(!best||G.breakShot){done(best);return;}
+    if(P.slip&&Math.random()<P.slip){var alt=list.filter(function(c){return c.score!=null&&c!==best&&c.score>-1000;}).sort(function(x,y){return y.score-x.score;}).slice(0,6);if(alt.length){done(alt[Math.floor(Math.random()*alt.length)]);return;}}
+    if(skill==='easy'){done(best);return;}
     var top=list.filter(function(c){return c.score!=null;}).sort(function(x,y){return y.score-x.score;}).slice(0,skill==='hard'?8:5),k=0,
       offs=[[1,0],[-1,0],[0,1],[0,-1],[0.6,0.6],[-0.6,-0.6]];
     function more(){var t0=now();while(k<top.length&&(turbo||now()-t0<12)){var cd=top[k++],sum=0,bad=0;
