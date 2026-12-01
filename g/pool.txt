@@ -955,7 +955,7 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
     </div>
     <div class="panel">
       <h3>Table settings</h3>
-      <div class="opt"><span>Aim guide</span><div class="seg" id="optGuide"><button type="button" data-v="pro" class="on" title="The whole path: where the cue ball and the ball you hit travel, off the rails, at your current power and spin">Pro</button><button type="button" data-v="full">Full</button><button type="button" data-v="short">Short</button><button type="button" data-v="off">Off</button></div></div>
+      <div class="opt"><span>Aim guide</span><div class="seg" id="optGuide"><button type="button" data-v="pro" class="on" title="Pro path: the whole route of the cue ball and the ball you hit, off the rails, at your current power and spin">Pro path</button><button type="button" data-v="full" title="The original guide: your aim line, the ghost ball, and short lines for where each ball heads after contact">Classic</button><button type="button" data-v="short">Short</button><button type="button" data-v="off">Off</button></div></div>
       <div class="opt"><span>Table talk</span><div class="seg" id="optTalk"><button type="button" data-v="1" class="on">On</button><button type="button" data-v="0">Off</button></div></div>
       <div class="opt"><span>Sound</span><div class="seg" id="optSound"><button type="button" data-v="1" class="on">On</button><button type="button" data-v="0">Off</button></div></div>
       <div class="opt"><span>Game</span><button type="button" class="btn2" id="newBtn2">New game / change stake</button></div>
@@ -2693,7 +2693,8 @@ function setCustom(v){if(!(v>0)){toast('Type an amount, like 2500');return;}if(v
 $('stakeSet').addEventListener('click',function(){setCustom(parseAmt($('stakeIn').value));});
 $('stakeIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();setCustom(parseAmt($('stakeIn').value));}});
 $('stakeAll').addEventListener('click',function(){setCustom(Math.floor(bank));});
-bindSeg('optGuide',function(v){opt.guide=v;});
+bindSeg('optGuide',function(v){opt.guide=v;try{localStorage.setItem('su_pool_guide',v);}catch(e){}});
+(function(){var g=null;try{g=localStorage.getItem('su_pool_guide');}catch(e){}if(g&&/^(pro|full|short|off)$/.test(g)){opt.guide=g;segSet('optGuide',g);}})();
 bindSeg('optTalk',function(v){opt.talk=v==='1';});
 bindSeg('optSound',function(v){opt.sound=v==='1';});
 $('goBtn').addEventListener('click',function(){unlock();startSolo();});
