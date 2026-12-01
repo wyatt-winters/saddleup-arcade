@@ -2828,6 +2828,7 @@ addEventListener('resize',fit);if(window.ResizeObserver){try{new ResizeObserver(
    Everyone (host included) draws the table from the same state object. Alone or offline, the
    single-player game above runs exactly as before. */
 var MP=(function(){
+  var pendW=null,pendT=0;/* a guest's real casino bankroll, waiting for the host to seat it */
   var L=null,on=false,host=false,myId=null,roster=[],enabled=true,lastState=null,T=null,castT=0,beatT=0,tickT=0,wantOn=false;
   var waiter=null,insWait=null,running=false,seq=0,dlLocal={},rcvAt=0,myReady=false,viewShuf=false;
   var MAXS=5,TURN_MS=30000,INS_MS=12000,READY_MS=12000,FOREVER=864e5,sayN=0;
@@ -2975,11 +2976,11 @@ var MP=(function(){
   function seatIdx(id){if(!T)return -1;for(var i=0;i<T.seats.length;i++)if(T.seats[i].id===id)return i;return -1;}
   function syncSeats(){
     if(!T)return;
-    roster.forEach(function(p){var s=seatOf(p.id);if(s){s.name=p.name;s.gone=false;}else if(T.phase==='bet'&&!running)T.seats.push(newSeat(p.id,p.name,1000));else if(T.pending.indexOf(p.id)<0)T.pending.push(p.id);});
+    roster.forEach(function(p){var s=seatOf(p.id);if(s){s.name=p.name;s.gone=false;}else if(T.phase==='bet'&&!running)T.seats.push(newSeat(p.id,p.name,joinBank[p.id]!=null?joinBank[p.id]:1000));else if(T.pending.indexOf(p.id)<0)T.pending.push(p.id);});
     T.seats.forEach(function(s){s.gone=!isBot(s)&&s.id!==me().id&&!roster.some(function(p){return p.id===s.id;});});
     if(T.phase==='bet'&&!running){
       T.seats=T.seats.filter(function(s){return !s.gone;});
-      T.pending.forEach(function(id){var p=roster.filter(function(x){return x.id===id;})[0];if(p&&!seatOf(id))T.seats.push(newSeat(p.id,p.name,1000));});T.pending=[];
+      T.pending.forEach(function(id){var p=roster.filter(function(x){return x.id===id;})[0];if(p&&!seatOf(id))T.seats.push(newSeat(p.id,p.name,joinBank[id]!=null?joinBank[id]:1000));});T.pending=[];
       syncBots();
     }
     if(waiter&&T.cur){var cs=T.seats[T.cur.seat];if(cs&&cs.gone)resolveWait('stand');}
@@ -3003,7 +3004,7 @@ var MP=(function(){
     var mine=lastState&&lastState.seats?lastState.seats.filter(function(s){return s.id===me().id;})[0]:null;
     on=false;host=false;T=null;running=false;myReady=false;clearInterval(beatT);
     if(waiter){var w=waiter;waiter=null;w('stand');}if(insWait){var iw=insWait;insWait=null;iw();}
-    if(mine)bank=mine.bank;
+    if(pendW!=null)bank=pendW;else if(mine)bank=mine.bank;pendW=null;
     phase='bet';busy=false;hands=[];dealer=[];holeEl=null;live=[];active=0;
     $('dealerCards').innerHTML='';$('hands').innerHTML='';$('othersL').innerHTML='';$('othersR').innerHTML='';pods={};drawn={dealer:'',mine:'',others:''};$('sideStrip').innerHTML='';$('dealerTotal').classList.add('hide');
     $('felt').classList.remove('mp');hideViewShuf();
@@ -3196,7 +3197,8 @@ var MP=(function(){
     /* globals mirror my seat so the existing hint, chips and tooltips keep working */
     phase=st.phase==='peek'||st.phase==='dealer'||st.phase==='deal'?st.phase:st.phase;
     dealer=st.dealer.filter(function(c){return !c.d;});holeEl=st.dealer.some(function(c){return c.d;})?{}:null;
-    if(mine){bank=mine.bank;hands=mine.hands;ST.w=mine.st.w;ST.l=mine.st.l;ST.p=mine.st.p;ST.bj=mine.st.bj;ST.dw=mine.st.dw;ST.big=mine.st.big;ST.side=mine.st.side;ST.hands=mine.st.hands;
+    if(mine&&!host&&pendW!=null){if(Math.abs(mine.bank-pendW)<0.01)pendW=null;else if(st.phase==='bet'&&Date.now()-pendT>1500){pendT=Date.now();try{L.send('wallet',{bank:pendW});}catch(e){}}}
+    if(mine){bank=(!host&&pendW!=null)?pendW:mine.bank;hands=mine.hands;ST.w=mine.st.w;ST.l=mine.st.l;ST.p=mine.st.p;ST.bj=mine.st.bj;ST.dw=mine.st.dw;ST.big=mine.st.big;ST.side=mine.st.side;ST.hands=mine.st.hands;
       live=mine.live.map(function(b){return {def:sideDef(b.id),amt:b.amt,done:!!b.res,res:b.res};}).filter(function(b){return b.def;});}
     else{hands=[];live=[];}
     if(st.phase!=='bet')myReady=false;
@@ -3373,10 +3375,15 @@ var MP=(function(){
   addEventListener('message',function(e){var d=e.data;if(!d||d.arcade!=='visible')return;
     if(d.on===false&&!away){away=true;if(on&&host&&T){resolveWait('stand');var ms=seatOf(me().id);if(ms&&ms.inRound&&!ms.insDecided)applyIns(ms,false);}decide();}
     else if(d.on===true&&away){away=false;setTimeout(function(){decide();if(!on)msg('Welcome back. Place your bet to sit down.');},250);}});
+  /* guests sit down with their real casino bankroll, not a table stake (only between hands) */
+  function takeW(p,from){if(!T||running||T.phase!=='bet'||!p)return;var b=+p.bank;if(!isFinite(b)||b<0)return;var sx=seatOf(from);
+    if(!sx){var i=T.pending.indexOf(from);if(i<0)return;}else if(!sx.inRound){sx.bank=Math.round(b*100)/100;dirty();}
+    joinBank[from]=Math.round(b*100)/100;}
+  var joinBank={};
   function joinView(){
     on=true;host=false;myReady=false;T=null;running=false;clearInterval(beatT);$('felt').classList.add('mp');$('dealerCards').innerHTML='';$('hands').innerHTML='';
     $('othersL').innerHTML='';$('othersR').innerHTML='';pods={};drawn={dealer:'',mine:'',others:''};
-    msg('Joining <b>'+esc(hostName())+'</b>\u2019s table\u2026');L.send('hello',{});lockRules(true);
+    msg('Joining <b>'+esc(hostName())+'</b>\u2019s table\u2026');pendW=Math.round(bank*100)/100;L.send('hello',{bank:pendW});pendT=Date.now();lockRules(true);
   }
   function decide(){
     var liveWant=!!(enabled&&roster.length>=2&&L&&L.status==='live');
@@ -3415,7 +3422,8 @@ var MP=(function(){
       L.on('msg:state',function(st){if(!on||host)return;render(st);});
       L.on('msg:shuf',function(p){if(on&&!host)showViewShuf(p.t,p.sub);});
       L.on('msg:shufdone',function(){if(on&&!host)hideViewShuf();});
-      L.on('msg:hello',function(p,from){if(on&&host)cast();});
+      L.on('msg:hello',function(p,from){if(on&&host){takeW(p,from);cast();}});
+      L.on('msg:wallet',function(p,from){if(on&&host)takeW(p,from);});
       L.on('msg:bet',function(p,from){if(!on||!host||!T||T.phase!=='bet'||running)return;var s=seatOf(from);if(!s)return;
         var b=Math.max(0,+p.bet||0),sides={},st=0;for(var k in (p.sides||{})){var a=Math.max(0,+p.sides[k]||0);if(a>0&&activeSides.indexOf(k)>=0){sides[k]=a;st+=a;}}
         if(b+st>s.bank){b=0;sides={};}s.bet=b;s.sides=sides;s.ready=!!p.ready&&b>=R.min;if(s.ready)startCountdown();maybeDeal();dirty();});
@@ -3434,10 +3442,10 @@ var MP=(function(){
     decide();liveUI();
   }
   return {
-    wGet:function(){if(on&&host&&T){var m=seatOf(me().id);return m?m.bank:bank;}return bank;},
-    wSet:function(x){if(on&&host&&T){var m=seatOf(me().id);if(m){m.bank=x;dirty();}}bank=x;},
-    wIdle:function(){return on?(host&&!!T&&!running&&T.phase==='bet'):(phase==='bet'&&!busy);},
-    wActive:function(){return !on||(host&&soloish());},
+    wGet:function(){if(on&&host&&T){var m=seatOf(me().id);return m?m.bank:bank;}if(on&&!host&&pendW!=null)return pendW;return bank;},
+    wSet:function(x){if(on&&host&&T){var m=seatOf(me().id);if(m){m.bank=x;dirty();}}else if(on&&!host&&L){pendW=Math.round(x*100)/100;pendT=Date.now();try{L.send('wallet',{bank:pendW});}catch(e){}}bank=x;},
+    wIdle:function(){if(!on)return phase==='bet'&&!busy;if(host)return !!T&&!running&&T.phase==='bet';var st=lastState;if(!st)return pendW==null;var m=(st.seats||[]).filter(function(x){return x.id===me().id;})[0];return st.phase==='bet'&&pendW==null&&!(m&&m.inRound);},
+    wActive:function(){if(!on)return true;if(host)return true;var st=lastState;return !!(st&&(st.seats||[]).some(function(x){return x.id===me().id;}));},
     plateName:function(){return on&&lastState&&!lastState.solo&&L?me().name:'You';},bots:function(n){BOTSN=n;if(on&&host&&T&&!running&&T.phase==='bet'){syncBots();dirty();}decide();},init:init,on:isOn,host:function(){return host;},ready:ready,localAct:localAct,localIns:localIns,rebuy:rebuy,buttons:buttons,dirty:dirty,
     enabled:function(){return enabled;},
     capHook:function(t,sub){if(on&&host&&L&&roster.length>=2)L.send('shuf',{t:t,sub:sub});},
