@@ -293,6 +293,17 @@ html.fs .m-phone .topbar{top:42px}
 @media (max-height:640px){.pcard img,.pcard video,.m-land .pcard img,.m-land .pcard video{aspect-ratio:16/10}}
 .pfr{margin:8px 0 2px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.28);font:600 12px Inter,sans-serif;color:#cbd5e1}.pfr:empty{display:none}.pfr1{display:flex;justify-content:space-between;align-items:center;gap:8px}.pfr1 b{color:#fde68a;font-weight:800}.pfr .hrt{color:#f472b6;letter-spacing:1px;font-size:13px}.pfrb{display:block;height:5px;border-radius:5px;background:rgba(255,255,255,.1);margin:5px 0 4px;overflow:hidden}.pfrb b{display:block;height:100%;background:linear-gradient(90deg,#f472b6,#fb7185)}.pfr small{color:#94a3b8;font-size:11px}
 
+
+/* bankroll box: grows to fit the rebirth bar and its label instead of spilling over the border */
+.bank:has(.su-rbxp){height:auto!important;min-height:46px;padding-top:7px!important;padding-bottom:8px!important;border-radius:14px!important;align-items:center}
+.bank>span:last-child{flex:1 1 auto;min-width:0}
+.bank .su-rbxp{width:100%;max-width:none;margin:6px 0 3px}
+.bank .su-rbxpL{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-desk .bank:has(.su-rbxp){min-height:64px}
+.m-phone .bank:has(.su-rbxp){min-height:44px;padding-top:4px!important;padding-bottom:5px!important}
+.m-phone .bank .su-rbxpL{display:none}
+.m-phone .bank:has(.su-rbxp)>span:last-child>em:first-child{display:none}
+.m-phone .bank .su-rbxp{margin:4px 0 0}
 </style>
 <style>.wrap{padding-top:12px!important}</style><style>:root{--su-word:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad790e8c5c884efe3e529e6.svg");--su-mark:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad79093c5c884efe3e51d61.svg")}.pill>i:first-child{width:22px!important;height:22px!important;border-radius:0!important;background:var(--su-mark) center/contain no-repeat!important;box-shadow:none!important;margin:-4px 0}</style><style>
 html.fs,html.fs body{height:100%;overflow:hidden!important}
