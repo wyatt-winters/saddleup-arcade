@@ -733,13 +733,13 @@ function drawJack(x,y,arc,dir,sq,flat,c){var u=c/50,hop=Math.min(1,arc/(c*0.35))
   cx.translate(x,y+c*0.3-arc);cx.scale(dir,1);
   if(flat){cx.scale(1.5,0.32);}else{var st=1+hop*0.12-(1-sq)*0.6;cx.scale(1/Math.sqrt(st),st);}
   cx.rotate(-hop*0.18);var lw=Math.max(1,u*1.1);cx.lineJoin='round';cx.lineCap='round';
-  var OUT='#5b3a1e',FUR='#d9a86c',FUR2='#c48a4f',CREAM='#fbecd0';
+  var OUT='#7a5c40',FUR='#f2e4c8',FUR2='#e3cba2',CREAM='#fffaf0',MINT='#a8dcc0';
   /* far ear */
   var ef=Math.sin(t/260)*0.06-hop*0.35;
   cx.save();cx.translate(u*5,-u*24);cx.rotate(-0.25+ef);cx.beginPath();cx.ellipse(-u*1,-u*10,u*3.4,u*10,0,0,7);cx.fillStyle=FUR2;cx.fill();cx.strokeStyle=OUT;cx.lineWidth=lw;cx.stroke();cx.restore();
   /* antlers: little mossy branches */
-  function antler(ox,rot,sc){cx.save();cx.translate(ox,-u*26);cx.rotate(rot);cx.scale(sc,sc);cx.strokeStyle='#7a5a3a';cx.lineWidth=u*2.2;cx.beginPath();cx.moveTo(0,0);cx.lineTo(u*1,-u*8);cx.lineTo(u*4,-u*13);cx.moveTo(u*0.6,-u*5);cx.lineTo(-u*3,-u*9);cx.moveTo(u*1.6,-u*9.5);cx.lineTo(u*1,-u*14);cx.stroke();
-    cx.fillStyle='#6aa84f';[[u*4,-u*13],[-u*3,-u*9],[u*1,-u*14]].forEach(function(p){cx.beginPath();cx.arc(p[0],p[1],u*1.9,0,7);cx.fill();});cx.fillStyle='#93c572';[[u*4.6,-u*13.6],[-u*2.6,-u*9.6]].forEach(function(p){cx.beginPath();cx.arc(p[0],p[1],u*0.9,0,7);cx.fill();});cx.restore();}
+  function antler(ox,rot,sc){cx.save();cx.translate(ox,-u*26);cx.rotate(rot);cx.scale(sc,sc);cx.strokeStyle='#5f9e6e';cx.lineWidth=u*2.2;cx.beginPath();cx.moveTo(0,0);cx.lineTo(u*1,-u*8);cx.lineTo(u*4,-u*13);cx.moveTo(u*0.6,-u*5);cx.lineTo(-u*3,-u*9);cx.moveTo(u*1.6,-u*9.5);cx.lineTo(u*1,-u*14);cx.stroke();
+    cx.fillStyle='#7cc08a';[[u*4,-u*13],[-u*3,-u*9],[u*1,-u*14]].forEach(function(p){cx.beginPath();cx.arc(p[0],p[1],u*1.9,0,7);cx.fill();});cx.fillStyle='#c8ecd6';[[u*4.6,-u*13.6],[-u*2.6,-u*9.6]].forEach(function(p){cx.beginPath();cx.arc(p[0],p[1],u*0.9,0,7);cx.fill();});cx.restore();}
   antler(u*9,0.15,1.2);
   /* back leg: big haunch, foot kicks out mid-hop */
   cx.save();cx.translate(-u*6,-u*3);cx.rotate(hop*0.9);cx.beginPath();cx.ellipse(u*2,u*1,u*8,u*3,0.1,0,7);cx.fillStyle=FUR2;cx.fill();cx.strokeStyle=OUT;cx.lineWidth=lw;cx.stroke();cx.restore();
@@ -755,6 +755,8 @@ function drawJack(x,y,arc,dir,sq,flat,c){var u=c/50,hop=Math.min(1,arc/(c*0.35))
   /* head */
   cx.beginPath();cx.ellipse(u*10,-u*19,u*8.2,u*7,0.15,0,7);cx.fillStyle=FUR;cx.fill();cx.strokeStyle=OUT;cx.lineWidth=lw;cx.stroke();
   cx.beginPath();cx.ellipse(u*13.5,-u*15.5,u*4.2,u*3.2,0.2,0,7);cx.fillStyle=CREAM;cx.fill();
+  /* mint tufts on the cheek and chest, like the card art */
+  cx.fillStyle=MINT;[[u*6,-u*15,u*2.6],[u*4.5,-u*13.2,u*2],[u*7,-u*7,u*2.4],[u*5,-u*5,u*1.8],[-u*9,-u*16,u*2]].forEach(function(p){cx.beginPath();cx.arc(p[0],p[1],p[2],0,7);cx.fill();});
   /* near antler and ear */
   antler(u*12,0.35,1.35);
   cx.save();cx.translate(u*8,-u*24);cx.rotate(-0.05+ef*1.3);cx.beginPath();cx.ellipse(0,-u*11,u*3.8,u*11,0,0,7);cx.fillStyle=FUR;cx.fill();cx.strokeStyle=OUT;cx.lineWidth=lw;cx.stroke();
