@@ -509,7 +509,7 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
     </div>
     <div class="flash" id="flash"></div>
   </div>
-  <p class="rules"><b>How it works:</b> the <b>Bargain Bin</b> never runs out, so buy as many as you like, but its cards are almost always common (silver about 1 in 60, gold 1 in 1,000, holographic 1 in 10,000). The four real packs, from the 1-card Single to the 5-card Bounty Pack, have far better odds but limited stock: every day at midnight the shelves restock with a random number of each, the same for everyone in the saloon. Rarity matters: a silver copy is worth 3 collection points, gold 7, holographic 21 and <b>Lively</b> 51 (the rarest: the portrait comes alive and moves), and your best rarity of a regular multiplies their daily table bonus up to ×25. Prices grow with your rebirth level. Bought packs go straight into your Cards, ready to open.</p>
+  <p class="rules"><b>How it works:</b> the <b>Bargain Bin</b> never runs out, so buy as many as you like, but its cards are almost always common (silver about 1 in 60, gold 1 in 1,000, holographic 1 in 10,000). The four real packs, from the 1-card Single to the 5-card Bounty Pack, have far better odds but limited stock: every day at midnight the shelves restock with a random number of each, the same for everyone in the saloon. Rarity matters: a silver copy is worth 3 collection points, gold 7, holographic 21, <b>Living</b> 51 (the portrait comes alive and moves) and <b>Living Holo</b> 121 (moving and holographic, the rarest of all), and your best rarity of a regular multiplies their daily table bonus up to ×50. Prices grow with your rebirth level. Bought packs go straight into your Cards, ready to open.</p>
 </div>
 
 <script>

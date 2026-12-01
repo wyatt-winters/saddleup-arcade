@@ -515,8 +515,8 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
 
 <div class="wrap">
   <span class="pill"><i></i>Arcade &#xb7; Game Parlor</span>
-  <h1>Buzzard Flap.<span>Thread the saguaro gates.</span></h1>
-  <p class="sub">Tap to flap. Keep Hootlet airborne between the cactus gates for as long as you can. Every gate is a point, and your best run of the day goes on the board.</p>
+  <h1>Buzzard Flap.<span>Thread the canyon gates.</span></h1>
+  <p class="sub">Tap to flap. Keep the old buzzard airborne through the canyon for as long as you can. Every gate is a point, and your best run of the day goes on the board.</p>
   <div id="felt">
     <div class="top">
       <div class="ttl">Buzzard Flap<small id="sub2">Tap to flap</small></div>
@@ -535,7 +535,7 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
       <button class="go" type="button" id="bAgain">Fly again</button>
     </div></div>
   </div>
-  <p class="rules"><b>How to play:</b> tap, click or press Space to flap. Hootlet falls when you stop. Fly through the gap in each pair of saguaros to score. Touch a cactus or the ground and the run is over. Gates speed up and the gaps shrink as you go.</p>
+  <p class="rules"><b>How to play:</b> tap, click or press Space to flap. The buzzard falls when you stop. Fly through the gap between each rock overhang and saguaro to score. Touch the rock, a cactus or the ground and the run is over. Gates speed up and the gaps shrink as you go.</p>
 </div>
 <script>
 /* ===== game-piece art: each piece checks whether its image exists, and only then replaces the drawn look =====
@@ -550,13 +550,13 @@ var ART=(function(){var B='https://saddleup-arcade.vercel.app/art/',ok={},cbs=[]
 <\u002fscript>
 <script>
 (function(){'use strict';
-/* Buzzard Flap: tap to flap Hootlet through saguaro gates */
+/* Buzzard Flap: tap to flap the buzzard through canyon gates */
 function q(ev,n){try{if(window.suQ)suQ(ev,n);}catch(e){}}
 function lsg(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
 function lss(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 var $=function(id){return document.getElementById(id);};
 var stage=$('stage'),cv=$('cv'),cx=cv.getContext('2d'),W=0,H=0,DPR=1;
-var HOOT=new Image();HOOT.crossOrigin='anonymous';HOOT.src='https://saddleup-arcade.vercel.app/art/critters/cr_hootlet.webp';
+
 var KEY='su_flap',SV=lsg(KEY)||{best:0,plays:0};
 var vis=true,state='ready',bird,gates,score,speed,gap,t0,last=0,ground=0,par=[0,0,0],shake=0,flash=0,dust=[];
 var DAY=new Date().toISOString().slice(0,10);
@@ -568,7 +568,7 @@ function fit(){var fs=document.documentElement.classList.contains('fs');var w=st
 /* world units: height is 100, width scales with the screen */
 function U(){return H/100;}
 function reset(){var u=U();bird={x:Math.min(W*0.28,26*u),y:44,vy:0,r:4.4,rot:0,flap:0};gates=[];score=0;speed=34;gap=34;state='ready';flash=0;dust=[];$('score').textContent='0';$('sub2').textContent='Tap to flap';}
-function addGate(x){var g=Math.max(22,gap),top=14+Math.random()*(100-16-g-14);gates.push({x:x,top:top,g:g,done:false,arms:[Math.random()<.6,Math.random()<.6]});}
+function addGate(x){var g=Math.max(22,gap),top=14+Math.random()*(100-16-g-14);gates.push({x:x,top:top,g:g,done:false,seed:Math.random()*100,arms:[Math.random()<.6,Math.random()<.6]});}
 function flap(){if(state==='over')return;if(state==='ready'){state='play';t0=performance.now();SV.plays++;lss(KEY,SV);q('play',1);}
   bird.vy=-52;bird.flap=1;for(var i=0;i<3;i++)dust.push({x:bird.x/U()-2,y:bird.y+2,vx:-10-Math.random()*8,vy:(Math.random()-.5)*8,a:1});}
 function over(){if(state!=='play')return;state='over';shake=1;flash=1;q('over',1);if(score>=10)q('p10',1);if(score>=25)q('p25',1);
@@ -595,27 +595,70 @@ addEventListener('keydown',function(e){if(e.code==='Space'||e.code==='ArrowUp'||
 function sky(){var g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#f59e0b');g.addColorStop(.35,'#fdba74');g.addColorStop(.7,'#fde7c4');g.addColorStop(1,'#fcd9a8');cx.fillStyle=g;cx.fillRect(0,0,W,H);
   cx.fillStyle='rgba(255,247,220,.9)';cx.beginPath();cx.arc(W*0.78,H*0.2,H*0.08,0,7);cx.fill();}
 function mesas(off,yb,col,hgt,seed){cx.fillStyle=col;cx.beginPath();cx.moveTo(0,H);var w=W+400,x=-((off)%400);for(var i=0;x<w;i++){var hh=hgt*(0.55+0.45*Math.abs(Math.sin((i+seed)*1.7)));var top=yb-hh;cx.lineTo(x,yb);cx.lineTo(x+18,top);cx.lineTo(x+110+40*Math.sin(i+seed),top);cx.lineTo(x+140+40*Math.sin(i+seed),yb);x+=200+60*Math.abs(Math.cos(i*2.3+seed));}cx.lineTo(W,H);cx.closePath();cx.fill();}
-function cactus(x,y,w,h,up,arms){var u=U();cx.save();cx.fillStyle='#2f7d32';cx.strokeStyle='#1b4d1f';cx.lineWidth=Math.max(2,u*0.5);
-  function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath();cx.fill();cx.stroke();}
-  rr(x,y,w,h,w/2);
-  cx.strokeStyle='rgba(255,255,255,.18)';cx.beginPath();cx.moveTo(x+w*.35,y+w*.5);cx.lineTo(x+w*.35,y+h-w*.5);cx.stroke();
-  cx.strokeStyle='#1b4d1f';var aw=w*0.55;
-  if(arms[0]){var ay=up?y+h-h*0.35:y+h*0.35;if(h>w*3){rr(x-aw*1.4,ay-aw*0.5,aw*1.6,aw,aw/2);rr(x-aw*1.4,up?ay-aw*2.6:ay-aw*0.5,aw,aw*2.6,aw/2);}}
-  if(arms[1]){var by=up?y+h-h*0.55:y+h*0.55;if(h>w*3){rr(x+w-aw*0.2,by-aw*0.5,aw*1.6,aw,aw/2);rr(x+w+aw*0.4,up?by-aw*2.4:by-aw*0.5,aw,aw*2.4,aw/2);}}
-  /* flowers on the tips */
-  cx.fillStyle='#f472b6';var tipY=up?y+h-w*0.25:y+w*0.25;cx.beginPath();cx.arc(x+w/2,tipY,w*0.18,0,7);cx.fill();cx.restore();}
-function drawBird(){var u=U(),x=bird.x,y=bird.y*u,r=bird.r*u;cx.save();cx.translate(x,y);cx.rotate(bird.rot);
-  /* wings */
-  var f=Math.sin(bird.flap*Math.PI)*0.9;cx.fillStyle='#8b5a2b';cx.strokeStyle='#3b2414';cx.lineWidth=Math.max(1.5,u*0.35);
-  [-1,1].forEach(function(s){cx.save();cx.scale(s,1);cx.rotate(-0.4-f*0.9);cx.beginPath();cx.ellipse(r*0.95,0,r*0.95,r*0.42,0.2,0,7);cx.fill();cx.stroke();cx.restore();});
-  /* round medallion with Hootlet's picture */
-  cx.beginPath();cx.arc(0,0,r,0,7);cx.fillStyle='#f2d27e';cx.fill();cx.save();cx.beginPath();cx.arc(0,0,r*0.86,0,7);cx.clip();
-  if(HOOT.complete&&HOOT.naturalWidth){var iw=HOOT.naturalWidth,ih=HOOT.naturalHeight,s=Math.min(iw,ih)*0.62;cx.drawImage(HOOT,iw/2-s/2,ih*0.38-s/2,s,s,-r,-r,2*r,2*r);}else{cx.fillStyle='#a16207';cx.fillRect(-r,-r,2*r,2*r);}
-  cx.restore();cx.lineWidth=Math.max(2,u*0.5);cx.strokeStyle='#7c4a14';cx.beginPath();cx.arc(0,0,r,0,7);cx.stroke();cx.restore();}
+/* a ribbed saguaro growing from the ground: flat base, spines, arms that elbow up */
+function cactus(x,y,w,h,arms,seed){var u=U();cx.save();var gy=y+h;
+  function col(x0,y0,ww,hh){var g=cx.createLinearGradient(x0,0,x0+ww,0);g.addColorStop(0,'#1f5a2a');g.addColorStop(.35,'#3f9147');g.addColorStop(.6,'#357f3c');g.addColorStop(1,'#174521');return g;}
+  function stem(x0,y0,ww,hh){var r=Math.min(ww*0.42,hh/2);cx.beginPath();cx.moveTo(x0,y0+hh);cx.lineTo(x0,y0+r);cx.quadraticCurveTo(x0,y0,x0+ww/2,y0);cx.quadraticCurveTo(x0+ww,y0,x0+ww,y0+r);cx.lineTo(x0+ww,y0+hh);cx.closePath();
+    cx.fillStyle=col(x0,y0,ww,hh);cx.fill();cx.lineWidth=Math.max(1.2,u*0.35);cx.strokeStyle='#123a1b';cx.stroke();
+    /* ribs */
+    cx.save();cx.clip();cx.strokeStyle='rgba(10,40,16,.55)';cx.lineWidth=Math.max(1,u*0.28);for(var i=1;i<4;i++){var rx=x0+ww*i/4;cx.beginPath();cx.moveTo(rx,y0+r*0.5);cx.lineTo(rx,y0+hh);cx.stroke();}
+    cx.strokeStyle='rgba(190,235,170,.22)';for(i=1;i<4;i++){rx=x0+ww*i/4+u*0.45;cx.beginPath();cx.moveTo(rx,y0+r*0.7);cx.lineTo(rx,y0+hh);cx.stroke();}cx.restore();
+    /* spines along the edges and the ribs */
+    cx.strokeStyle='rgba(255,246,214,.85)';cx.lineWidth=Math.max(.8,u*0.16);var sp=u*2.6,k=0;
+    for(var yy=y0+r*0.6;yy<y0+hh-u;yy+=sp,k++){var o=(k%2)*u*0.5;cx.beginPath();cx.moveTo(x0,yy+o);cx.lineTo(x0-u*0.9,yy+o-u*0.4);cx.moveTo(x0+ww,yy+o);cx.lineTo(x0+ww+u*0.9,yy+o-u*0.4);
+      for(var j=1;j<4;j++){var sx=x0+ww*j/4;cx.moveTo(sx,yy+o+u);cx.lineTo(sx-u*0.5,yy+o+u*0.4);cx.moveTo(sx,yy+o+u);cx.lineTo(sx+u*0.5,yy+o+u*0.4);}cx.stroke();}
+    /* crown of spines on top */
+    for(var a=-2;a<=2;a++){cx.beginPath();cx.moveTo(x0+ww/2+a*ww*0.14,y0+u*0.3);cx.lineTo(x0+ww/2+a*ww*0.24,y0-u*0.9);cx.stroke();}}
+  var aw=w*0.6;
+  function arm(side,ay,up){var sx=side<0?x-aw*1.25:x+w-u*0.4,lx=side<0?sx:sx+aw*0.65;
+    /* elbow: a short sideways stub, then the arm rising */
+    stem(lx,ay-up,aw,up+aw*0.9);cx.fillStyle=col(sx,ay,aw*1.9,aw);cx.beginPath();
+    if(side<0){cx.moveTo(x+u*0.4,ay);cx.lineTo(lx+aw*0.5,ay);cx.quadraticCurveTo(lx,ay,lx,ay+aw*0.5);cx.lineTo(lx,ay+aw*0.9);cx.lineTo(lx+aw,ay+aw*0.9);cx.lineTo(x+u*0.4,ay+aw*0.9);}
+    else{cx.moveTo(x+w-u*0.4,ay);cx.lineTo(lx+aw*0.5,ay);cx.quadraticCurveTo(lx+aw,ay,lx+aw,ay+aw*0.5);cx.lineTo(lx+aw,ay+aw*0.9);cx.lineTo(lx,ay+aw*0.9);cx.lineTo(x+w-u*0.4,ay+aw*0.9);}
+    cx.closePath();cx.fill();cx.strokeStyle='#123a1b';cx.lineWidth=Math.max(1.2,u*0.35);cx.stroke();}
+  if(h>w*1.3){if(arms[0])arm(-1,y+h*0.55,Math.min(h*0.3,aw*3.2));if(arms[1])arm(1,y+h*0.4,Math.min(h*0.25,aw*2.6));}
+  stem(x,y,w,h);cx.restore();}
+/* a sandstone overhang hanging from the top: layered rock with a ragged underside */
+function rock(x,y,w,h,seed){var u=U();cx.save();var bot=y+h,n=5,pts=[];for(var i=0;i<=n;i++){var t=((Math.sin((seed+i)*12.9898)*43758.5453)%1+1)%1;pts.push([x-u*0.4+(w+u*0.8)*i/n,bot-t*u*2.6]);}
+  cx.beginPath();cx.moveTo(x-u*0.4,y);cx.lineTo(x+w+u*0.4,y);cx.lineTo(x+w+u*0.4,pts[n][1]);for(i=n;i>=0;i--)cx.lineTo(pts[i][0],pts[i][1]);cx.closePath();
+  var g=cx.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'#c2410c');g.addColorStop(.45,'#ea7a3a');g.addColorStop(1,'#9a3412');cx.fillStyle=g;cx.fill();
+  cx.save();cx.clip();for(var yy=bot;yy>y;yy-=u*3.2){cx.fillStyle=(Math.round((bot-yy)/(u*3.2))%2)?'rgba(120,40,10,.28)':'rgba(255,210,160,.16)';cx.fillRect(x-u,yy-u*1.6,w+u*2,u*1.6);}
+  cx.strokeStyle='rgba(80,25,5,.45)';cx.lineWidth=Math.max(1,u*0.25);cx.beginPath();cx.moveTo(x+w*0.3,bot-u*3);cx.lineTo(x+w*0.42,bot-u*7);cx.lineTo(x+w*0.36,bot-u*10);cx.stroke();
+  cx.fillStyle='rgba(60,20,5,.25)';cx.fillRect(x+w*0.78,y,w*0.3,h);cx.restore();
+  cx.lineWidth=Math.max(1.2,u*0.35);cx.strokeStyle='#6b230a';cx.stroke();cx.restore();}
+/* the buzzard: a turkey vulture in profile, facing right. Dark body, bald red head, ivory hooked beak, fingered wings */
+function drawBird(){var u=U(),x=bird.x,y=bird.y*u,r=bird.r*u;cx.save();cx.translate(x,y);cx.rotate(bird.rot);var lw=Math.max(1.2,u*0.3);cx.lineJoin='round';
+  var f=Math.sin(bird.flap*Math.PI);
+  function wing(ang,dark){cx.save();cx.translate(-r*0.05,-r*0.25);cx.rotate(ang);var L=r*2.1;cx.beginPath();cx.moveTo(0,-r*0.25);
+    cx.quadraticCurveTo(-L*0.45,-r*0.55,-L*0.62,-r*0.35);
+    for(var i=0;i<5;i++){var tx=-L*(0.98-0.06*i),ty=-r*0.3+i*r*0.22,bx=-L*(0.66-0.02*i),by=-r*0.18+i*r*0.24;cx.lineTo(tx,ty);cx.lineTo(bx,by);}
+    cx.quadraticCurveTo(-L*0.35,r*0.55,0,r*0.35);cx.closePath();cx.fillStyle=dark?'#24170f':'#3b2a1e';cx.fill();cx.strokeStyle='#120b06';cx.lineWidth=lw;cx.stroke();
+    /* the silver underside of the flight feathers */
+    cx.strokeStyle='rgba(205,200,190,.55)';cx.lineWidth=lw*0.8;cx.beginPath();for(i=0;i<5;i++){cx.moveTo(-L*0.5,-r*0.05+i*r*0.12);cx.lineTo(-L*(0.9-0.06*i),-r*0.26+i*r*0.22);}cx.stroke();cx.restore();}
+  var up=-1.15+f*1.6; /* wings sweep from raised to down */
+  wing(up-0.25,true);
+  /* tail */
+  cx.beginPath();cx.moveTo(-r*0.7,-r*0.15);cx.lineTo(-r*1.7,-r*0.05);cx.lineTo(-r*1.65,r*0.35);cx.lineTo(-r*0.7,r*0.35);cx.closePath();cx.fillStyle='#2a1c12';cx.fill();cx.strokeStyle='#120b06';cx.lineWidth=lw;cx.stroke();
+  /* body */
+  cx.beginPath();cx.ellipse(0,0,r*1.05,r*0.62,-0.08,0,7);var bg=cx.createLinearGradient(0,-r*0.6,0,r*0.6);bg.addColorStop(0,'#4a3526');bg.addColorStop(1,'#2a1c12');cx.fillStyle=bg;cx.fill();cx.strokeStyle='#120b06';cx.lineWidth=lw;cx.stroke();
+  /* feet tucked under */
+  cx.strokeStyle='#d9c2a0';cx.lineWidth=lw;cx.beginPath();cx.moveTo(-r*0.1,r*0.55);cx.lineTo(-r*0.35,r*0.8);cx.moveTo(r*0.1,r*0.55);cx.lineTo(-r*0.12,r*0.82);cx.stroke();
+  /* neck ruff */
+  cx.beginPath();cx.ellipse(r*0.82,-r*0.22,r*0.34,r*0.3,0,0,7);cx.fillStyle='#5b4535';cx.fill();
+  /* bald red head with a hooked ivory beak */
+  var hx=r*1.22,hy=-r*0.42;
+  cx.beginPath();cx.moveTo(hx+r*0.3,hy-r*0.05);cx.quadraticCurveTo(hx+r*0.72,hy-r*0.06,hx+r*0.74,hy+r*0.22);cx.quadraticCurveTo(hx+r*0.6,hy+r*0.12,hx+r*0.3,hy+r*0.16);cx.closePath();cx.fillStyle='#f3ead2';cx.fill();cx.strokeStyle='#5c4a2e';cx.lineWidth=lw*0.8;cx.stroke();
+  cx.beginPath();cx.ellipse(hx,hy,r*0.4,r*0.3,-0.15,0,7);var hg=cx.createRadialGradient(hx-r*0.1,hy-r*0.1,r*0.05,hx,hy,r*0.45);hg.addColorStop(0,'#f08a7a');hg.addColorStop(1,'#b4372b');cx.fillStyle=hg;cx.fill();cx.strokeStyle='#5e1a12';cx.lineWidth=lw*0.9;cx.stroke();
+  cx.strokeStyle='rgba(110,25,15,.5)';cx.lineWidth=lw*0.6;cx.beginPath();cx.moveTo(hx-r*0.28,hy+r*0.05);cx.quadraticCurveTo(hx-r*0.15,hy+r*0.18,hx,hy+r*0.2);cx.stroke();
+  cx.beginPath();cx.arc(hx+r*0.1,hy-r*0.07,r*0.1,0,7);cx.fillStyle='#1a0d08';cx.fill();cx.beginPath();cx.arc(hx+r*0.13,hy-r*0.1,r*0.035,0,7);cx.fillStyle='#fff';cx.fill();
+  cx.beginPath();cx.arc(hx+r*0.42,hy+r*0.02,r*0.04,0,7);cx.fillStyle='#5c4a2e';cx.fill();
+  /* near wing on top */
+  wing(up,false);
+  cx.restore();}
 function draw(){if(!W)return;var u=U();cx.save();if(shake>0){cx.translate((Math.random()-.5)*shake*10,(Math.random()-.5)*shake*10);}
   sky();mesas(par[0],H*0.78,'#d97757',H*0.22,1);mesas(par[1],H*0.86,'#b45309',H*0.16,4);
   var gy=H*0.9;
-  gates.forEach(function(g){var x=g.x*u,w=11*u;cactus(x,-u*4,w,g.top*u+u*4,true,g.arms);cactus(x,(g.top+g.g)*u,w,gy-(g.top+g.g)*u+u*2,false,[g.arms[1],g.arms[0]]);});
+  gates.forEach(function(g){var x=g.x*u,w=11*u;rock(x,-u*4,w,g.top*u+u*4,g.seed||0);cactus(x,(g.top+g.g)*u,w,gy-(g.top+g.g)*u+u*2,g.arms,g.seed||0);});
   /* ground */
   cx.fillStyle='#c2853f';cx.fillRect(0,gy,W,H-gy);cx.fillStyle='#a16a2c';for(var i=-1;i<W/(8*u)+2;i++){var gx=i*8*u-(ground%(8*u));cx.fillRect(gx,gy+u*2,u*4,u*1.2);}
   cx.fillStyle='#8b5a2b';cx.fillRect(0,gy,W,u*0.8);
