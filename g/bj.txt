@@ -3459,6 +3459,11 @@ Zoom.attach($('felt'),function(el){var id=+el.getAttribute('data-id'),all=dealer
 try{var wa0=Live.walletAmount();if(typeof wa0==='number'){bank=wa0;start=wa0;peak=Math.max(peak,wa0);}}catch(e){}
 MP.init();
 /* your bankroll is the shared casino bankroll: it follows you to Hold'em, Baccarat, Craps and Roulette */
+/* saloon goal: count every hand you're dealt into, solo or at a shared table (the wallet bridge only sees money when you're the host) */
+(function(){var wasSolo=false,lastRound=null;function post(){try{if(parent!==window)parent.postMessage({arcade:'goalev',ev:'bet'},'*');}catch(e){}}
+  setInterval(function(){try{if(MP.on()){wasSolo=false;var st=MP.dbg.state(),id=MP.dbg.me().id;if(!st||st.phase==='bet')return;var m=(st.seats||[]).filter(function(x){return x.id===id;})[0];
+      if(m&&m.hands&&m.hands.length&&st.round!==lastRound){lastRound=st.round;post();}}
+    else{var inr=phase!=='bet';if(inr&&!wasSolo)post();wasSolo=inr;}}catch(e){}},400);})();
 try{Live.wallet({get:MP.wGet,set:function(x){var d=x-MP.wGet();MP.wSet(x);start+=d;peak=Math.max(peak,x);hud();setButtons();},idle:MP.wIdle,active:MP.wActive});}catch(e){}
 window.__bj_dbg={bots:function(n){MP.bots(n);},live:MP.dbg,odds:function(on){R.showOdds=!!on;Odds.update(true);return document.getElementById('odds').innerText;},sides:function(){return {active:activeSides,bets:sideBets,live:live.map(function(b){return {id:b.def.id,amt:b.amt,res:b.res};}),side:ST.side};},setSide:function(id,a){if(activeSides.indexOf(id)<0)activeSides.push(id);sideBets[id]=a;hud();setButtons();},clearSides:function(){activeSides=[];sideBets={};hud();setButtons();},preset:function(id){var p=PRESETS.filter(function(x){return x.id===id;})[0];var o={preset:id};for(var k in p.r)o[k]=p.r[k];applyRules(o,true);},evalSide:function(id,x){return sideDef(id).eval(x);},quick:function(){R.cine=false;},cine:function(){R.cine=true;},skip:function(){Ceremony.skip();},state:function(){return {phase:phase,busy:busy,bank:bank,bet:bet,hands:hands,dealer:dealer,shoe:shoe.length,cutAt:cutAt,discards:discards,R:R};},
   stack:function(cards){/* top of shoe = end of array */for(var i=cards.length-1;i>=0;i--){var c=cards[i];shoe.push({s:c[1],r:c[0],id:nextId++});}shoeHud();}};
