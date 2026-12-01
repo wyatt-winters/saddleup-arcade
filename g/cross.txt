@@ -727,10 +727,52 @@ function drawLane(L){var y=sy_(L.r),c=CS,now=performance.now();if(y>H||y<-c)retu
     cx.beginPath();cx.moveTo(nx-c*0.18,ny+c*0.06+b2);cx.lineTo(nx-c*0.1,ny-c*0.12+b2);cx.lineTo(nx+c*0.05,ny-c*0.16+b2);cx.lineTo(nx+c*0.19,ny-c*0.02+b2);cx.lineTo(nx+c*0.12,ny+c*0.13+b2);cx.lineTo(nx-c*0.06,ny+c*0.15+b2);cx.closePath();
     cx.fillStyle=grad(nx-c*0.2,ny-c*0.2,nx+c*0.2,ny+c*0.2,[[0,'#fff3b0'],[.35,'#facc15'],[1,'#a16207']]);cx.fill();cx.strokeStyle='#854d0e';cx.lineWidth=Math.max(1,c*0.03);cx.stroke();
     var tw2=(Math.sin(now/180)+1)/2;cx.strokeStyle='rgba(255,255,255,'+tw2+')';cx.lineWidth=Math.max(1,c*0.025);cx.beginPath();cx.moveTo(nx+c*0.1,ny-c*0.3+b2);cx.lineTo(nx+c*0.1,ny-c*0.18+b2);cx.moveTo(nx+c*0.04,ny-c*0.24+b2);cx.lineTo(nx+c*0.16,ny-c*0.24+b2);cx.stroke();}}
+/* Antlerkit, the jackalope, drawn in profile: tan coat, cream belly, long ears, mossy antlers, cotton tail. Stretches mid-hop, squashes on landing */
+function drawJack(x,y,arc,dir,sq,flat,c){var u=c/50,hop=Math.min(1,arc/(c*0.35)),t=performance.now();cx.save();
+  cx.fillStyle='rgba(0,0,0,'+(0.28-hop*0.12)+')';cx.beginPath();cx.ellipse(x,y+c*0.36,c*(0.36-hop*0.1),c*0.09,0,0,7);cx.fill();
+  cx.translate(x,y+c*0.3-arc);cx.scale(dir,1);
+  if(flat){cx.scale(1.5,0.32);}else{var st=1+hop*0.12-(1-sq)*0.6;cx.scale(1/Math.sqrt(st),st);}
+  cx.rotate(-hop*0.18);var lw=Math.max(1,u*1.1);cx.lineJoin='round';cx.lineCap='round';
+  var OUT='#5b3a1e',FUR='#d9a86c',FUR2='#c48a4f',CREAM='#fbecd0';
+  /* far ear */
+  var ef=Math.sin(t/260)*0.06-hop*0.35;
+  cx.save();cx.translate(u*5,-u*24);cx.rotate(-0.25+ef);cx.beginPath();cx.ellipse(-u*1,-u*10,u*3.4,u*10,0,0,7);cx.fillStyle=FUR2;cx.fill();cx.strokeStyle=OUT;cx.lineWidth=lw;cx.stroke();cx.restore();
+  /* antlers: little mossy branches */
+  function antler(ox,rot,sc){cx.save();cx.translate(ox,-u*26);cx.rotate(rot);cx.scale(sc,sc);cx.strokeStyle='#7a5a3a';cx.lineWidth=u*2.2;cx.beginPath();cx.moveTo(0,0);cx.lineTo(u*1,-u*8);cx.lineTo(u*4,-u*13);cx.moveTo(u*0.6,-u*5);cx.lineTo(-u*3,-u*9);cx.moveTo(u*1.6,-u*9.5);cx.lineTo(u*1,-u*14);cx.stroke();
+    cx.fillStyle='#6aa84f';[[u*4,-u*13],[-u*3,-u*9],[u*1,-u*14]].forEach(function(p){cx.beginPath();cx.arc(p[0],p[1],u*1.9,0,7);cx.fill();});cx.fillStyle='#93c572';[[u*4.6,-u*13.6],[-u*2.6,-u*9.6]].forEach(function(p){cx.beginPath();cx.arc(p[0],p[1],u*0.9,0,7);cx.fill();});cx.restore();}
+  antler(u*9,0.15,1.2);
+  /* back leg: big haunch, foot kicks out mid-hop */
+  cx.save();cx.translate(-u*6,-u*3);cx.rotate(hop*0.9);cx.beginPath();cx.ellipse(u*2,u*1,u*8,u*3,0.1,0,7);cx.fillStyle=FUR2;cx.fill();cx.strokeStyle=OUT;cx.lineWidth=lw;cx.stroke();cx.restore();
+  /* cotton tail */
+  cx.beginPath();cx.arc(-u*13,-u*11,u*4.2,0,7);cx.fillStyle='#fffaf0';cx.fill();cx.strokeStyle='rgba(91,58,30,.6)';cx.lineWidth=lw;cx.stroke();
+  /* body */
+  cx.beginPath();cx.ellipse(-u*2,-u*11,u*12,u*9.5,-0.15,0,7);cx.fillStyle=FUR;cx.fill();cx.strokeStyle=OUT;cx.lineWidth=lw;cx.stroke();
+  cx.beginPath();cx.ellipse(u*2,-u*7,u*6.5,u*5.5,-0.3,0,7);cx.fillStyle=CREAM;cx.fill();
+  cx.beginPath();cx.ellipse(-u*6,-u*9,u*6,u*6.5,0,0,7);cx.fillStyle=FUR2;cx.fill();cx.strokeStyle='rgba(91,58,30,.45)';cx.lineWidth=lw*0.8;cx.stroke();
+  cx.fillStyle='rgba(255,255,255,.22)';cx.beginPath();cx.ellipse(-u*3,-u*17,u*6,u*2.2,-0.2,0,7);cx.fill();
+  /* front paws */
+  cx.save();cx.translate(u*6,-u*2);cx.rotate(-hop*0.7);cx.beginPath();cx.ellipse(u*1.5,u*0.6,u*3,u*2,0,0,7);cx.fillStyle=CREAM;cx.fill();cx.strokeStyle=OUT;cx.lineWidth=lw;cx.stroke();cx.restore();
+  /* head */
+  cx.beginPath();cx.ellipse(u*10,-u*19,u*8.2,u*7,0.15,0,7);cx.fillStyle=FUR;cx.fill();cx.strokeStyle=OUT;cx.lineWidth=lw;cx.stroke();
+  cx.beginPath();cx.ellipse(u*13.5,-u*15.5,u*4.2,u*3.2,0.2,0,7);cx.fillStyle=CREAM;cx.fill();
+  /* near antler and ear */
+  antler(u*12,0.35,1.35);
+  cx.save();cx.translate(u*8,-u*24);cx.rotate(-0.05+ef*1.3);cx.beginPath();cx.ellipse(0,-u*11,u*3.8,u*11,0,0,7);cx.fillStyle=FUR;cx.fill();cx.strokeStyle=OUT;cx.lineWidth=lw;cx.stroke();
+    cx.beginPath();cx.ellipse(u*0.4,-u*11,u*1.9,u*8,0,0,7);cx.fillStyle='#f4a7b4';cx.fill();cx.restore();
+  /* face */
+  var blink=(Math.floor(t/2600)%3===0&&(t%2600)<140)||flat;
+  if(blink){cx.strokeStyle='#2b1a0e';cx.lineWidth=lw*1.3;cx.beginPath();cx.moveTo(u*9.5,-u*20);cx.lineTo(u*13,-u*20);cx.stroke();}
+  else{cx.beginPath();cx.ellipse(u*11.5,-u*20.5,u*2.4,u*2.9,0,0,7);cx.fillStyle='#2b1a0e';cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(u*12.3,-u*21.6,u*0.95,0,7);cx.fill();cx.beginPath();cx.arc(u*11,-u*19.4,u*0.45,0,7);cx.fill();}
+  cx.fillStyle='rgba(244,114,182,.35)';cx.beginPath();cx.ellipse(u*11,-u*15.8,u*2.2,u*1.3,0,0,7);cx.fill();
+  cx.fillStyle='#e8798f';cx.beginPath();cx.ellipse(u*17.6,-u*17.4,u*1.4,u*1.1,0,0,7);cx.fill();
+  cx.strokeStyle='#5b3a1e';cx.lineWidth=lw*0.8;cx.beginPath();cx.moveTo(u*17.4,-u*16.4);cx.quadraticCurveTo(u*16.6,-u*14.6,u*15.4,-u*15);cx.stroke();
+  cx.strokeStyle='rgba(60,40,25,.55)';cx.lineWidth=lw*0.6;cx.beginPath();cx.moveTo(u*15.5,-u*16.5);cx.lineTo(u*21,-u*18);cx.moveTo(u*15.5,-u*16);cx.lineTo(u*21,-u*15.5);cx.stroke();
+  cx.restore();}
 /* the player: the chosen critter as a die-cut sticker token, white edge, ground shadow, squash and hop */
 function drawPlayer(){var c=CS,x=sx_(P.x)+c/2,y=sy_(P.y)+c/2,arc=P.t<1?Math.sin(P.t*Math.PI)*c*0.35:0;if(P.t<1){var yy=sy_(P.fy+(P.ty-P.fy)*P.t)+c/2;y=yy;}
   if(state==='over'&&cause==='drown'){cx.globalAlpha=Math.max(0,1-deathT*2);}
   var r=c*0.4,flat=state==='over'&&(cause==='hit'||cause==='train'),sq=flat?0.3:1-P.sq*0.15;
+  if(P.face)P.lf=P.face;if(SV.who==='cr_antlerkit'){drawJack(x,y,arc,P.lf||1,1-P.sq*0.15,flat,c);cx.globalAlpha=1;return;}
   cx.fillStyle='rgba(0,0,0,'+(0.28-arc/c*0.3)+')';cx.beginPath();cx.ellipse(x,y+r*0.82,r*(0.85-arc/c*0.4),r*0.26,0,0,7);cx.fill();
   cx.save();cx.translate(x,y-arc+(flat?r*0.5:0));cx.scale(flat?1.45:1+(1-sq)*0.5,sq);
   cx.beginPath();cx.arc(0,0,r+c*0.05,0,7);cx.fillStyle='#fff';cx.shadowColor='rgba(0,0,0,.35)';cx.shadowBlur=c*0.12;cx.shadowOffsetY=c*0.04;cx.fill();cx.shadowColor='transparent';
