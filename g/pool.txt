@@ -3362,5 +3362,12 @@ window.__lv={set:set,on:function(){return on;},scan:scan,clip:clipFor};
   setInterval(paint,4000);
 })();
 </script>
-</body>
+<script>
+/* mouse wheel scrolls the cue rack, ball shelf and the other side-scrolling rows sideways, not just their scroll bars */
+(function(){document.addEventListener('wheel',function(e){if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+  var el=e.target.closest&&e.target.closest('.qrack,.shelf,.lkscroll,.su-skinseg');if(!el||el.scrollWidth<=el.clientWidth+2)return;
+  var max=el.scrollWidth-el.clientWidth,d=e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?el.clientWidth:1);
+  if((d<0&&el.scrollLeft<=0)||(d>0&&el.scrollLeft>=max-1))return;
+  e.preventDefault();el.scrollLeft=Math.max(0,Math.min(max,el.scrollLeft+d));},{passive:false});})();
+</script></body>
 </html>
