@@ -2434,11 +2434,11 @@ window.__floor_dbg={live:function(m){onLive(m);},tables:function(){var o={};for(
    Progress is written by the arcade shell (it hears every game), payouts are trading cards (cards_collect.js). */
 var SUQ=(function(){
   var CASINO=['bj','holdem','bacc','war','tcp','craps','roul','slots','wheel','crash','derby','pool','backgammon','bingo','keno','bspins','vpoker','coach'];
-  var PARLOR=['sol','spider','mines','gold','dominoes','mjsol','mahjong','cwar','spades','untangle','loop','fish','xword','wsearch','logic','jigsaw','flap','cross','chess','checkers','pdice','trail','wrangler','ironclads','sudoku','drop4','freecell','survey','pwheel'];
+  var PARLOR=['sol','spider','mines','gold','dominoes','mjsol','mahjong','cwar','spades','untangle','loop','fish','xword','wsearch','logic','jigsaw','flap','cross','bowl','golf','chess','checkers','pdice','trail','wrangler','ironclads','sudoku','drop4','freecell','survey','pwheel'];
   /* t: e/m/h   g: a game id, 'casino', 'parlor' or 'any'   ev: open | bet | pay | over | win | spin | war | daub | play
      amt: count dollars instead of times   distinct: count different games */
   /* quests added later join the rotation from NEWDAY, so a day's picks never change mid-day */
-  var NEWDAY=Math.floor(Date.UTC(2026,10,6)/864e5),NEWDAY2=Math.floor(Date.UTC(2026,10,7)/864e5),NEWDAY3=Math.floor(Date.UTC(2026,10,8)/864e5),NEWDAY4=Math.floor(Date.UTC(2026,10,18)/864e5);
+  var NEWDAY=Math.floor(Date.UTC(2026,10,6)/864e5),NEWDAY2=Math.floor(Date.UTC(2026,10,7)/864e5),NEWDAY3=Math.floor(Date.UTC(2026,10,8)/864e5),NEWDAY4=Math.floor(Date.UTC(2026,10,18)/864e5),NEWDAY5=Math.floor(Date.UTC(2026,11,2)/864e5);
   var Q=[
     ['bj1','e','Play a hand of Blackjack','bj','bet',1],
     ['rl1','e','Place a bet at Roulette','roul','bet',1],
@@ -2475,6 +2475,12 @@ var SUQ=(function(){
     ['fl1','e','Play a round of Buzzard Flap','flap','over',1],
     ['fl2','m','Fly through 10 gates in Buzzard Flap','flap','p10',1],
     ['fl3','h','Fly through 25 gates in Buzzard Flap','flap','p25',1],
+    ['bw1','e','Bowl a game at Tumbleweed Lanes','bowl','game',1,0,0,NEWDAY5],
+    ['bw2','m','Roll 3 strikes at Tumbleweed Lanes','bowl','strike',3,0,0,NEWDAY5],
+    ['bw3','h','Score 150 in one game at Tumbleweed Lanes','bowl','s150',1,0,0,NEWDAY5],
+    ['gf1','e','Play 9 holes of Mesa Mini Golf','golf','round',1,0,0,NEWDAY5],
+    ['gf2','m','Make 3 birdies in Mesa Mini Golf','golf','birdie',3,0,0,NEWDAY5],
+    ['gf3','h','Finish a round of Mesa Mini Golf under par','golf','under',1,0,0,NEWDAY5],
     ['cx1','e','Hop 20 rows in Critter Crossing','cross','p20',1],
     ['cx2','m','Hop 50 rows in Critter Crossing','cross','p50',1],
     ['cx3','h','Hop 100 rows in Critter Crossing','cross','p100',1],
