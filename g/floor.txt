@@ -376,8 +376,14 @@ html.fs .m-phone .topbar{top:22px}
 .m-phone .bank .su-rbxpL{display:none}
 .m-phone .bank:has(.su-rbxp)>span:last-child>em:first-child{display:none}
 .m-phone .bank .su-rbxp{margin:4px 0 0}
-html[data-season=arcane] .arcDot{animation:arcFade 2.6s linear forwards}@keyframes arcFade{to{opacity:0}}
+html[data-season=arcane] .arcDot{animation:arcFade 3.4s linear forwards}@keyframes arcFade{to{opacity:0}}
+html[data-season=arcane] .pp>:not(.lbl){display:none}
+html[data-season=arcane] .pp .lbl{transform:translateY(-4px) scale(1.12)}
+html[data-season=arcane] .pp .lbl rect{fill:#efe0b8;stroke:#3b2410;stroke-width:.9;rx:3px}
+html[data-season=arcane] .pp .lbl text{fill:#2a1608;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:700}
+html[data-season=arcane] .pp.me .lbl rect,html[data-season=arcane] .pp.human .lbl rect{fill:#f6e8c4;stroke:#1f1206;stroke-width:1.4}
 html[data-season=arcane] #world{background:#cdb68a;animation:arcIn 1.5s ease-out}@keyframes arcIn{from{clip-path:circle(0% at 50% 55%);filter:blur(3px)}to{clip-path:circle(120% at 50% 55%);filter:none}}
+html[data-season=arcane] .pp .lbl{opacity:1}
 </style>
 <style>.wrap{padding-top:12px!important}</style><style>:root{--su-word:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad790e8c5c884efe3e529e6.svg");--su-mark:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad79093c5c884efe3e51d61.svg")}.pill>i:first-child{width:22px!important;height:22px!important;border-radius:0!important;background:var(--su-mark) center/contain no-repeat!important;box-shadow:none!important;margin:-4px 0}</style><style>
 html.fs,html.fs body{height:100%;overflow:hidden!important}
@@ -1496,8 +1502,8 @@ function arcaneMap(){
   ['people','signs'].forEach(function(k){layers[k].setAttribute('filter','url(#arcSepia)');});
   layers.light.style.display='none';
   /* a little moving ink trail behind everyone who walks */
-  if(!arcaneMap.t){arcaneMap.t=setInterval(function(){if(!running||document.hidden)return;for(var k in people){var p=people[k];if(!p||!p.path||!p.g)continue;
-      var dt=el('circle',{cx:p.x.toFixed(1),cy:p.y.toFixed(1),r:2.4,fill:'#3b2410',opacity:.55,class:'arcDot'},layers.prints);setTimeout(function(n){return function(){n.remove();};}(dt),2600);}},260);}
+  if(!arcaneMap.t){arcaneMap.t=setInterval(function(){if(!running||document.hidden)return;var L2=[];for(var k0 in people)L2.push(people[k0]);if(me&&L2.indexOf(me)<0)L2.push(me);for(var k=0;k<L2.length;k++){var p=L2[k];if(!p||!p.path||!p.g)continue;
+      p.arcS=-(p.arcS||1);var ang=(p.a||0)*Math.PI/180,ox=Math.cos(ang)*3*p.arcS,oy=Math.sin(ang)*3*p.arcS;var dt=el('circle',{cx:(p.x+ox).toFixed(1),cy:(p.y+oy).toFixed(1),r:1.9,fill:'#3b2410',opacity:.6,class:'arcDot'},layers.prints);setTimeout(function(n){return function(){n.remove();};}(dt),3400);}},260);}
 }
 function defs(){
   var d=el('defs',null,svg);

@@ -304,6 +304,14 @@ html.fs .m-phone .topbar{top:42px}
 .m-phone .bank .su-rbxpL{display:none}
 .m-phone .bank:has(.su-rbxp)>span:last-child>em:first-child{display:none}
 .m-phone .bank .su-rbxp{margin:4px 0 0}
+html[data-season=arcane] .arcDot{animation:arcFade 3.4s linear forwards}@keyframes arcFade{to{opacity:0}}
+html[data-season=arcane] .pp>:not(.lbl){display:none}
+html[data-season=arcane] .pp .lbl{transform:translateY(-4px) scale(1.12)}
+html[data-season=arcane] .pp .lbl rect{fill:#efe0b8;stroke:#3b2410;stroke-width:.9;rx:3px}
+html[data-season=arcane] .pp .lbl text{fill:#2a1608;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:700}
+html[data-season=arcane] .pp.me .lbl rect,html[data-season=arcane] .pp.human .lbl rect{fill:#f6e8c4;stroke:#1f1206;stroke-width:1.4}
+html[data-season=arcane] #world{background:#cdb68a;animation:arcIn 1.5s ease-out}@keyframes arcIn{from{clip-path:circle(0% at 50% 55%);filter:blur(3px)}to{clip-path:circle(120% at 50% 55%);filter:none}}
+html[data-season=arcane] .pp .lbl{opacity:1}
 </style>
 <style>.wrap{padding-top:12px!important}</style><style>:root{--su-word:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad790e8c5c884efe3e529e6.svg");--su-mark:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad79093c5c884efe3e51d61.svg")}.pill>i:first-child{width:22px!important;height:22px!important;border-radius:0!important;background:var(--su-mark) center/contain no-repeat!important;box-shadow:none!important;margin:-4px 0}</style><style>
 html.fs,html.fs body{height:100%;overflow:hidden!important}
@@ -1335,6 +1343,44 @@ function focusBox(cx,cy,w){return {x:cx-w/2,y:cy-w*H/W/2,w:w,h:w*H/W};}
 
 /* ---------- paint ---------- */
 function grad(d,id,type,stops,attrs){var g=el(type,Object.assign({id:id},attrs||{}),d);stops.forEach(function(s){el('stop',{offset:s[0],'stop-color':s[1],'stop-opacity':s[2]==null?1:s[2]},g);});return g;}
+/* Arcane theme: the floor is an enchanted ink map on old parchment. Everything is redrawn as ink lines, and people show as moving ink sigils */
+var ARCANE=document.documentElement.getAttribute('data-season')==='arcane';
+function arcaneMap(){
+  var d=svg.querySelector('defs')||el('defs',null,svg),f;
+  /* paper: warm parchment with fibres and stains, plus the floor's own shapes in faint wash and crisp ink edges */
+  f=el('filter',{id:'arcPaper',x:0,y:0,width:1,height:1,'color-interpolation-filters':'sRGB'},d);
+  el('feTurbulence',{type:'fractalNoise',baseFrequency:'.012 .016',numOctaves:4,seed:7,result:'n'},f);
+  el('feColorMatrix',{in:'n',type:'matrix',values:'0 0 0 .16 .80  0 0 0 .14 .70  0 0 0 .10 .50  0 0 0 0 1',result:'paper'},f);
+  el('feColorMatrix',{in:'SourceGraphic',type:'saturate',values:'0',result:'g'},f);
+  el('feGaussianBlur',{in:'g',stdDeviation:1.1,result:'gb'},f);
+  el('feConvolveMatrix',{in:'gb',order:3,kernelMatrix:'-1 -1 -1 -1 8 -1 -1 -1 -1',preserveAlpha:'true',result:'e'},f);
+  el('feColorMatrix',{in:'e',type:'matrix',values:'0 0 0 0 .22  0 0 0 0 .12  0 0 0 0 .05  6 6 6 0 -.3',result:'ink'},f);
+  el('feComponentTransfer',{in:'g',result:'gc'},f);(function(t){el('feFuncR',{type:'gamma',exponent:.8,amplitude:1,offset:0},t);el('feFuncG',{type:'gamma',exponent:.8,amplitude:1,offset:0},t);el('feFuncB',{type:'gamma',exponent:.8,amplitude:1,offset:0},t);})(f.lastChild);
+  el('feColorMatrix',{in:'gc',type:'matrix',values:'0 0 0 0 .26  0 0 0 0 .15  0 0 0 0 .06  -.6 -.6 -.6 0 .78',result:'wash'},f);
+  var m=el('feMerge',null,f);['paper','wash'].forEach(function(k){el('feMergeNode',{in:k},m);});
+  /* ink: tables, chairs and decor drawn in brown ink with a light wash, keeping their own outline */
+  f=el('filter',{id:'arcInk',x:'-5%',y:'-5%',width:'110%',height:'110%','color-interpolation-filters':'sRGB'},d);
+  el('feColorMatrix',{in:'SourceGraphic',type:'saturate',values:'0',result:'g'},f);
+  el('feGaussianBlur',{in:'g',stdDeviation:1.1,result:'gb'},f);
+  el('feConvolveMatrix',{in:'gb',order:3,kernelMatrix:'-1 -1 -1 -1 8 -1 -1 -1 -1',preserveAlpha:'true',result:'e'},f);
+  el('feColorMatrix',{in:'e',type:'matrix',values:'0 0 0 0 .20  0 0 0 0 .11  0 0 0 0 .04  3 3 3 0 -.3',result:'ink'},f);
+  el('feMorphology',{in:'SourceAlpha',operator:'erode',radius:1.2,result:'in'},f);
+  el('feComposite',{in:'SourceAlpha',in2:'in',operator:'out',result:'rim'},f);
+  el('feColorMatrix',{in:'rim',type:'matrix',values:'0 0 0 0 .2  0 0 0 0 .11  0 0 0 0 .04  0 0 0 .9 0',result:'rimInk'},f);
+  el('feColorMatrix',{in:'g',type:'matrix',values:'0 0 0 0 .55  0 0 0 0 .38  0 0 0 0 .2  0 0 0 .22 0',result:'wash0'},f);
+  el('feComposite',{in:'wash0',in2:'SourceAlpha',operator:'in',result:'wash'},f);
+  m=el('feMerge',null,f);['wash','ink','rimInk'].forEach(function(k){el('feMergeNode',{in:k},m);});
+  /* people and their name tags: plain sepia ink, cheap enough to redraw as they walk */
+  f=el('filter',{id:'arcSepia','color-interpolation-filters':'sRGB'},d);
+  el('feColorMatrix',{type:'matrix',values:'.16 .32 .06 0 .08  .12 .26 .05 0 .04  .08 .16 .03 0 .01  0 0 0 1 0'},f);
+  layers.floor.setAttribute('filter','url(#arcPaper)');
+  ['pool','rugs','decor','tables','chairs','items','staff'].forEach(function(k){layers[k].setAttribute('filter','url(#arcInk)');});
+  ['people','signs'].forEach(function(k){layers[k].setAttribute('filter','url(#arcSepia)');});
+  layers.light.style.display='none';
+  /* a little moving ink trail behind everyone who walks */
+  if(!arcaneMap.t){arcaneMap.t=setInterval(function(){if(!running||document.hidden)return;var L2=[];for(var k0 in people)L2.push(people[k0]);if(me&&L2.indexOf(me)<0)L2.push(me);for(var k=0;k<L2.length;k++){var p=L2[k];if(!p||!p.path||!p.g)continue;
+      p.arcS=-(p.arcS||1);var ang=(p.a||0)*Math.PI/180,ox=Math.cos(ang)*3*p.arcS,oy=Math.sin(ang)*3*p.arcS;var dt=el('circle',{cx:(p.x+ox).toFixed(1),cy:(p.y+oy).toFixed(1),r:1.9,fill:'#3b2410',opacity:.6,class:'arcDot'},layers.prints);setTimeout(function(n){return function(){n.remove();};}(dt),3400);}},260);}
+}
 function defs(){
   var d=el('defs',null,svg);
   /* wide-plank wood floor */
@@ -1916,7 +1962,9 @@ function build(name){
   pool=REG.slice();LNAME=name;LAY=LAYOUTS[name];PS=LAY.ps;W=LAY.W;H=LAY.H;felt.classList.toggle('tall',name==='tall');
   defs();['floor','pool','rugs','prints','decor','chairs','tables','items','staff','people','fx','light','signs'].forEach(function(k){layers[k]=el('g',{'data-l':k},svg);});
   ['light','prints','fx','signs','pool','rugs'].forEach(function(k){layers[k].setAttribute('style','pointer-events:none');});
+  if(ARCANE)arcaneMap();
   decor();ORDER.forEach(drawTable);
+  if(ARCANE)[].forEach.call(svg.querySelectorAll('[data-l=tables] [fill^="url("],[data-l=pool] [fill^="url("]'),function(e){if(/^(ellipse|circle)$/i.test(e.tagName))e.style.display='none';});
   /* opening crowd */
   var all=[];for(var k in TB)TB[k].seats.forEach(function(s){all.push(s);});
   var n=Math.round(all.length*.55);for(var i=0;i<n&&pool.length;i++){var s=all.splice(rnd(all.length),1)[0],b=botFromPool();sit(b,s);}
