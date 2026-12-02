@@ -376,6 +376,8 @@ html.fs .m-phone .topbar{top:22px}
 .m-phone .bank .su-rbxpL{display:none}
 .m-phone .bank:has(.su-rbxp)>span:last-child>em:first-child{display:none}
 .m-phone .bank .su-rbxp{margin:4px 0 0}
+html[data-season=arcane] .arcDot{animation:arcFade 2.6s linear forwards}@keyframes arcFade{to{opacity:0}}
+html[data-season=arcane] #world{background:#cdb68a;animation:arcIn 1.5s ease-out}@keyframes arcIn{from{clip-path:circle(0% at 50% 55%);filter:blur(3px)}to{clip-path:circle(120% at 50% 55%);filter:none}}
 </style>
 <style>.wrap{padding-top:12px!important}</style><style>:root{--su-word:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad790e8c5c884efe3e529e6.svg");--su-mark:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad79093c5c884efe3e51d61.svg")}.pill>i:first-child{width:22px!important;height:22px!important;border-radius:0!important;background:var(--su-mark) center/contain no-repeat!important;box-shadow:none!important;margin:-4px 0}</style><style>
 html.fs,html.fs body{height:100%;overflow:hidden!important}
@@ -1459,6 +1461,44 @@ function toWorld(cx,cy){var m=svg.getScreenCTM();if(!m)return {x:0,y:0};var p=sv
 function toScreen(wx,wy){var m=svg.getScreenCTM(),r=felt.getBoundingClientRect();if(!m)return {x:0,y:0};var p=svg.createSVGPoint();p.x=wx;p.y=wy;p=p.matrixTransform(m);return {x:p.x-r.left,y:p.y-r.top};}
 
 /* ---------- drawing ---------- */
+/* Arcane theme: the floor is an enchanted ink map on old parchment. Everything is redrawn as ink lines, and people show as moving ink sigils */
+var ARCANE=document.documentElement.getAttribute('data-season')==='arcane';
+function arcaneMap(){
+  var d=svg.querySelector('defs')||el('defs',null,svg),f;
+  /* paper: warm parchment with fibres and stains, plus the floor's own shapes in faint wash and crisp ink edges */
+  f=el('filter',{id:'arcPaper',x:0,y:0,width:1,height:1,'color-interpolation-filters':'sRGB'},d);
+  el('feTurbulence',{type:'fractalNoise',baseFrequency:'.012 .016',numOctaves:4,seed:7,result:'n'},f);
+  el('feColorMatrix',{in:'n',type:'matrix',values:'0 0 0 .16 .80  0 0 0 .14 .70  0 0 0 .10 .50  0 0 0 0 1',result:'paper'},f);
+  el('feColorMatrix',{in:'SourceGraphic',type:'saturate',values:'0',result:'g'},f);
+  el('feGaussianBlur',{in:'g',stdDeviation:1.1,result:'gb'},f);
+  el('feConvolveMatrix',{in:'gb',order:3,kernelMatrix:'-1 -1 -1 -1 8 -1 -1 -1 -1',preserveAlpha:'true',result:'e'},f);
+  el('feColorMatrix',{in:'e',type:'matrix',values:'0 0 0 0 .22  0 0 0 0 .12  0 0 0 0 .05  6 6 6 0 -.3',result:'ink'},f);
+  el('feComponentTransfer',{in:'g',result:'gc'},f);(function(t){el('feFuncR',{type:'gamma',exponent:.8,amplitude:1,offset:0},t);el('feFuncG',{type:'gamma',exponent:.8,amplitude:1,offset:0},t);el('feFuncB',{type:'gamma',exponent:.8,amplitude:1,offset:0},t);})(f.lastChild);
+  el('feColorMatrix',{in:'gc',type:'matrix',values:'0 0 0 0 .26  0 0 0 0 .15  0 0 0 0 .06  -.6 -.6 -.6 0 .78',result:'wash'},f);
+  var m=el('feMerge',null,f);['paper','wash'].forEach(function(k){el('feMergeNode',{in:k},m);});
+  /* ink: tables, chairs and decor drawn in brown ink with a light wash, keeping their own outline */
+  f=el('filter',{id:'arcInk',x:'-5%',y:'-5%',width:'110%',height:'110%','color-interpolation-filters':'sRGB'},d);
+  el('feColorMatrix',{in:'SourceGraphic',type:'saturate',values:'0',result:'g'},f);
+  el('feGaussianBlur',{in:'g',stdDeviation:1.1,result:'gb'},f);
+  el('feConvolveMatrix',{in:'gb',order:3,kernelMatrix:'-1 -1 -1 -1 8 -1 -1 -1 -1',preserveAlpha:'true',result:'e'},f);
+  el('feColorMatrix',{in:'e',type:'matrix',values:'0 0 0 0 .20  0 0 0 0 .11  0 0 0 0 .04  3 3 3 0 -.3',result:'ink'},f);
+  el('feMorphology',{in:'SourceAlpha',operator:'erode',radius:1.2,result:'in'},f);
+  el('feComposite',{in:'SourceAlpha',in2:'in',operator:'out',result:'rim'},f);
+  el('feColorMatrix',{in:'rim',type:'matrix',values:'0 0 0 0 .2  0 0 0 0 .11  0 0 0 0 .04  0 0 0 .9 0',result:'rimInk'},f);
+  el('feColorMatrix',{in:'g',type:'matrix',values:'0 0 0 0 .55  0 0 0 0 .38  0 0 0 0 .2  0 0 0 .22 0',result:'wash0'},f);
+  el('feComposite',{in:'wash0',in2:'SourceAlpha',operator:'in',result:'wash'},f);
+  m=el('feMerge',null,f);['wash','ink','rimInk'].forEach(function(k){el('feMergeNode',{in:k},m);});
+  /* people and their name tags: plain sepia ink, cheap enough to redraw as they walk */
+  f=el('filter',{id:'arcSepia','color-interpolation-filters':'sRGB'},d);
+  el('feColorMatrix',{type:'matrix',values:'.16 .32 .06 0 .08  .12 .26 .05 0 .04  .08 .16 .03 0 .01  0 0 0 1 0'},f);
+  layers.floor.setAttribute('filter','url(#arcPaper)');
+  ['pool','decor','tables','chairs','items','staff'].forEach(function(k){layers[k].setAttribute('filter','url(#arcInk)');});
+  ['people','signs'].forEach(function(k){layers[k].setAttribute('filter','url(#arcSepia)');});
+  layers.light.style.display='none';
+  /* a little moving ink trail behind everyone who walks */
+  if(!arcaneMap.t){arcaneMap.t=setInterval(function(){if(!running||document.hidden)return;for(var k in people){var p=people[k];if(!p||!p.path||!p.g)continue;
+      var dt=el('circle',{cx:p.x.toFixed(1),cy:p.y.toFixed(1),r:2.4,fill:'#3b2410',opacity:.55,class:'arcDot'},layers.prints);setTimeout(function(n){return function(){n.remove();};}(dt),2600);}},260);}
+}
 function defs(){
   var d=el('defs',null,svg);
   var pat=el('pattern',{id:'carpet',width:64,height:64,patternUnits:'userSpaceOnUse'},d);
@@ -2269,7 +2309,9 @@ function build(name){
   pool=REG.slice();LNAME=name;LAY=LAYOUTS[name];PS=LAY.ps;W=LAY.W;H=LAY.H;felt.classList.toggle('tall',name==='tall');
   defs();['floor','pool','prints','decor','tables','chairs','items','staff','people','fx','light','signs'].forEach(function(k){layers[k]=el('g',{'data-l':k},svg);});
   layers.light.setAttribute('style','pointer-events:none');layers.prints.setAttribute('style','pointer-events:none');layers.fx.setAttribute('style','pointer-events:none');layers.signs.setAttribute('style','pointer-events:none');
+  if(ARCANE)arcaneMap();
   decor();drawParlor();drawBingoDoor();Object.keys(LAY.t).forEach(drawTable);drawWheel();
+  if(ARCANE)[].forEach.call(svg.querySelectorAll('[data-l=tables] [fill^="url("],[data-l=pool] [fill^="url("]'),function(e){if(/^(ellipse|circle)$/i.test(e.tagName))e.style.display='none';});
   /* seat the opening crowd */
   var all=[];for(var k in TB)TB[k].seats.forEach(function(s){all.push(s);});
   var n=Math.round(all.length*.6);for(var i=0;i<n&&pool.length;i++){var s=all.splice(rnd(all.length),1)[0],b=botFromPool();sit(b,s);}

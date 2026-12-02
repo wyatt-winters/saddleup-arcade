@@ -2002,6 +2002,25 @@ setTimeout(function(){if(!running&&document.visibilityState!=='hidden')resume(nu
 window.__parlor_dbg={stations:function(){var o={};for(var k in TB){var T=TB[k];o[k]={seats:T.seats.length,taken:T.seats.filter(function(s){return s.occ;}).length};}return o;},
   people:function(){return Object.keys(people).map(function(k){var p=people[k];return {id:p.id,kind:p.kind,name:p.name,walking:!!p.path,x:Math.round(p.x),y:Math.round(p.y)};});},
   layout:function(){return LNAME;},mode:function(){return MODE;},cam:function(){return cam;},go:function(id){go(TB[id]);},floor:goFloor,fire:goFire,tick:lifeTick,win:bigWin,play:function(){for(var k in TB)playAt(TB[k]);},running:function(){return running;}};
+/* player photos: anyone who uploaded one shows as a round photo on the floor instead of a little figure */
+(function(){
+  function pic(u){try{var P=parent.__suPic;if(!P||!u)return '';var c=P.get(u);return c&&c.p?c.p:'';}catch(e){return '';}}
+  function userOf(p){if(p.kind==='me'){try{return parent.__suPic?parent.__suPic.mine():'';}catch(e){return '';}}var id=String(p.id||'');return id.indexOf('h:u_')===0?id.slice(4):'';}
+  function setPic(p,url){if(p.picUrl===url)return;p.picUrl=url;if(p.picG){p.picG.remove();p.picG=null;}
+    if(!url){if(p.inner)p.inner.style.display='';return;}
+    var svg=p.g.ownerSVGElement;if(!svg)return;var defs=svg.querySelector('defs')||el('defs',null,svg),cid='pc_'+String(p.id).replace(/[^a-z0-9_]/gi,'_');
+    var cp=svg.getElementById?svg.getElementById(cid):null;if(!cp){cp=el('clipPath',{id:cid},defs);el('circle',{r:16},cp);}
+    var g=el('g',{class:'ppic',transform:'scale('+PS+')'});p.g.insertBefore(g,p.lbl||null);p.picG=g;
+    el('circle',{r:19,fill:'rgba(0,0,0,.45)',cy:2},g);
+    el('image',{href:url,x:-16,y:-16,width:32,height:32,'clip-path':'url(#'+cid+')',preserveAspectRatio:'xMidYMid slice'},g);
+    el('circle',{r:16.6,fill:'none',stroke:p.kind==='me'?'#34d399':p.kind==='human'?'#4ade80':'#f2d27e','stroke-width':2.4},g);
+    if(p.inner)p.inner.style.display='none';}
+  function run(){try{var L=[];for(var k in people)L.push(people[k]);if(typeof me!=='undefined'&&me&&L.indexOf(me)<0)L.push(me);
+    L.forEach(function(p){if(!p||!p.g||(p.kind!=='me'&&p.kind!=='human'))return;setPic(p,pic(userOf(p)));});
+    var hm=document.getElementById('hMe');if(hm){var mu=pic(userOf({kind:'me'}));var want=mu||(typeof YOU!=='undefined'?YOU.f:'');if(want&&hm.getAttribute('src')!==want){hm.src=want;hm.style.borderRadius=mu?'50%':'';hm.style.objectFit=mu?'cover':'';}}}catch(e){}}
+  setInterval(run,1500);setTimeout(run,600);
+  addEventListener('message',function(e){if(e.data&&e.data.arcade==='pics')setTimeout(run,30);});
+})();
 })();
 <\u002fscript>
 <script>/* ===== Daily quests: one shared list, the same 7 picks for everyone each day =====
