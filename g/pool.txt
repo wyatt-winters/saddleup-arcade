@@ -955,7 +955,8 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
     </div>
     <div class="panel">
       <h3>Table settings</h3>
-      <div class="opt"><span>Aim guide</span><div class="seg" id="optGuide"><button type="button" data-v="pro" class="on" title="Pro path: the whole route of the cue ball and the ball you hit, off the rails, at your current power and spin">Pro path</button><button type="button" data-v="full" title="The original guide: your aim line, the ghost ball, and short lines for where each ball heads after contact">Classic</button><button type="button" data-v="short">Short</button><button type="button" data-v="off">Off</button></div></div>
+      <div class="opt"><span>Aim guide</span><div class="seg" id="optGuide"><button type="button" data-v="pro" class="on" title="Pro path: the route of the cue ball and the ball you hit, off the rails, at your current power and spin. Full route vs Hank, about half the route vs Dusty, and the classic guide vs June">Pro path</button><button type="button" data-v="full" title="The original guide: your aim line, the ghost ball, and short lines for where each ball heads after contact">Classic</button><button type="button" data-v="short">Short</button><button type="button" data-v="off">Off</button></div></div>
+      <p class="gnote" style="margin:-4px 0 8px;font:600 11.5px/1.4 Inter,system-ui,sans-serif;color:#94a3b8">Pro path shows the whole route vs Hank, about half of it vs Dusty, and turns into the Classic guide vs June.</p>
       <div class="opt"><span>Table talk</span><div class="seg" id="optTalk"><button type="button" data-v="1" class="on">On</button><button type="button" data-v="0">Off</button></div></div>
       <div class="opt"><span>Sound</span><div class="seg" id="optSound"><button type="button" data-v="1" class="on">On</button><button type="button" data-v="0">Off</button></div></div>
       <div class="opt"><span>Game</span><button type="button" class="btn2" id="newBtn2">New game / change stake</button></div>
@@ -2201,11 +2202,16 @@ function proTrace(){var c=G.balls[0],p=AIM.p>0.02?AIM.p:0.5,v=powToV(p),k=[c.x.t
     if(!mv)break;}
   if(b[0].on)cueP.push([b[0].x,b[0].y]);if(objP&&b[first]&&b[first].on)objP.push([b[first].x,b[first].y]);
   PRO.cue=cueP;PRO.obj=objP;PRO.sunkCue=!b[0].on;PRO.sunkObj=first!=null&&!b[first].on;PRO.first=first;return PRO;}
-function drawPro(cue,b){var P=proTrace();
+/* the Pro path gets weaker as the opponent gets tougher: whole route vs Hank, about half vs Dusty, the classic guide vs June */
+var PRO_SCALE={easy:1,normal:0.45,hard:0};
+function proScale(){var k=null;(G.players||[]).forEach(function(pl){if(pl&&pl.kind==='bot'&&pl.skill){var r={easy:1,normal:2,hard:3};if(!k||r[pl.skill]>r[k])k=pl.skill;}});return k?PRO_SCALE[k]:1;}
+function cutPath(pts,f){if(!pts||pts.length<2||f>=1)return pts;var L=0,i;for(i=1;i<pts.length;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+  var want=L*f,out=[pts[0]],acc=0;for(i=1;i<pts.length;i++){var d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(acc+d>=want){var t=d?(want-acc)/d:0;out.push([pts[i-1][0]+(pts[i][0]-pts[i-1][0])*t,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*t]);out.cut=1;return out;}acc+=d;out.push(pts[i]);}return out;}
+function drawPro(cue,b){var P=proTrace(),F=proScale();if(F<=0)return;if(F<1)P={cue:cutPath(P.cue,F),obj:cutPath(P.obj,F),sunkCue:P.sunkCue,sunkObj:P.sunkObj,first:P.first};
   function line(pts,col,w,dash){if(!pts||pts.length<2)return;ctx.save();ctx.strokeStyle=col;ctx.lineWidth=lw(w);ctx.setLineDash(dash?[lw(7),lw(5)]:[]);ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(var i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.stroke();ctx.restore();}
   line(P.obj,'rgba(242,210,126,0.85)',2,false);line(P.cue,'rgba(255,255,255,0.55)',1.4,true);
-  var e=P.cue&&P.cue[P.cue.length-1];if(e){ctx.strokeStyle=P.sunkCue?'rgba(248,113,113,.9)':'rgba(255,255,255,.7)';ctx.lineWidth=lw(1.5);ctx.beginPath();ctx.arc(e[0],e[1],R,0,7);ctx.stroke();}
-  var eo=P.obj&&P.obj[P.obj.length-1];if(eo&&!P.sunkObj){ctx.strokeStyle='rgba(242,210,126,.8)';ctx.lineWidth=lw(1.5);ctx.beginPath();ctx.arc(eo[0],eo[1],R,0,7);ctx.stroke();}}
+  var e=P.cue&&!P.cue.cut&&P.cue[P.cue.length-1];if(e){ctx.strokeStyle=P.sunkCue?'rgba(248,113,113,.9)':'rgba(255,255,255,.7)';ctx.lineWidth=lw(1.5);ctx.beginPath();ctx.arc(e[0],e[1],R,0,7);ctx.stroke();}
+  var eo=P.obj&&!P.obj.cut&&P.obj[P.obj.length-1];if(eo&&!P.sunkObj){ctx.strokeStyle='rgba(242,210,126,.8)';ctx.lineWidth=lw(1.5);ctx.beginPath();ctx.arc(eo[0],eo[1],R,0,7);ctx.stroke();}}
 function draw(t){
   layoutCheck();
   setWorld();ctx.clearRect(-50,-50,ART_W+100,ART_H+100);
@@ -3114,7 +3120,7 @@ function onChat(m,mine){
 
 /* ================= test / debug hook ================= */
 function potAngle(n,pi){var o=G.balls[n],p=POCKETS[pi],c=G.balls[0],dx=p.ax-o.x,dy=p.ay-o.y,d=Math.hypot(dx,dy),gx=o.x-dx/d*D2,gy=o.y-dy/d*D2;return Math.atan2(gy-c.y,gx-c.x);}
-window.__pool_dbg={
+window.__pool_dbg={proScale:function(){return proScale();},proLen:function(){var F=proScale(),P=proTrace();function L(a){var t=0;for(var i=1;a&&i<a.length;i++)t+=Math.hypot(a[i][0]-a[i-1][0],a[i][1]-a[i-1][1]);return Math.round(t);}return [F,L(P.cue),F>0&&F<1?L(cutPath(P.cue,F)):F>0?L(P.cue):0];},setOpp:function(k){G.players[1]={name:"x",kind:"bot",skill:k};},
   lk:function(){return {LK:LK,openLocker:openLocker,recordLocker:recordLocker,applyBallSkin:applyBallSkin,endGame:endGame};},
   _in:function(){return {G:G,simulate:simulate,POCKETS:POCKETS,planShot:planShot,cloneBalls:cloneBalls,fire:fire,nearestPlace:nearestPlace,HEAD:HEAD,SPR:SPR,ctLeft:ctLeft,bank:function(){return bank;}};},
   state:function(){return {call:G.call,callEight:G.callEight,needCall:needCall(),phase:G.phase,mode:G.mode,turn:G.turn,mySeat:G.mySeat,myTurn:isMyTurn(),groups:G.groups.slice(),open:G.open,breakShot:G.breakShot,bih:G.bih,kitchen:G.kitchen,shotNo:G.shotNo,
