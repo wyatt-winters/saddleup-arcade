@@ -808,6 +808,7 @@ window.__lv={set:set,on:function(){return on;},scan:scan,clip:clipFor};
     h+='</table></div><p><b>Bargain Bin:</b> Silver about 1 in 60, Gold 1 in 1,000, Holographic 1 in 10,000, Living 1 in 25,000. Theme boosts don’t apply to the Bargain Bin.</p>';
     b.innerHTML=h;}
   fill();setTimeout(fill,1500);addEventListener('message',function(e){if(e.data&&(e.data.arcade==='skin'||e.data.arcade==='visible'))setTimeout(fill,300);});
+  var shownAt=0;addEventListener('message',function(e){if(e.data&&e.data.arcade==='showOdds'&&Date.now()-shownAt>4000){var d=document.getElementById('oddsBox');if(!d)return;shownAt=Date.now();fill();d.open=true;setTimeout(function(){d.scrollIntoView({behavior:'smooth',block:'start'});},120);}});
   document.getElementById('oddsBox')&&document.getElementById('oddsBox').addEventListener('toggle',fill);})();
 </script>
 </body>
