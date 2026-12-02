@@ -70,6 +70,17 @@ h1 span{display:block;color:var(--green)}
 @media (max-width:1180px){.shelf{grid-template-columns:repeat(3,1fr)}}@media (max-width:820px){.shelf{grid-template-columns:repeat(2,1fr)}}
 @media (min-width:1150px){#felt{min-height:min(80vh,760px);padding:24px 30px 30px}.pk{width:min(160px,80%)}}
 .slot.bin .pk{filter:sepia(.7) saturate(.6) brightness(.9);position:relative}.slot.bin .stamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-14deg);padding:4px 10px;border:3px solid #b91c1c;color:#b91c1c;background:rgba(255,245,220,.85);font:900 15px/1 Georgia,serif;letter-spacing:.12em;border-radius:6px;filter:none}.stock.inf{color:#34d399!important}
+.odds{margin:12px 0 4px;border:1px solid rgba(242,210,126,.3);border-radius:12px;background:rgba(242,210,126,.05);padding:0 12px}
+.odds summary{cursor:pointer;padding:11px 2px;font:800 14px Inter,system-ui,sans-serif;color:#f2d27e;list-style:none}.odds summary::-webkit-details-marker{display:none}
+.odds summary span{font-weight:600;color:#94a3b8;font-size:12px;margin-left:6px}
+.odds p{font:500 12.5px/1.5 Inter,system-ui,sans-serif;color:#cbd5e1;margin:2px 0 10px}
+.odds .ow{overflow-x:auto;margin-bottom:12px}
+.odds table{border-collapse:collapse;width:100%;font:600 12.5px Inter,system-ui,sans-serif;color:#e2e8f0;min-width:440px}
+.odds th,.odds td{padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.08);text-align:right;white-space:nowrap}
+.odds th:first-child,.odds td:first-child{text-align:left}
+.odds th{color:#94a3b8;font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em}
+.odds tr.cur td{background:rgba(242,210,126,.1)}.odds tr.cur td:first-child::after{content:' · you are here';color:#f2d27e;font-weight:700;font-size:11px}
+.odds .up{color:#34d399;font-weight:800}
 </style>
 
 <style>.wrap{padding-top:12px!important}</style><style>:root{--su-word:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad790e8c5c884efe3e529e6.svg");--su-mark:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad79093c5c884efe3e51d61.svg")}.pill>i:first-child{width:22px!important;height:22px!important;border-radius:0!important;background:var(--su-mark) center/contain no-repeat!important;box-shadow:none!important;margin:-4px 0}</style><style>
@@ -510,6 +521,7 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
     <div class="flash" id="flash"></div>
   </div>
   <p class="rules"><b>How it works:</b> the <b>Bargain Bin</b> never runs out, so buy as many as you like, but its cards are almost always common (silver about 1 in 60, gold 1 in 1,000, holographic 1 in 10,000). The four real packs, from the 1-card Single to the 5-card Bounty Pack, have far better odds but limited stock: every day at midnight the shelves restock with a random number of each, the same for everyone in the saloon. Rarity matters: a silver copy is worth 3 collection points, gold 7, holographic 21, <b>Living</b> 51 (the portrait comes alive and moves) and <b>Living Holo</b> 121 (moving and holographic, the rarest of all), and your best rarity of a regular multiplies their daily table bonus up to ×50. Prices grow with your rebirth level. Bought packs go straight into your Cards, ready to open.</p>
+  <details class="odds" id="oddsBox"><summary>📊 Card drop rates <span>by rarity and by theme</span></summary><div id="oddsBody">Open the arcade to see the rates.</div></details>
 </div>
 
 <script>
@@ -784,5 +796,19 @@ window.__lv={set:set,on:function(){return on;},scan:scan,clip:clipFor};
 })();
 
 <\u002fscript>
+<script>
+(function(){function pct(x){return (x>=10?x.toFixed(0):x>=1?x.toFixed(1):x.toFixed(2)).replace(/\.0+$/,'')+'%';}
+  function one(x){return x>0?'1 in '+Math.round(100/x).toLocaleString():'';}
+  function fill(){var b=document.getElementById('oddsBody');if(!b)return;var L=null;try{L=parent.__suOddsAll&&parent.__suOddsAll();}catch(e){}if(!L||!L.length)return;
+    var base=L.filter(function(x){return x.k==='anime';})[0]||L[0],o=base.o,up=function(v,m){return pct(v)+(m>1?' <span class="up">×'+m+'</span>':'');};
+    var h='<p><b>Every card from a real pack</b> (Single, Duo, Trio, Bounty) rolls a rarity. In Classic: Common about '+pct(100-o.gold-o.silver-o.holo)+', Silver '+pct(o.silver)+', Gold '+pct(o.gold)+' ('+one(o.gold)+'), Holographic '+pct(o.holo)+' ('+one(o.holo)+'), Living '+pct(o.living)+' ('+one(o.living)+'). One in ten Living pulls, and any Holographic that comes out Living, is a <b>Living Holo</b>. Living needs a moving portrait for that card.</p>';
+    h+='<p><b>The theme you’re playing in changes your odds.</b> '+o.look+'% of cards come out in that theme’s look when the card has one, and each theme boosts some rarities:</p>';
+    h+='<div class="ow"><table><tr><th>Theme</th><th>Gold</th><th>Holo</th><th>Living</th><th>Theme look</th></tr>';
+    L.forEach(function(x){var m=x.o.m;h+='<tr'+(x.cur?' class="cur"':'')+'><td>'+x.name+'</td><td>'+up(x.o.gold,m.g)+'</td><td>'+up(x.o.holo,m.h)+'</td><td>'+up(x.o.living,m.l)+'</td><td>'+x.o.look+'%</td></tr>';});
+    h+='</table></div><p><b>Bargain Bin:</b> Silver about 1 in 60, Gold 1 in 1,000, Holographic 1 in 10,000, Living 1 in 25,000. Theme boosts don’t apply to the Bargain Bin.</p>';
+    b.innerHTML=h;}
+  fill();setTimeout(fill,1500);addEventListener('message',function(e){if(e.data&&(e.data.arcade==='skin'||e.data.arcade==='visible'))setTimeout(fill,300);});
+  document.getElementById('oddsBox')&&document.getElementById('oddsBox').addEventListener('toggle',fill);})();
+</script>
 </body>
 </html>
