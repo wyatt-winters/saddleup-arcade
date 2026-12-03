@@ -1574,7 +1574,7 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
 <div class="wrap">
   <div class="pill"><i></i>Arcade &middot; Slots</div>
   <h1>Saddle Up Stampede.<span>Ride the Cascade.</span></h1>
-  <p class="sub">A <b>5&times;4 cascading video slot with 1,024 ways</b>. Every win bursts off the reels, new symbols tumble in and the <b>multiplier climbs 1&times; to 10&times;</b>. The rider on the Stampede track starts <b>20 Stampede free spins at &times;10</b>. Six gold nuggets or three Respin Charges light the <b>Nugget Respins</b> and three amber Frenzy Horseshoes open the <b>Gold Frenzy</b> across four mine claims, and four progressive jackpots grow with every bet. RTP 96%, every result from your browser's secure random generator.</p>
+  <p class="sub">A <b>5&times;4 cascading video slot with 1,024 ways</b>. Every win bursts off the reels, new symbols tumble in and the <b>multiplier climbs 1&times; to 10&times;</b>. The rider on the Stampede track starts <b>20 Stampede free spins at &times;10</b>. Six gold nuggets or three Respin Charges light the <b>Nugget Respins</b> and three amber Frenzy Horseshoes open the <b>Gold Frenzy</b> across four mine claims, and four progressive jackpots grow with every bet. Ten spins in a row without a real win and the <b>Lucky Dust Devil</b> blows a whole reel Wild on your next spin. RTP 99.6%, every result from your browser's secure random generator.</p>
 
   <div class="stats" data-hud="#felt">
     <div class="stat"><div class="k">Bankroll</div><div class="v g" id="sBank">$1,000</div></div>
@@ -2237,10 +2237,10 @@ var ENG=(function(){
   /* reel strips: each reel is a fixed strip; a spin shows 4 consecutive positions, cascades keep feeding from above */
   var STRIPS=/*STRIPS*/[
     /* base game: 5 reels (S = Respin Charge on reels 1-4; 1/2/3 nuggets, D dynamite, X strongbox, F Frenzy Horseshoe, m/n/j/g jackpot nuggets) */ "QQFRRRHHHSAA1JJEEEPPPJJQQHHHKKH11RRRJ1QQ1PPPAAERRRSJJFHHHEEEPPP1RRREEEKFPPPKKQQRRRHHHSAA1JJmDnEEEPPPJJQQHHHKK2HRRR1JQQPPPAAEXRRRSJJHHHEEEPPP1RRREEEKPPPKK",
-    "WHHHQQRRR1jHHHJJPPP1AAJJPPPSAA2JEKKHHHPPP1SFmH1WKKEEEQQRRRDKRRRQQWEEE1PPPEEERRRJJWHHHQQRRRHHHJJ1PPPAAFJJPPP1SAAJEKKHHHPPPSH1WKKEEEQQRRRKRRRQQWEEEPPPFEEE1RRRJJ",
-    "S2PPPWKKEEESEEEJJRRR2PPP1RRRQQJJQQWRRRPPPJJAAEEE1QQHHHPPPEmHRRRKJHHHWAAFKK1HHH1SPPPWKKEEES1EEEJJRRRPPP1RRRQQJJQQWRRRFPPPJJ1FAAEEE1QQHHHPPPEHRRRKn1JHHHWAAKK1HHH",
-    "2PPP1JJEHHHJHHHFKKAARRRFmJJ11FPPP1QQEEEPPPEEEKQQRRRWPPP11HHH1RRRWRRRJJEEEKKSAAQQ1HWPPPJJEHHHJHHHKKAARRRJJ1PPPQQEEEPPPEEEKQQRRRWgPPP1HHHRRRWRRRJJEEEKKSAAQQHW",
-    "AQQHWPPPJJEHHHJHHHKKAARRRJJPPPQQEEEPPPEEEKQQ1RRRWPPPHHHRRRWRRRJJEEEKKAAQQHWPPPJJEHHHJHHHKK1AARRRJJ1PPPQQEEEPPPEEEKQQRRRWPPPHHHRRRWRRRJJEEE1KKA",
+    "WHHHQQRRR1jHHHJJPPP1AAJJPPPSAA2JEKKHHHPPP1SFmH1WKKEEEQQRRRDKRRRQQWEEE1PPPEEERRRWJJWHHHQQRRRHHHJJ1PPPAAFJJPPP1SAAJEKKHHHPPPSH1WKKEEEQQRRRKRRRQQWEEEPPPFEEE1RRRJJ",
+    "S2PPPWKKEEESEEEJJRRR2PPP1RRRQQJJQQWRRRPPPJJAAEEE1QQHHHPPPEmHRRRKJHHHWAAFKK1HHH1WSPPPWKKEEES1EEEJJRRRPPP1RRRQQJJQQWRRRFPPPJJ1FAAEEE1QQHHHPPPEHRRRKn1JHHHWAAKK1HHH",
+    "2PPP1JJEHHHJHHHFKKAARRRFmJJ11FPPP1QQEEEPPPEEEKQQRRRWPPP11HHH1RRRWRRRJJEEEKKSAAWQQ1HWPPPJJEHHHJHHHKKAARRRJJ1PPPQQEEEPPPEEEKQQRRRWgPPP1HHHRRRWRRRJJEEEKKSAAQQHW",
+    "AQQHWPPPJJEHHHJHHHKKAARRRJJPPPQQEEEPPPEEEKQQ1RRRWPPPHHHRRRWRRRJJEEEKKAAWQQHWPPPJJEHHHJHHHKK1AARRRJJ1PPPQQEEEPPPEEEKQQRRRWPPPHHHRRRWRRRJJEEE1KKA",
     /* free spins / Stampede (more wilds, no scatters, no nugget family) */ "HKKEEERRRPPPJQQJJAAHHHRRRJJEEEAAKPPPEEEQQKKHHHQQPPPRRRJJERRRHHHPPP",
     "WEEEAAPPPJJWEEEHJJWJQQPPPKKWQQHHHWRRRHHHKAARRRKKEWRRRPPPHHHQQEEERRRJJPPP",
     "WQQKJJWEEEHHHPPPQQKKAAPPPHJJRRRJWRRRAAWQQHHHWPPPEEERRREEEHHHRRRKKPPPJJE",
@@ -2248,7 +2248,7 @@ var ENG=(function(){
     "JEAAPPPKWQQJJHHHWPPPRRREEEKKHWKKHHHRRRHHHQQEEEJEEEWAARRRPPPQQRRRWJJPPPJ"]/*STRIPS*/;
   var CODE='WSAKQJEHRP123DXFmnjgTL';
   /* pays per way, as a multiple of the total bet: [3 of a kind, 4 of a kind, 5 of a kind] */
-  var PAY={2: [0.0736, 0.2813, 0.8444], 3: [0.0615, 0.2079, 0.6238], 4: [0.0439, 0.147, 0.4408], 5: [0.037, 0.1104, 0.3311], 6: [0.0194, 0.0542, 0.1621], 7: [0.0194, 0.0542, 0.1621], 8: [0.0146, 0.0393, 0.118], 9: [0.0146, 0.0393, 0.118]};
+  var PAY={2: [0.1031, 0.2955, 0.7097], 3: [0.0861, 0.2183, 0.5243], 4: [0.0615, 0.1544, 0.3704], 5: [0.0518, 0.116, 0.2782], 6: [0.0543, 0.0949, 0.1703], 7: [0.0543, 0.0949, 0.1703], 8: [0.0409, 0.0689, 0.124], 9: [0.0409, 0.0689, 0.124]};
   var SCAT={},FSAWARD={},FSMAX=20; /* the S scatter (Respin Charge) no longer pays or awards free spins: 3+ start the Nugget Respins */
   var SCATN=3;
   var LADDER=[1,2,3,5,10];
@@ -2258,7 +2258,7 @@ var ENG=(function(){
   var GOLDP=40;            /* Gold Rush: per 1000 paid spins a whole reel (2-5) turns Wild before the first evaluation */
   var LASSOP=60;           /* Lasso: % chance it fires when a high symbol on reels 1 and 4 is one rope away from a win */
   var BOUNTY={need:6,order:[5,4,3,2],x:[10,12,15,18,20,25,30]};  /* bullet holes to collect, wanted order (J,Q,K,A), reward x bet by level */
-  var METER={len:135,idx:4,spins:20}; /* Saddle Up meter: every winning cascade moves the rider one step; at the finish line the Stampede starts: 20 free spins, every win x10 */
+  var METER={len:250,idx:4,spins:20}; /* Saddle Up meter: every winning cascade moves the rider one step; at the finish line the Stampede starts: 20 free spins, every win x10 */
   var COLL={need:8,p:36,ev:4.5,names:['Sheriff\u2019s Badge','Lantern','Lucky Boot'],games:['Quick Draw','Mine Cart Run','Bronco Ride']}; /* collect tokens: per item p/1000 per paid spin; 8 fill it; minigame worth ev x the average bet */
   /* ===== Nugget family: Nugget Respins (hold & spin) and the Gold Frenzy (four mine claims) =====
      cnt: how many nuggets each symbol counts as (keys are symbol indexes: 10-12 nuggets, 13 dynamite, 14 strongbox, 16-19 Mini..Grand, 20 bandit). pot: (retired Prize Pot, unused).
@@ -2871,10 +2871,13 @@ async function spin(){
   runShown=0;setLadder(0,false);winMsg(pick(['Good luck!','Here we go\u2026','Ride \u2019em, cowboy!','Saddle up\u2026']));
   var spinWin=0,fsWin=0,jpWin=0,jpTier=-1;st.extra=0;st.meterFull=false;st.nearMsg='';
   try{
-    var res=ENG.spin(takeForce(false));
+    var sopt=takeForce(false)||{};
+     /* Lucky Dust Devil: after 10 spins in a row without a real win, the next spin gets a whole Wild reel */
+     if((st.dry||0)>=10&&sopt.gold===undefined&&!sopt.grid){sopt=Object.assign({},sopt,{gold:1+Math.floor(Math.random()*4)});st.dry=0;winMsg('\ud83c\udf2a\ufe0f Lucky Dust Devil! A reel blows Wild\u2026');}
+     var res=ENG.spin(sopt);
     await spinReels(res.pre);
     if(res.gold>0)await goldRush(res.gold,res.start);
-    var w=await playCascades(res,b,false);spinWin=w;
+    var w=await playCascades(res,b,false);spinWin=w;if(spinWin>=0.5*b||(res.nug&&(res.nug.respin||res.nug.frenzy))||res.jp)st.dry=0;else st.dry=(st.dry||0)+1;
     if(res.jp){jpTier=res.jp.tier;jpWin=await jackpot(res.jp.tier,b);}
     if(spinWin>0){st.bank=r2(st.bank+spinWin);hud();}
     /* nugget family: near miss, nugget jackpots, then the Gold Frenzy first and the Nugget Respins second */
@@ -3579,7 +3582,7 @@ $('rebuyBtn').addEventListener('click',rebuy);$('newBtn').addEventListener('clic
 /* =====================================================================
    Paytable / rules overlay and the "This machine" panel
    ===================================================================== */
-var MATH={rtp:94.7,hit:27.7,sd:9.2,stampede:443,stAvg:118,vol:'Medium-high',gold:25,lasso:50,bounty:245,coll:222,spins:'1',respin:77,frenzy:436};
+var MATH={rtp:99.6,hit:29.4,sd:8.1,stampede:600,stAvg:118,vol:'Medium-high',gold:25,lasso:50,bounty:245,coll:222,spins:'1',respin:77,frenzy:436};
 function payCell(k){var s=CODE.indexOf(k),p=ENG.PAY[s],b=bet();
   return '<div class="pcell"><div class="sy s-'+k+'">'+symInner(k)+'</div><div class="pv"><i>'+SYMNAME[k]+'</i>5 of a kind <b>'+money(r2(p[2]*b),true)+'</b><br>4 of a kind <b>'+money(r2(p[1]*b),true)+'</b><br>3 of a kind <b>'+money(r2(p[0]*b),true)+'</b></div></div>';}
 function nugCell(k,txt){return '<div class="pcell"><div class="sy s-'+k+'">'+symInner(k)+'</div><div class="pv"><i>'+SYMNAME[k]+'</i>'+txt+'</div></div>';}
