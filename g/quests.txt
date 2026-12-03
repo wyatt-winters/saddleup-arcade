@@ -186,6 +186,7 @@ html.fs .pane{flex:1;min-height:0;overflow:auto}
 .goal .gs{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font:600 12.5px Inter,sans-serif;color:#cbd5e1}.goal .gs b{color:#fff}
 .goal .gc{width:100%;margin-top:10px;min-height:42px;border:0;border-radius:12px;font:900 14.5px Inter,sans-serif;color:#422006;background:linear-gradient(180deg,#fde68a,#f2d27e 50%,#c6a75e);box-shadow:0 4px 0 #7c4a14;cursor:pointer}
 .goal .gn{margin-top:8px;font:600 12px Inter,sans-serif;color:#94a3b8;line-height:1.45}
+.goal .gwho{margin:10px 0 2px;cursor:default}.goal .gwh{font:800 10.5px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#cbb07a;margin-bottom:6px}.goal .gwl{display:flex;flex-wrap:wrap;gap:6px}.goal .gwp{font:700 12.5px Inter,sans-serif;color:#e2e8f0;background:rgba(255,255,255,.07);border:1px solid rgba(242,210,126,.25);border-radius:100px;padding:4px 10px}.goal .gwp b{color:#f2d27e;margin-left:3px}.goal .gwp.me{border-color:#34d399;background:rgba(52,211,153,.12)}.goal .gwp.more{color:#94a3b8}
 .goal .gn.gplay{color:#f2d27e;font-weight:800}.goal:hover{border-color:#f2d27e;box-shadow:inset 0 0 30px rgba(242,210,126,.2),0 10px 28px rgba(0,0,0,.45)}
 </style>
 <style>.wrap{padding-top:12px!important}</style><style>:root{--su-word:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad790e8c5c884efe3e529e6.svg");--su-mark:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad79093c5c884efe3e51d61.svg")}.pill>i:first-child{width:22px!important;height:22px!important;border-radius:0!important;background:var(--su-mark) center/contain no-repeat!important;box-shadow:none!important;margin:-4px 0}</style><style>
@@ -1569,7 +1570,7 @@ window.__lv={set:set,on:function(){return on;},scan:scan,clip:clipFor};
 (function(){var el=document.getElementById('goal'),st=null,pend=0;
   var GN={bj:'Blackjack',slots:'Stampede slots',any:'on the Casino Floor',roul:'Roulette',tcp:'Three Card Poker',derby:'the horse races',craps:'Craps'};
   /* the whole goal card takes you to the game it counts (the claim button still claims) */
-  el.style.cursor='pointer';el.addEventListener('click',function(e){if(!st||e.target.closest('button'))return;var g=st.g==='any'?'floor':st.g;try{parent.postMessage({arcade:'questGo',g:g},'*');}catch(_){}});
+  el.style.cursor='pointer';el.addEventListener('click',function(e){if(!st||e.target.closest('button')||e.target.closest('.gwho'))return;var g=st.g==='any'?'floor':st.g;try{parent.postMessage({arcade:'questGo',g:g},'*');}catch(_){}});
   function fmt(n){return Math.round(n).toLocaleString('en-US');}
   function left(ends){var ms=new Date(ends+'T00:00:00-06:00').getTime()-Date.now();if(ms<0)return 'ending';var d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return d?d+'d '+h+'h left':h+'h left';}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -1577,6 +1578,8 @@ window.__lv={set:set,on:function(){return on;},scan:scan,clip:clipFor};
     var h='<div class="gh"><div class="gi">'+esc(st.ic||'🤠')+'</div><div class="gt"><small>Saloon goal &middot; this week</small><b>'+esc(st.t)+'</b></div><div class="gw">'+left(st.ends)+'</div></div>'+
       '<div class="gb"><b style="width:'+(pc*100).toFixed(1)+'%"></b><span>'+fmt(Math.min(tot,n))+' / '+fmt(n)+(done?' &middot; Reached!':'')+'</span></div>'+
       '<div class="gs"><span>You chipped in <b>'+fmt(mine)+'</b></span><span><b>'+fmt(st.people||0)+'</b> '+((st.people|0)===1?'player':'players')+' so far</span></div>';
+    /* who has chipped in this week, biggest first */
+    var who=st.who||[];if(who.length){var top=who.slice(0,12);h+='<div class="gwho"><div class="gwh">Who&rsquo;s chipped in</div><div class="gwl">'+top.map(function(w,i){return '<span class="gwp'+(w.me?' me':'')+'">'+(i<3?['🥇','🥈','🥉'][i]+' ':'')+esc(w.me?'You':w.n)+' <b>'+fmt(w.c+(w.me?pend:0))+'</b></span>';}).join('')+(who.length>12?'<span class="gwp more">+'+(who.length-12)+' more</span>':'')+'</div></div>';}
     if(!done)h+='<div class="gn gplay">Tap to play '+esc(GN[st.g]||'')+' &rsaquo;</div>';
     if(done&&mine>0&&!st.claimed)h+='<button type="button" class="gc" id="gClaim">Claim your reward</button>';
     else if(done&&st.claimed)h+='<div class="gn">&#x2705; You claimed this week&rsquo;s reward. A new goal starts Monday.</div>';
