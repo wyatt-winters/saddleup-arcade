@@ -1930,7 +1930,7 @@ window.__lv={set:set,on:function(){return on;},scan:scan,clip:clipFor};
 
 <\u002fscript>
 <script id="suRbxp">
-/* rebirth progress bar under the bankroll: the shell sends how close the bankroll is to the next rebirth */
+/* prestige progress bar under the bankroll: the shell sends how close the bankroll is to the next prestige */
 (function(){if(window.__suRbxp)return;window.__suRbxp=1;var last=null;
   function host(){var b=document.getElementById('hBankBtn');if(b)return b;var ks=document.querySelectorAll('.stat .k');for(var i=0;i<ks.length;i++)if(/^\s*Bankroll/.test(ks[i].textContent))return ks[i].parentNode;var ids=['bank','sBank','lBank','hBank'];for(var j=0;j<ids.length;j++){var e=document.getElementById(ids[j]);if(e&&e.getBoundingClientRect().width>0)return e.parentNode;}return null;}
   function css(){if(document.getElementById('suRbxpCss'))return;var s=document.createElement('style');s.id='suRbxpCss';s.textContent='.su-rbxp{display:block;position:relative;height:5px;margin:5px 0 1px;border-radius:5px;background:rgba(0,0,0,.45);box-shadow:0 0 0 1px rgba(242,210,126,.22);overflow:hidden}.su-rbxp b{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,#10b981,#a3e635,#fde047);transition:width .6s}.su-rbxp.full b{background:linear-gradient(90deg,#fde047,#f59e0b);box-shadow:0 0 8px #fde047}.su-rbxpL{display:block;font:800 9.5px Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#cbb07a;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hBankBtn .su-rbxp{margin-top:4px}';document.head.appendChild(s);}
@@ -1938,7 +1938,7 @@ window.__lv={set:set,on:function(){return on;},scan:scan,clip:clipFor};
     if(!bar){bar=document.createElement('i');bar.className='su-rbxp';bar.innerHTML='<b></b>';lb=document.createElement('em');lb.className='su-rbxpL';var into=h.id==='hBankBtn'?(h.querySelector('span:last-child')||h):h;into.appendChild(bar);into.appendChild(lb);}
     if(!d.need){bar.style.display=lb.style.display='none';return;}bar.style.display=lb.style.display='';
     var p=Math.max(0,Math.min(1,d.p||0));bar.firstChild.style.width=(p*100).toFixed(1)+'%';bar.classList.toggle('full',p>=1);
-    var wide=h.getBoundingClientRect().width>150;lb.textContent=p>=1?'Rebirth ready!':wide?'Rebirth '+d.n+' · '+Math.floor(p*100)+'% of '+d.needTxt:'Rebirth '+Math.floor(p*100)+'%';bar.title=lb.title='Bankroll toward rebirth '+d.n+': '+d.haveTxt+' of '+d.needTxt;}
+    var wide=h.getBoundingClientRect().width>150;lb.textContent=p>=1?'Prestige ready!':wide?'Prestige '+d.n+' · '+Math.floor(p*100)+'% of '+d.needTxt:'Prestige '+Math.floor(p*100)+'%';bar.title=lb.title='Bankroll toward prestige '+d.n+': '+d.haveTxt+' of '+d.needTxt;}
   addEventListener('message',function(e){var d=e.data;if(d&&d.arcade==='rbxp'){last=d;paint();}});
   setInterval(paint,4000);
 })();

@@ -687,7 +687,7 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
       <div class="hist" id="hist"></div>
     </div>
   </div>
-  <p class="rules"><b>How it works:</b> five free spins a day, then $100, $200, $400 and so on. Every rebirth makes free-spin prizes 50% bigger. On a paid spin every slice is a multiple of what you paid, from 1&#xd7; (your money back, the worst you can do) up to the 100&#xd7; jackpot, and the panel shows your odds. The free spin pays the base prizes, up to the <b>$25,000</b> jackpot. Mystery slots reveal a surprise cash prize. Pull the wheel down or tap Spin.</p>
+  <p class="rules"><b>How it works:</b> five free spins a day, then $100, $200, $400 and so on. Every prestige makes free-spin prizes 50% bigger. On a paid spin every slice is a multiple of what you paid, from 1&#xd7; (your money back, the worst you can do) up to the 100&#xd7; jackpot, and the panel shows your odds. The free spin pays the base prizes, up to the <b>$25,000</b> jackpot. Mystery slots reveal a surprise cash prize. Pull the wheel down or tap Spin.</p>
 </div>
 <script>
 /* ===== shared playing-card renderer (Saddle Up AI theme) ===== */
@@ -1257,7 +1257,7 @@ function load(){try{st=JSON.parse(localStorage.getItem(SKEY)||'null');}catch(e){
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(st));}catch(e){}}
 var FREE=5;/* five free spins a day, then the paid ladder */
 function costOf(n){return n<FREE?0:100*Math.pow(2,n-FREE);}
-/* rebirth: every rebirth makes free-spin prizes 50% bigger */
+/* prestige: every prestige makes free-spin prizes 50% bigger */
 function rbN(){try{var r=JSON.parse(localStorage.getItem('su_rebirth')||'null');return r&&r.n>0?Math.floor(r.n):0;}catch(e){return 0;}}
 function RBM(){return 1+0.5*rbN();}
 /* paid spins: every slice is a multiple of what you paid, never less than 1x (worst case you break even) */
@@ -1357,7 +1357,7 @@ function ui(){
 /* the slices keep showing what THIS spin pays until the reveal is over; then they switch to the next spin's prizes */
 var lastN=-1;function relabel(){if(spinning||st.n===lastN)return;lastN=st.n;var c=costOf(st.n);
   SEG.forEach(function(x,i){if(!LBL[i]||x.m)return;var v=c?Math.round(c*PAIDX[x.v]):x.v;if(!c)v=Math.round(v*RBM());var t=(c&&PAIDX[x.v]===1)?'MONEY BACK':c?'+'+short(v-c):short(v);if(x.j){if(LBL2){LBL2.textContent=t;LBL2.setAttribute('font-size',t.length>7?17:t.length>6?19:t.length>5?21:24);}return;}LBL[i].textContent=t;LBL[i].setAttribute('font-size',t==='MONEY BACK'?20:t.length>6?26:t.length>5?30:36);});
-  var pm=$('pmul');if(pm){if(!c)pm.textContent=rbN()?'Free spin: prizes \u00d7'+RBM()+' (rebirth '+rbN()+')':'Free spin: base prizes';else{var o=oddsPaid();pm.innerHTML='Worst case: your '+money(c)+' back<br>Win more than you paid: '+Math.round(o.up*100)+'% \u00b7 5\u00d7 or more: '+(o.big*100).toFixed(1)+'%';}}}
+  var pm=$('pmul');if(pm){if(!c)pm.textContent=rbN()?'Free spin: prizes \u00d7'+RBM()+' (prestige '+rbN()+')':'Free spin: base prizes';else{var o=oddsPaid();pm.innerHTML='Worst case: your '+money(c)+' back<br>Win more than you paid: '+Math.round(o.up*100)+'% \u00b7 5\u00d7 or more: '+(o.big*100).toFixed(1)+'%';}}}
 function countdown(){var n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),s=Math.max(0,Math.floor((m-n)/1000));
   if(st.d!==today()){load();ui();}
   var t=String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');

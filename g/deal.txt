@@ -530,7 +530,7 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
 <div class="wrap">
   <span class="pill"><i></i>Arcade &#xb7; Game Parlor &#xb7; Game Shows</span>
   <h1>Twenty-six saddlebags.<span>Saddlebag Showdown.</span></h1>
-  <p class="sub">Pick a saddlebag and hold onto it. Open the others one by one, and every time the round ends <b>the Cattle Baron rings in with an offer</b> to buy your bag. <b>Shake on it</b> and take his money, or <b>ride on</b> and see what you&rsquo;re really holding. Play a <b>practice ride</b> any time for fun. To win real money, use a <b>rebirth entry</b>: every rebirth earns one, and <b>everything you win</b> on an entry goes straight into your casino bankroll.</p>
+  <p class="sub">Pick a saddlebag and hold onto it. Open the others one by one, and every time the round ends <b>the Cattle Baron rings in with an offer</b> to buy your bag. <b>Shake on it</b> and take his money, or <b>ride on</b> and see what you&rsquo;re really holding. Play a <b>practice ride</b> any time for fun. To win real money, use a <b>prestige entry</b>: every prestige earns one, and <b>everything you win</b> on an entry goes straight into your casino bankroll.</p>
   <div id="felt">
     <div class="top" data-optbtn><span class="ttl">Saddlebag Showdown</span><span class="mode" id="modeTag"></span><span class="paidw">Bankroll: <b id="paid">$0.00</b></span></div>
     <div class="host" id="host"></div>
@@ -573,7 +573,7 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
       <div class="hist" id="hist"></div>
     </div></div>
   </div>
-  <p class="rules"><b>How to play:</b> pick one of the 26 saddlebags to keep. Then open bags from the rack: 6 in the first round, then 5, 4, 3, 2, and one at a time after that. Each value you open is crossed off the board. At the end of every round the Cattle Baron calls with an offer for your bag; his offers creep closer to what your bag is worth as the game goes on. <b>Shake on it</b> to take the offer and end the game, or <b>ride on</b>. If you ride all the way to the last two bags, you can keep yours or swap it. You win the value you leave with. On a <b>rebirth entry</b> (one per rebirth) all of it goes into your casino bankroll. <b>Practice rides</b> are free and unlimited, but pay nothing.</p>
+  <p class="rules"><b>How to play:</b> pick one of the 26 saddlebags to keep. Then open bags from the rack: 6 in the first round, then 5, 4, 3, 2, and one at a time after that. Each value you open is crossed off the board. At the end of every round the Cattle Baron calls with an offer for your bag; his offers creep closer to what your bag is worth as the game goes on. <b>Shake on it</b> to take the offer and end the game, or <b>ride on</b>. If you ride all the way to the last two bags, you can keep yours or swap it. You win the value you leave with. On a <b>prestige entry</b> (one per prestige) all of it goes into your casino bankroll. <b>Practice rides</b> are free and unlimited, but pay nothing.</p>
 </div>
 
 <script>
@@ -627,7 +627,7 @@ function host(a,b){$('host').innerHTML='<img class="hostimg" alt="" src="'+SCB+'
 function flash(t){var f=$('flash');f.textContent=t;f.classList.remove('on');void f.offsetWidth;f.classList.add('on');setTimeout(function(){f.classList.remove('on');},2200);}
 var timers=[];function later(f,ms){timers.push(setTimeout(f,ms));}function clearT(){timers.forEach(clearTimeout);timers=[];}
 function view(k){['vGate','vPlay','vEnd'].forEach(function(id){$(id).classList.toggle('hide',id!==k);});}
-/* ---------- entries: one per rebirth, from rebirths ---------- */
+/* ---------- entries: one per prestige, from prestiges ---------- */
 function rbState(){var r=null;try{r=JSON.parse(localStorage.getItem('su_rebirth')||'null');}catch(e){}return r&&typeof r==='object'?r:{n:0};}
 function entries(){var r=rbState();return Math.max(0,Math.floor(+r.n||0)-Math.floor(+r.scUsed||0));}
 function useEntry(){var r=rbState();r.scUsed=Math.floor(+r.scUsed||0)+1;try{localStorage.setItem('su_rebirth',JSON.stringify(r));}catch(e){}}
@@ -642,12 +642,12 @@ var G=null;
 function makeGood(){try{if(localStorage.getItem('su_deal_fix1'))return 0;var r=rbState(),u=Math.floor(+r.scUsed||0);localStorage.setItem('su_deal_fix1','1');if(u<=0)return 0;r.scUsed=0;localStorage.setItem('su_rebirth',JSON.stringify(r));return u;}catch(e){return 0;}}
 var MG=makeGood();
 function gate(){clearT();view('vGate');var n=entries();$('gN').textContent=n;$('gStart').disabled=!n;$('modeTag').textContent='';$('modeTag').className='mode';
-  $('gMsg').innerHTML=(n?'You have <b>'+n+'</b> rebirth entr'+(n===1?'y':'ies')+'. Ride in for the prize and the money is yours.':'Every <b>rebirth</b> earns one entry, and only entry rides pay out.')+'<br><span class="pnote">Practice rides are free any time, just for fun. Nothing gets paid.</span>';
+  $('gMsg').innerHTML=(n?'You have <b>'+n+'</b> prestige entr'+(n===1?'y':'ies')+'. Ride in for the prize and the money is yours.':'Every <b>prestige</b> earns one entry, and only entry rides pay out.')+'<br><span class="pnote">Practice rides are free any time, just for fun. Nothing gets paid.</span>';
   if(MG)$('gMsg').innerHTML='<b>Payout fix:</b> Saddlebag Showdown now pays <b>100%</b> of what you win (it used to pay 10%). We gave back your '+MG+' past trip'+(MG===1?'':'s')+' so you can ride again for the full prize.<br>'+$('gMsg').innerHTML;
-  host('Welcome to Saddlebag Showdown!',n?'Twenty-six saddlebags, one Cattle Baron, and one big decision.':'Take a practice ride, or come back after your next rebirth to play for real.');$('paid').textContent='$0.00';}
+  host('Welcome to Saddlebag Showdown!',n?'Twenty-six saddlebags, one Cattle Baron, and one big decision.':'Take a practice ride, or come back after your next prestige to play for real.');$('paid').textContent='$0.00';}
 function start(practice){clearT();busy=false;if(!practice){useEntry();q('play');}var vals=shuffle(VALUES);
   G={bag:{},mine:0,open:{},round:0,left:ROUNDS[0],offers:[],over:false,practice:!!practice};
-  $('modeTag').textContent=practice?'PRACTICE \u00b7 no payout':'FOR REAL \u00b7 rebirth entry';$('modeTag').className='mode '+(practice?'prac':'real');for(var i=1;i<=26;i++)G.bag[i]=vals[i-1];
+  $('modeTag').textContent=practice?'PRACTICE \u00b7 no payout':'FOR REAL \u00b7 prestige entry';$('modeTag').className='mode '+(practice?'prac':'real');for(var i=1;i<=26;i++)G.bag[i]=vals[i-1];
   view('vPlay');board();bags();$('mineBag').innerHTML='';$('mineTxt').textContent='Pick your saddlebag';status('Pick the saddlebag you want to keep');
   SFX.fanfare();SFX.applause(true);bigCall('LET’S RIDE!','Pick the saddlebag you want to keep',2400);
   host('Pick your saddlebag, partner.',practice?'Just a practice ride: play it like it’s real, but nothing gets paid.':'Whatever’s inside is yours, unless the Cattle Baron buys it off you.');}
@@ -712,8 +712,8 @@ function endTwo(swap){$('phone').classList.add('hide');if(swap){var t=G.mine;G.m
     bigCall(big?'YOU WIN '+money(v).toUpperCase()+'!':'IT HELD '+(v<1?cents(v):money(v)),big?'The other bag had '+money(o):'The other bag had '+money(o),2800,!big);later(finish,3000);},1900);}
 function finish(){var v=G.won,cash=G.practice?0:payout(v);if(!G.practice){q('over');if(v>=100000)q('win');}view('vEnd');
   $('endT').textContent=v>=500000?'A legendary payday!':v>=100000?'Big winner!':v>=10000?'Nice ride!':'That’s the show!';
-  $('endP').innerHTML='You leave with <b>'+(v<1?cents(v):money(v))+'</b>'+(G.how==='deal'?' from the Cattle Baron':' in your saddlebag')+'.<br>'+(G.practice?'<b>Practice ride:</b> nothing was paid. Use a rebirth entry to play for real money.':'<b>'+cents(cash)+'</b> went straight into your casino bankroll.');
-  host('Thanks for riding in!',G.practice?(entries()?'You’ve got an entry waiting. Ride in for the prize!':'Rebirth to earn an entry and play for real.'):'Rebirth again to earn another entry.');}
+  $('endP').innerHTML='You leave with <b>'+(v<1?cents(v):money(v))+'</b>'+(G.how==='deal'?' from the Cattle Baron':' in your saddlebag')+'.<br>'+(G.practice?'<b>Practice ride:</b> nothing was paid. Use a prestige entry to play for real money.':'<b>'+cents(cash)+'</b> went straight into your casino bankroll.');
+  host('Thanks for riding in!',G.practice?(entries()?'You’ve got an entry waiting. Ride in for the prize!':'Prestige to earn an entry and play for real.'):'Prestige again to earn another entry.');}
 $('gStart').addEventListener('click',function(){if(entries()>0)start(false);});
 $('gPrac').addEventListener('click',function(){start(true);});
 $('bags').addEventListener('click',function(e){var b=e.target.closest('.bag');if(b)pickBag(+b.getAttribute('data-i'));});
