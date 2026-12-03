@@ -116,6 +116,9 @@
 :is(html[data-season="beach"],html[data-season="comic"],html[data-season="wasteland"],html[data-season="vegas"],html[data-season="pirate"],html[data-season="wasteland"]) .card.hasart .art::after{content:"";position:absolute;inset:2.5%;border:1.5px solid rgba(242,210,126,.95);border-radius:calc(var(--cw)*.065);box-shadow:inset 0 0 0 1px rgba(15,23,42,.25),0 0 0 1px rgba(15,23,42,.2);pointer-events:none}
 :is(html[data-season="beach"],html[data-season="comic"],html[data-season="wasteland"],html[data-season="vegas"],html[data-season="pirate"],html[data-season="wasteland"]) .card.hasart .tl,:is(html[data-season="beach"],html[data-season="comic"],html[data-season="wasteland"],html[data-season="vegas"],html[data-season="pirate"],html[data-season="wasteland"]) .card.hasart .br{display:flex;filter:none;color:#b91c1c;background:rgba(255,251,240,.95);border:1.5px solid #c6a75e;border-radius:calc(var(--cw)*.06);padding:calc(var(--cw)*.025) calc(var(--cw)*.03) calc(var(--cw)*.03);box-shadow:0 1px 3px rgba(0,0,0,.45);z-index:3}
 :is(html[data-season="beach"],html[data-season="comic"],html[data-season="wasteland"],html[data-season="vegas"],html[data-season="pirate"],html[data-season="wasteland"]) .card.blk.hasart .tl,:is(html[data-season="beach"],html[data-season="comic"],html[data-season="wasteland"],html[data-season="vegas"],html[data-season="pirate"],html[data-season="wasteland"]) .card.blk.hasart .br{color:#0f172a}
+/* buried art cards in these themes: the index badge stays cream, so red and black suits both read (it used to turn navy-on-navy for spades and clubs) */
+:is(html[data-season="beach"],html[data-season="comic"],html[data-season="wasteland"],html[data-season="vegas"],html[data-season="pirate"],html[data-season="wasteland"]) .felt .card.hasart.cov .tl{background:rgba(255,251,240,.96);border:1.5px solid #c6a75e;color:#b91c1c}
+:is(html[data-season="beach"],html[data-season="comic"],html[data-season="wasteland"],html[data-season="vegas"],html[data-season="pirate"],html[data-season="wasteland"]) .felt .card.blk.hasart.cov .tl{color:#0f172a}
 :is(html[data-season="beach"],html[data-season="comic"],html[data-season="wasteland"],html[data-season="vegas"],html[data-season="pirate"],html[data-season="wasteland"]) .card.hasart .tl{left:5%;top:4%}
 :is(html[data-season="beach"],html[data-season="comic"],html[data-season="wasteland"],html[data-season="vegas"],html[data-season="pirate"],html[data-season="wasteland"]) .card.hasart .br{right:5%;bottom:4%}
 :is(html[data-season="beach"],html[data-season="comic"],html[data-season="wasteland"],html[data-season="vegas"],html[data-season="pirate"],html[data-season="wasteland"]) .card.hasart .rk{font-size:calc(var(--cw)*.17)}
@@ -1049,7 +1052,7 @@ html.fs .lay-narrow .spinb{width:84px;height:84px}
 .clm .sy,.clm .hs{left:calc(var(--ox,0px) + var(--c)*var(--pitch));top:calc(var(--oy,0px) + var(--r)*var(--pitch))}
 .nbx.framed .clm,.nbx.framed .clm.open{background:none;box-shadow:none}
 .nbx.framed .clm::before{content:"";position:absolute;left:var(--ox);top:var(--oy);width:var(--gw);height:var(--gh);border-radius:6px;background:radial-gradient(ellipse at 50% 40%,#2a1d10,#0b0703 85%);box-shadow:inset 0 0 14px rgba(0,0,0,.8)}
-.cfr{position:absolute;inset:0;z-index:1;pointer-events:none;border-style:solid;border-color:transparent;border-image-source:var(--clmf);border-image-slice:170 92 62 90;border-image-repeat:stretch;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6));transition:filter .5s}
+.cfr{position:absolute;left:var(--fx,0);top:var(--fy,0);width:var(--fw,100%);height:var(--fh,100%);z-index:1;pointer-events:none;background:var(--clmf) center/100% 100% no-repeat;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6));transition:filter .5s}
 .nbx.framed .clm:not(.open) .cfr{filter:grayscale(.75) brightness(.55)}
 .nbx.framed .clm.open .cfr{filter:drop-shadow(0 0 8px rgba(251,191,36,.55)) drop-shadow(0 4px 6px rgba(0,0,0,.6))}
 .nbx.framed .clm.full .cfr{filter:drop-shadow(0 0 16px #fde68a) brightness(1.15)}
@@ -2459,7 +2462,12 @@ var FZART={
 var FZFRAME={claimFrame:'https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ae4001a736386d0dc63d65a.webp',frenzyTitle:'https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ae40025736386d0dc63db0d.webp',
   /* boarded-up crate over a locked claim's window (800x588, stretched to the window); empty or failing to load = the CSS/SVG crate */
   lockedBoard:'https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ae4001ac9d5b7168d177003.webp',
-  frameW:640,frameH:461,slice:[170,92,62,90],win:[73,70,76,62],signY:36};
+  /* geometry of the mine-arch frame (1100x843): the opening the 5x4 grid sits in (left, top, right, bottom insets) and the sign plank's middle */
+  frameW:1100,frameH:843,win:[252,332,292,10],signY:178};
+/* safety: only frame the claims when the picture really is the shape these numbers describe. A theme that swaps in different
+   frame art (or art that fails to load) falls back to the plain board instead of a broken one. */
+FZFRAME.ok=null;(function(){if(!FZFRAME.claimFrame){FZFRAME.ok=false;return;}var im=new Image();im.onload=function(){FZFRAME.ok=Math.abs(im.naturalWidth/im.naturalHeight-FZFRAME.frameW/FZFRAME.frameH)<0.02;if(!FZFRAME.ok)try{console.warn('[slots] claim frame art does not match its layout; using the plain board');}catch(e){}};im.onerror=function(){FZFRAME.ok=false;};im.src=FZFRAME.claimFrame;})();
+function fzFramed(){return !!FZFRAME.claimFrame&&FZFRAME.ok===true;}
 (function(){function pre(o,k){var u=o[k];if(!u||typeof u!=='string')return;try{var im=new Image();im.onerror=function(){o[k]='';try{if(!st.busy)placeGrid(gridLetters().map(function(c){return c.split('').map(function(ch){return CODE.indexOf(ch);});}));renderPaytable();closePtab();}catch(e){}};im.src=u;}catch(e){}}
   Object.keys(FZART).forEach(function(k){pre(FZART,k);});pre(FZFRAME,'claimFrame');pre(FZFRAME,'frenzyTitle');pre(FZFRAME,'lockedBoard');})();
 function fzImg(k,cls){var u=FZART[k];return u?'<img class="nimg'+(cls?' '+cls:'')+'" src="'+u+'" alt="" draggable="false">':'';}
@@ -3235,9 +3243,12 @@ var SKIN_CAB={neon:{W:615,H:1100,win:[132,306,462,790],frame:[92,262,503,842],sl
   anime:{W:769,H:1100,win:[164,313,546,672],frame:[118,263,596,716],slice:[300,215,420,160],stretch:1.6,word:[118,748,600,866],mtr:[150,895,620]}};
 if(SKIN_CAB[document.documentElement.getAttribute('data-skin')||''])CAB=SKIN_CAB[document.documentElement.getAttribute('data-skin')];
 var cabMode='';
+/* safety: the cabinet layout numbers only fit art of the right shape. If a theme's cabinet picture is a different shape
+   (or fails to load), show the plain reel frame instead of a mismatched cabinet. */
+var CABOK=null,cabChk=false;function cabCheck(){var u=A('cabinet');if(cabChk||!u)return;cabChk=true;var im=new Image();im.onload=function(){CABOK=Math.abs(im.naturalWidth/im.naturalHeight-CAB.W/CAB.H)<0.02;if(!CABOK)try{console.warn('[slots] cabinet art does not match its layout; using the plain frame');}catch(e){}try{sizeCab();}catch(e){}};im.onerror=function(){CABOK=false;try{sizeCab();}catch(e){}};im.src=u;}
 function sizeCab(){
   var rw=$('rw'),G=Math.max(3,Math.round(CS*0.07)),R=5*CS+4*G,RH=4*CS+3*G,fs=root.classList.contains('fs'),mtr=$('mtr'),cw=$('cabword');
-  var mode=!A('cabinet')?'':(!fs&&LAY==='wide'&&CABFULL?'full':'frame');
+  cabCheck();var mode=(!A('cabinet')||CABOK===false)?'':(!fs&&LAY==='wide'&&CABFULL?'full':'frame');
   if(mode!==cabMode){felt.classList.toggle('cabfull',mode==='full');felt.classList.toggle('cabframe',mode==='frame');cabMode=mode;}
   rw.removeAttribute('style');mtr.removeAttribute('style');cw.removeAttribute('style');
   if(!mode)return;
@@ -3301,15 +3312,16 @@ var NB=null; /* {kind,el,claims:[{el,cells:[16],slots:[16]}],nc} */
 function sizeBoard(){
   if(!NB)return;layoutZoom();var G=Math.max(3,Math.round(CS*0.07)),BW=5*CS+4*G,BH=4*CS+3*G,fz=NB.kind==='frenzy';
   if(NB.BW){var g0=Math.max(3,Math.round(NB.BW*0.014));G=g0;BW=NB.BW;BH=NB.BH;NB.el.style.width=BW+'px';NB.el.style.height=BH+'px';}
-  var framed=fz&&!!FZFRAME.claimFrame,gap=fz?(framed?Math.max(4,Math.round(G*0.8)):Math.max(8,Math.round(G*2.2))):0,Qw=fz?(BW-gap)/2:BW,Qh=fz?(BH-gap)/2:BH,g2=fz?Math.max(2,Math.round(G*0.55)):G;
+  var framed=fz&&NB.el.classList.contains('framed'),gap=fz?(framed?Math.max(4,Math.round(G*0.8)):Math.max(8,Math.round(G*2.2))):0,Qw=fz?(BW-gap)/2:BW,Qh=fz?(BH-gap)/2:BH,g2=fz?Math.max(2,Math.round(G*0.55)):G;
   /* framed claims: the frame keeps its natural width scale (thinner on small screens), the 5x4 grid sits centred in its window */
-  var bs=framed?(Qw/FZFRAME.frameW)*(Qw<200?0.62:Qw<300?0.8:1):0,W=FZFRAME.win,sl=FZFRAME.slice;
-  var wx=W[0]*bs,wy=W[1]*bs,ww=Qw-(W[0]+W[2])*bs,wh=Qh-(W[1]+W[3])*bs;if(!framed){wx=0;wy=0;ww=Qw;wh=Qh;}
+  /* the frame keeps its own shape: scaled to fit the claim box and centred; the grid goes in its opening */
+  var bs=framed?Math.min(Qw/FZFRAME.frameW,Qh/FZFRAME.frameH):0,W=FZFRAME.win,fx=framed?(Qw-FZFRAME.frameW*bs)/2:0,fy=framed?(Qh-FZFRAME.frameH*bs)/2:0;
+  var wx=fx+W[0]*bs,wy=fy+W[1]*bs,ww=(FZFRAME.frameW-W[0]-W[2])*bs,wh=(FZFRAME.frameH-W[1]-W[3])*bs;if(!framed){wx=0;wy=0;ww=Qw;wh=Qh;}
   var cs2=Math.min((ww-4*g2)/5,(wh-3*g2)/4),gw=5*cs2+4*g2,gh=4*cs2+3*g2,ox=wx+(ww-gw)/2,oy=wy+(wh-gh)/2;
   NB.claims.forEach(function(o,i){var x=fz?(i%2)*(Qw+gap):0,y=fz?Math.floor(i/2)*(Qh+gap):0;
     o.el.style.cssText='left:'+x.toFixed(1)+'px;top:'+y.toFixed(1)+'px;width:'+Qw.toFixed(1)+'px;height:'+Qh.toFixed(1)+'px;--cs:'+cs2.toFixed(2)+'px;--g:'+g2+'px;--pitch:'+(cs2+g2).toFixed(2)+'px;'+
-      '--ox:'+ox.toFixed(1)+'px;--oy:'+oy.toFixed(1)+'px;--gw:'+gw.toFixed(1)+'px;--gh:'+gh.toFixed(1)+'px;--wx:'+wx.toFixed(1)+'px;--wy:'+wy.toFixed(1)+'px;--ww:'+ww.toFixed(1)+'px;--wh:'+wh.toFixed(1)+'px;--fb:'+bs.toFixed(4)+';--sy:'+(FZFRAME.signY*bs).toFixed(1)+'px';
-    var fr=o.el.querySelector('.cfr');if(fr)fr.style.cssText='border-width:'+sl.map(function(v){return (v*bs).toFixed(1)+'px';}).join(' ');});
+      '--ox:'+ox.toFixed(1)+'px;--oy:'+oy.toFixed(1)+'px;--gw:'+gw.toFixed(1)+'px;--gh:'+gh.toFixed(1)+'px;--wx:'+wx.toFixed(1)+'px;--wy:'+wy.toFixed(1)+'px;--ww:'+ww.toFixed(1)+'px;--wh:'+wh.toFixed(1)+'px;--fb:'+bs.toFixed(4)+';--fx:'+fx.toFixed(1)+'px;--fy:'+fy.toFixed(1)+'px;--fw:'+(FZFRAME.frameW*bs).toFixed(1)+'px;--fh:'+(FZFRAME.frameH*bs).toFixed(1)+'px;--sy:'+(fy+FZFRAME.signY*bs).toFixed(1)+'px';
+  });
 }
 function cellEl(cell,c,r){var k=SK[cell.k],el=makeSym(cell.k,c,r);if(cell.v!==undefined){var em=document.createElement('em');em.className='nv';em.textContent=vfmt(cell.v);el.appendChild(em);}
   if(cell.k===ENG.BD){if(cell.a)el.classList.add('act');var e2=document.createElement('em');e2.className='nv';e2.textContent=cell.got?vfmt(cell.got):'';if(!cell.got)e2.style.display='none';el.appendChild(e2);}
@@ -3321,10 +3333,10 @@ async function openBoard(kind,start){
   for(var i=0;i<nc;i++){var ce=document.createElement('div');ce.className='clm'+(start.act[i]?' open':'');ce.setAttribute('data-i',i);var o={el:ce,cells:[],slots:[]};
     for(var x=0;x<ENG.NCELL;x++){var c=x>>2,r=x&3,sl=document.createElement('div');sl.className='hs';sl.style.setProperty('--c',c);sl.style.setProperty('--r',r);ce.appendChild(sl);o.slots.push(sl);
       var cell=start.claims[i][x];if(cell){var e=cellEl(cell,c,r);ce.appendChild(e);o.cells.push(e);}else o.cells.push(null);}
-    if(fz&&FZFRAME.claimFrame)ce.insertAdjacentHTML('afterbegin','<div class="cfr"></div>');
+    if(fz&&fzFramed())ce.insertAdjacentHTML('afterbegin','<div class="cfr"></div>');
     if(fz){ce.insertAdjacentHTML('beforeend','<span class="clab">CLAIM '+(i+1)+'</span>');if(!start.act[i])ce.insertAdjacentHTML('beforeend',crateHTML());}
     box.appendChild(ce);NB.claims.push(o);}
-  if(fz&&FZFRAME.claimFrame){box.style.setProperty('--clmf','url("'+FZFRAME.claimFrame+'")');box.style.setProperty('--fsl',FZFRAME.slice.join(' '));box.classList.add('framed');}
+  if(fz&&fzFramed()){box.style.setProperty('--clmf','url("'+FZFRAME.claimFrame+'")');box.classList.add('framed');}
   var z=document.createElement('div');z.className='nbz';z.id='nbz';
   z.innerHTML='<div class="zhud"><div class="zt">'+(fz?'GOLD FRENZY':'NUGGET RESPINS')+'</div><div class="zc"><span>Respins</span><b id="zCnt"></b></div>'+
     '<div class="zm"><span id="zMk">Prize meter</span><b id="zMeter">$0</b></div><div class="zjs">'+[0,1,2,3].map(function(t){return '<div class="zj" id="zj'+t+'" style="--jc:'+JTC[t]+'"><b>'+JP.label[t].toUpperCase()+'</b><span id="zjv'+t+'"></span><i class="zp"><i></i><i></i><i></i></i></div>';}).join('')+'</div></div>'+

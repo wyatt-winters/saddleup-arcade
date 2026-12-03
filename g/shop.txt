@@ -73,14 +73,21 @@ h1 span{display:block;color:var(--green)}
 .odds{margin:12px 0 4px;border:1px solid rgba(242,210,126,.3);border-radius:12px;background:rgba(242,210,126,.05);padding:0 12px}
 .odds summary{cursor:pointer;padding:11px 2px;font:800 14px Inter,system-ui,sans-serif;color:#f2d27e;list-style:none}.odds summary::-webkit-details-marker{display:none}
 .odds summary span{font-weight:600;color:#94a3b8;font-size:12px;margin-left:6px}
-.odds p{font:500 12.5px/1.5 Inter,system-ui,sans-serif;color:#cbd5e1;margin:2px 0 10px}
-.odds .ow{overflow-x:auto;margin-bottom:12px}
-.odds table{border-collapse:collapse;width:100%;font:600 12.5px Inter,system-ui,sans-serif;color:#e2e8f0;min-width:440px}
-.odds th,.odds td{padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.08);text-align:right;white-space:nowrap}
-.odds th:first-child,.odds td:first-child{text-align:left}
-.odds th{color:#94a3b8;font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em}
-.odds tr.cur td{background:rgba(242,210,126,.1)}.odds tr.cur td:first-child::after{content:' · you are here';color:#f2d27e;font-weight:700;font-size:11px}
-.odds .up{color:#34d399;font-weight:800}
+.oddsOv p{font:500 12.5px/1.5 Inter,system-ui,sans-serif;color:#cbd5e1;margin:2px 0 10px}
+.oddsOv .ow{overflow-x:auto;margin-bottom:12px}
+.oddsOv table{border-collapse:collapse;width:100%;font:600 12.5px Inter,system-ui,sans-serif;color:#e2e8f0;min-width:440px}
+.oddsOv th,.oddsOv td{padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.08);text-align:right;white-space:nowrap}
+.oddsOv th:first-child,.oddsOv td:first-child{text-align:left}
+.oddsOv th{color:#94a3b8;font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em}
+.oddsOv tr.cur td{background:rgba(242,210,126,.1)}.oddsOv tr.cur td:first-child::after{content:' · you are here';color:#f2d27e;font-weight:700;font-size:11px}
+.oddsOv .up{color:#34d399;font-weight:800}
+.oddsBtn{display:block;width:100%;text-align:left;margin:12px 0 4px;border:1px solid rgba(242,210,126,.35);border-radius:12px;background:rgba(242,210,126,.07);padding:11px 14px;font:800 14px Inter,system-ui,sans-serif;color:#f2d27e;cursor:pointer}
+.oddsBtn:hover{background:rgba(242,210,126,.14)}.oddsBtn span{font-weight:600;color:#94a3b8;font-size:12px;margin-left:6px}
+.oddsOv{position:fixed;inset:0;z-index:200;background:rgba(5,3,1,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.oddsOv[hidden]{display:none}
+.oddsCard{position:relative;width:min(640px,100%);max-height:min(86vh,760px);overflow:auto;background:linear-gradient(180deg,#24170c,#140c06);border:1px solid rgba(242,210,126,.45);border-radius:16px;padding:18px 18px 8px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.oddsCard h3{margin:0 0 10px;font:400 22px Rye,Georgia,serif;color:#f2d27e}
+.oddsX{position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(242,210,126,.4);background:rgba(0,0,0,.3);color:#f2d27e;font-size:15px;cursor:pointer}
 </style>
 
 <style>.wrap{padding-top:12px!important}</style><style>:root{--su-word:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad790e8c5c884efe3e529e6.svg");--su-mark:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad79093c5c884efe3e51d61.svg")}.pill>i:first-child{width:22px!important;height:22px!important;border-radius:0!important;background:var(--su-mark) center/contain no-repeat!important;box-shadow:none!important;margin:-4px 0}</style><style>
@@ -521,7 +528,8 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
     <div class="flash" id="flash"></div>
   </div>
   <p class="rules"><b>How it works:</b> the <b>Bargain Bin</b> never runs out, so buy as many as you like, but its cards are almost always common (silver about 1 in 60, gold 1 in 1,000, holographic 1 in 10,000). The four real packs, from the 1-card Single to the 5-card Bounty Pack, have far better odds but limited stock: every day at midnight the shelves restock with a random number of each, the same for everyone in the saloon. Rarity matters: a silver copy is worth 3 collection points, gold 7, holographic 21, <b>Living</b> 51 (the portrait comes alive and moves) and <b>Living Holo</b> 121 (moving and holographic, the rarest of all), and your best rarity of a regular multiplies their daily table bonus up to ×50. Prices grow with your rebirth level. Bought packs go straight into your Cards, ready to open.</p>
-  <details class="odds" id="oddsBox"><summary>📊 Card drop rates <span>by rarity and by theme</span></summary><div id="oddsBody">Open the arcade to see the rates.</div></details>
+  <button type="button" class="oddsBtn" id="oddsBtn">📊 Card drop rates <span>by rarity and by theme</span></button>
+  <div class="oddsOv" id="oddsBox" role="dialog" aria-modal="true" aria-label="Card drop rates" hidden><div class="oddsCard"><button type="button" class="oddsX" id="oddsX" aria-label="Close">&#x2715;</button><h3>📊 Card drop rates</h3><div id="oddsBody">Open the arcade to see the rates.</div></div></div>
 </div>
 
 <script>
@@ -808,8 +816,10 @@ window.__lv={set:set,on:function(){return on;},scan:scan,clip:clipFor};
     h+='</table></div><p><b>Bargain Bin:</b> Silver about 1 in 60, Gold 1 in 1,000, Holographic 1 in 10,000, Living 1 in 25,000. Theme boosts don’t apply to the Bargain Bin.</p>';
     b.innerHTML=h;}
   fill();setTimeout(fill,1500);addEventListener('message',function(e){if(e.data&&(e.data.arcade==='skin'||e.data.arcade==='visible'))setTimeout(fill,300);});
-  var shownAt=0;addEventListener('message',function(e){if(e.data&&e.data.arcade==='showOdds'&&Date.now()-shownAt>4000){var d=document.getElementById('oddsBox');if(!d)return;shownAt=Date.now();fill();d.open=true;setTimeout(function(){d.scrollIntoView({behavior:'smooth',block:'start'});},120);}});
-  document.getElementById('oddsBox')&&document.getElementById('oddsBox').addEventListener('toggle',fill);})();
+  var shownAt=0;addEventListener('message',function(e){if(e.data&&e.data.arcade==='showOdds'&&Date.now()-shownAt>4000){shownAt=Date.now();try{window.__openOdds();}catch(x){}}});
+  var ov=document.getElementById('oddsBox');function openOdds(){fill();ov.hidden=false;try{document.getElementById('oddsX').focus();}catch(e){}}function closeOdds(){ov.hidden=true;}
+  document.getElementById('oddsBtn').addEventListener('click',openOdds);document.getElementById('oddsX').addEventListener('click',closeOdds);
+  ov.addEventListener('click',function(e){if(e.target===ov)closeOdds();});addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)closeOdds();});window.__openOdds=openOdds;})();
 </script>
 </body>
 </html>
