@@ -1174,7 +1174,7 @@ var pop=null,pt=0;document.addEventListener('click',function(e){var av=e.target&
    Progress is written by the arcade shell (it hears every game), payouts are trading cards (cards_collect.js). */
 var SUQ=(function(){
   var CASINO=['bj','holdem','bacc','war','tcp','craps','roul','slots','wheel','crash','derby','pool','backgammon','bingo','keno','bspins','vpoker','coach'];
-  var PARLOR=['sol','spider','mines','gold','dominoes','mjsol','mahjong','cwar','spades','untangle','loop','fish','xword','wsearch','logic','jigsaw','flap','cross','bowl','golf','chess','checkers','pdice','trail','wrangler','ironclads','sudoku','drop4','freecell','survey','pwheel'];
+  var PARLOR=['sol','spider','mines','gold','mjsol','mahjong','cwar','spades','untangle','loop','fish','xword','wsearch','logic','jigsaw','flap','cross','bowl','golf','chess','checkers','pdice','trail','wrangler','ironclads','sudoku','drop4','freecell','survey','pwheel'];
   /* t: e/m/h   g: a game id, 'casino', 'parlor' or 'any'   ev: open | bet | pay | over | win | spin | war | daub | play
      amt: count dollars instead of times   distinct: count different games */
   /* quests added later join the rotation from NEWDAY, so a day's picks never change mid-day */
@@ -1247,13 +1247,13 @@ var SUQ=(function(){
     ['sp2','m','Finish a game of Spider Solitaire','spider','over',1],
     ['ms2','m','Finish a game of Mahjong Solitaire','mjsol','over',1],
     ['sp2','m','Play 3 hands of Spades','spades','hand',3],
-    ['do2','m','Finish a game of Dominoes','dominoes','over',1],
+    ['do2','m','Finish a game of Dominoes','over',1],
     ['mn2','m','Clear a Minesweeper field','mines','win',1],
     ['ca4','h','Wager $10,000 in the casino','casino','bet',10000,1],
     ['ca5','h','Collect $10,000 in casino payouts','casino','pay',10000,1],
     ['ca6','h','Play 6 different casino games','casino','bet',6,0,1],
     ['bj3','h','Collect 20 payouts at Blackjack','bj','pay',20],
-    ['do3','h','Win a game of Dominoes','dominoes','win',1],
+    ['do3','h','Win a game of Dominoes','win',1],
     ['bk3','h','Win a game of Backgammon','backgammon','win',1],
     ['mj3','h','Win a hand of Mahjong','mahjong','win',1],
     ['sp3','h','Win a game of Spades','spades','win',1],
