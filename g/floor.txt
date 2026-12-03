@@ -2434,7 +2434,7 @@ window.__floor_dbg={live:function(m){onLive(m);},tables:function(){var o={};for(
    Progress is written by the arcade shell (it hears every game), payouts are trading cards (cards_collect.js). */
 var SUQ=(function(){
   var CASINO=['bj','holdem','bacc','war','tcp','craps','roul','slots','wheel','crash','derby','pool','backgammon','bingo','keno','bspins','vpoker','coach'];
-  var PARLOR=['sol','spider','mines','gold','dominoes','mjsol','mahjong','cwar','spades','untangle','loop','fish','xword','wsearch','logic','jigsaw','flap','cross','bowl','golf','links','chess','checkers','pdice','trail','wrangler','ironclads','sudoku','drop4','freecell','survey','pwheel'];
+  var PARLOR=['sol','spider','mines','gold','dominoes','mjsol','mahjong','cwar','spades','untangle','loop','fish','xword','wsearch','logic','jigsaw','flap','cross','bowl','golf','chess','checkers','pdice','trail','wrangler','ironclads','sudoku','drop4','freecell','survey','pwheel'];
   /* t: e/m/h   g: a game id, 'casino', 'parlor' or 'any'   ev: open | bet | pay | over | win | spin | war | daub | play
      amt: count dollars instead of times   distinct: count different games */
   /* quests added later join the rotation from NEWDAY, so a day's picks never change mid-day */
@@ -2481,9 +2481,6 @@ var SUQ=(function(){
     ['gf1','e','Play 18 holes of Mesa Mini Golf','golf','round',1,0,0,NEWDAY5],
     ['gf2','m','Make 3 birdies in Mesa Mini Golf','golf','birdie',3,0,0,NEWDAY5],
     ['gf3','h','Finish a round of Mesa Mini Golf under par','golf','under',1,0,0,NEWDAY5],
-    ['lk1','e','Play a round of Canyon Links','links','round',1,0,0,NEWDAY5],
-    ['lk2','m','Make 2 birdies at Canyon Links','links','birdie',2,0,0,NEWDAY5],
-    ['lk3','h','Shoot par or better at Canyon Links','links','even',1,0,0,NEWDAY5],
     ['cx1','e','Hop 20 rows in Critter Crossing','cross','p20',1],
     ['cx2','m','Hop 50 rows in Critter Crossing','cross','p50',1],
     ['cx3','h','Hop 100 rows in Critter Crossing','cross','p100',1],
