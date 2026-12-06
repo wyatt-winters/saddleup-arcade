@@ -1,0 +1,45 @@
+<div class="wrap">
+  <span class="pill"><i></i>Arcade &#xb7; Game Parlor</span>
+  <h1>Whodunit.<span>Find the killer.</span></h1>
+  <p class="sub">A murder-mystery logic grid. Use the witness statements to work out where everyone was standing: <b>one person per row and per column</b>, nobody on furniture, and the <b>victim alone in a room with exactly one suspect</b>. That suspect is your killer. <b>200 cases</b>, from Easy 5&#xd7;5 to Master 7&#xd7;7.</p>
+  <div id="felt">
+    <div class="top">
+      <div class="ttl" id="ttl">Whodunit<small id="sub2"></small></div>
+      <div class="tools">
+        <button class="sm" type="button" id="bLevels" title="Pick a case">&#x1f5c2;&#xfe0f; <span class="lbl">Cases</span></button>
+        <div class="clock" id="clock">0:00</div>
+        <button class="sm" type="button" id="bAuto" title="Cross out the rest of a row and column when you place someone">&#x2716;&#xfe0f; <span class="lbl">Auto-X</span></button>
+        <button class="sm" type="button" id="bUndo" title="Undo">&#x21b6; <span class="lbl">Undo</span></button>
+        <button class="sm" type="button" id="bHint" title="Place one person correctly (+30 seconds)">&#x1f4a1; <span class="lbl">Hint</span></button>
+        <button class="sm" type="button" id="bReset" title="Clear the board">&#x21bb; <span class="lbl">Reset</span></button>
+      </div>
+    </div>
+    <div class="main">
+      <div class="bcol">
+        <div class="case" id="case"></div>
+        <div class="gwrap" id="gwrap"><div class="grid" id="grid"></div><svg class="walls" id="walls"></svg><div class="rlabels" id="rlabels"></div></div>
+        <div class="legend" id="legend"></div>
+        <div class="tip" id="tip">Tap a square to cross it out, tap again to put someone there. Or tap a person in the statements, then a square.</div>
+      </div>
+      <div class="side">
+        <div class="sideh">Witness statements<small>Tap a statement to tick it off. Tap a face to pick that person up.</small></div>
+        <div class="clues" id="clues"></div>
+      </div>
+    </div>
+    <div class="picker hide" id="picker"></div>
+    <div class="toast" id="toast"></div>
+    <div class="sheet hide" id="sheet"><div class="box">
+      <div class="stamp">Case closed</div>
+      <h2 id="ovT">Case closed!</h2><div class="big" id="ovTime"></div><p id="ovP"></p>
+      <div class="st3"><div>Cases solved<b id="sP">0</b></div><div>This tier<b id="sTier">0</b></div><div>Best time<b id="sB">&#x2013;</b></div></div>
+      <button class="go" type="button" id="bNext">Next case</button><button class="go gh" type="button" id="bClose">Look at the board</button>
+    </div></div>
+    <div class="sheet hide" id="lsheet"><div class="box wide">
+      <h2>Case files</h2><p id="lsum"></p>
+      <div class="tiers" id="tiers"></div>
+      <div class="lgrid" id="lgrid"></div>
+      <button class="go gh" type="button" id="bLClose">Close</button>
+    </div></div>
+  </div>
+  <p class="rules"><b>How to play:</b> every row and every column holds exactly one person. Nobody can stand on blocked furniture (tables, shelves, plants, statues); rugs, beds, chairs and windows are fine. The victim was alone in a room with exactly one suspect, and that suspect is the killer. Every other room holds nobody, or suspects only. Read the statements, cross out squares that can't work, and place people until the whole scene fits. Each case has exactly one answer, and you never need to guess. <b>Auto-X</b> crosses out a person's row and column for you. <b>Hint</b> places one person correctly but adds 30 seconds.</p>
+</div>

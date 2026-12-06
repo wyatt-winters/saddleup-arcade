@@ -2434,7 +2434,7 @@ window.__floor_dbg={live:function(m){onLive(m);},tables:function(){var o={};for(
    Progress is written by the arcade shell (it hears every game), payouts are trading cards (cards_collect.js). */
 var SUQ=(function(){
   var CASINO=['bj','holdem','bacc','war','tcp','craps','roul','slots','wheel','crash','derby','pool','backgammon','bingo','keno','bspins','vpoker','coach'];
-  var PARLOR=['sol','spider','mines','gold','mjsol','mahjong','cwar','spades','untangle','loop','fish','xword','wsearch','logic','jigsaw','flap','cross','bowl','golf','chess','checkers','pdice','trail','wrangler','ironclads','sudoku','drop4','freecell','survey','pwheel'];
+  var PARLOR=['sol','spider','mines','gold','mjsol','mahjong','cwar','spades','untangle','loop','fish','xword','wsearch','logic','jigsaw','flap','cross','bowl','golf','chess','checkers','pdice','trail','wrangler','ironclads','sudoku','whodunit','drop4','freecell','survey','pwheel'];
   /* t: e/m/h   g: a game id, 'casino', 'parlor' or 'any'   ev: open | bet | pay | over | win | spin | war | daub | play
      amt: count dollars instead of times   distinct: count different games */
   /* quests added later join the rotation from NEWDAY, so a day's picks never change mid-day */
@@ -2543,6 +2543,9 @@ var SUQ=(function(){
     ['d42','m','Finish 2 games of Drop Four','drop4','over',2,0,0,NEWDAY3],
     ['ir3','h','Sink a whole fleet at Ironclads','ironclads','win',1,0,0,NEWDAY3],
     ['su3','h','Solve 2 Sudoku puzzles','sudoku','win',2,0,0,NEWDAY3],
+     ['wd1','e','Open a Whodunit case','whodunit','open',1,0,0,NEWDAY5],
+     ['wd2','m','Solve a Whodunit case','whodunit','win',1,0,0,NEWDAY5],
+     ['wd3','h','Solve 3 Whodunit cases','whodunit','win',3,0,0,NEWDAY5],
     ['d43','h','Win a game of Drop Four','drop4','win',1,0,0,NEWDAY3]
   ].map(function(a){return {id:a[0],t:a[1],txt:a[2],g:a[3],ev:a[4],goal:a[5],amt:!!a[6],distinct:!!a[7],from:a[8]||0};});
   var BY={};Q.forEach(function(q){BY[q.id]=q;});
