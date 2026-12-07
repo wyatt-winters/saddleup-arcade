@@ -124,6 +124,74 @@ html.fs #felt{flex:1;min-height:0;overflow:auto;padding-top:46px}
 @media (max-width:900px){.main{grid-template-columns:1fr}.clues{max-height:none}}
 @media (min-width:901px){.sheet{align-items:center;padding-top:14px}}
 @media (max-width:560px){.lgrid{grid-template-columns:repeat(5,minmax(0,1fr))}.case{font-size:12.5px}}
+
+/* ===== v2 look: bigger board, real floors, case-file statements ===== */
+.main{grid-template-columns:auto 380px;justify-content:center;gap:22px}
+.bcol{gap:10px}
+.case{background:linear-gradient(180deg,#f3e2b5,#e6cf93);color:#2a1a08;border:0;border-radius:4px 14px 6px 6px;box-shadow:0 6px 16px rgba(0,0,0,.35);position:relative;padding:10px 14px 10px 12px;margin-top:10px}
+.case::before{content:"CASE FILE";position:absolute;left:14px;top:-17px;height:18px;padding:2px 12px 0;background:#e9d49c;border-radius:6px 6px 0 0;font:900 10px Inter,sans-serif;letter-spacing:.16em;color:#6b4a1a}
+.case b{color:#1a0f04}.case small{color:#7c5a28}
+.case .vt{box-shadow:0 0 0 3px #b91c1c,0 3px 6px rgba(0,0,0,.3)}
+.gwrap{padding:9px;border-radius:12px;background:linear-gradient(145deg,color-mix(in srgb,var(--wallc) 85%,#fff),var(--wallc));box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.2)}
+.walls,.rlabels{left:9px;top:9px}
+.cell{background-image:none;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.10)}
+.cell.f0{background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(0,0,0,.06)),repeating-linear-gradient(90deg,rgba(0,0,0,.10) 0 1px,transparent 1px calc(var(--c)/4)),linear-gradient(180deg,transparent 49%,rgba(0,0,0,.08) 49% 51%,transparent 51%)}
+.cell.f1{background-image:linear-gradient(180deg,rgba(255,255,255,.2),rgba(0,0,0,.05)),conic-gradient(rgba(0,0,0,.08) 25%,rgba(255,255,255,.12) 0 50%,rgba(0,0,0,.08) 0 75%,rgba(255,255,255,.12) 0);background-size:100% 100%,calc(var(--c)/2) calc(var(--c)/2)}
+.cell.f2{background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(0,0,0,.08)),radial-gradient(rgba(0,0,0,.10) 1px,transparent 1.6px);background-size:100% 100%,7px 7px}
+.cell.f3{background-image:linear-gradient(180deg,rgba(255,255,255,.2),rgba(0,0,0,.06)),repeating-linear-gradient(45deg,rgba(0,0,0,.07) 0 2px,transparent 2px 11px),repeating-linear-gradient(-45deg,rgba(255,255,255,.12) 0 2px,transparent 2px 11px)}
+.cell.blk{cursor:not-allowed}
+.cell.blk::after{content:"";position:absolute;left:16%;right:16%;bottom:12%;height:16%;border-radius:50%;background:rgba(0,0,0,.22);filter:blur(2px);z-index:0}
+.cell .pr{position:relative;z-index:1;font-size:calc(var(--c)*.56);filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.cell.blk .pr{font-size:calc(var(--c)*.62)}
+.cell .pr.mini{font-size:calc(var(--c)*.26)}
+.cell.rug::before{inset:12%;border-radius:8px;opacity:.8;box-shadow:0 0 0 2px rgba(0,0,0,.18),inset 0 0 0 3px rgba(255,255,255,.25)}
+.cell .xm{font:700 calc(var(--c)*.44) "Comic Sans MS","Marker Felt",cursive;color:rgba(127,29,29,.75);transform:rotate(-6deg)}
+.cell .xm.auto{color:rgba(127,29,29,.25);font-size:calc(var(--c)*.3)}
+.cell:not(.blk):hover{box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+.tok{width:74%;height:74%;box-shadow:0 4px 0 rgba(0,0,0,.35),0 0 0 3px #fff,0 6px 12px rgba(0,0,0,.3)}
+.tok .tn{display:none;position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font:900 9.5px Inter,sans-serif;letter-spacing:.02em;background:#111;color:#fff;padding:2px 6px;border-radius:100px;white-space:nowrap;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.bigc .tok .tn{display:block}
+.rlabels span{font:900 10px Inter,sans-serif;letter-spacing:.07em;opacity:1;color:var(--ink);background:color-mix(in srgb,var(--rc) 75%,#fff);border-radius:100px;padding:2px 7px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.legend{display:none}
+.tip{font-size:12px}
+/* statements as a case file */
+.side{width:380px;padding:0;overflow:hidden;border-radius:6px 14px 14px 14px;background:var(--paper);box-shadow:0 12px 30px rgba(0,0,0,.45);position:relative;margin-top:10px}
+.side::before{content:"";position:absolute;left:0;top:-1px;width:120px;height:0}
+.sideh{background:linear-gradient(180deg,#f3e2b5,#e6cf93);color:#2a1a08;padding:12px 14px 10px;margin:0;border-bottom:2px dashed rgba(107,74,26,.35)}
+.sideh small{color:#7c5a28;opacity:1}
+.clues{padding:10px 10px 12px;gap:6px;max-height:none;background-image:repeating-linear-gradient(180deg,transparent 0 25px,rgba(59,130,246,.10) 25px 26px)}
+.who{background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.07);grid-template-columns:44px 1fr;padding:7px 8px}
+.who .fc{width:44px;height:44px;border-radius:10px;font-size:24px;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.15),0 3px 6px rgba(0,0,0,.2)}
+.who .fc.vic{box-shadow:0 0 0 2px #fff,0 0 0 4px #b91c1c}
+.who .nm{font-size:13.5px}.who li{font-size:13.5px}
+.who:first-child{background:rgba(185,28,28,.07);border-color:rgba(185,28,28,.25)}
+@media (max-width:900px){.main{grid-template-columns:1fr}.side{width:auto}}
+.cell.rug::before{inset:13%;border-radius:10px;opacity:.92;background:radial-gradient(circle,rgba(255,255,255,.4) 0 14%,transparent 15%),radial-gradient(circle,transparent 0 30%,rgba(255,255,255,.22) 31% 34%,transparent 35%),repeating-linear-gradient(45deg,rgba(0,0,0,.10) 0 3px,transparent 3px 7px),var(--rugc);box-shadow:inset 0 0 0 3px rgba(255,255,255,.45),inset 0 0 0 6px var(--rugc),inset 0 0 0 7px rgba(255,255,255,.3),0 2px 4px rgba(0,0,0,.25)}
+
+/* tutorial coach + highlights */
+.case.tutc{background:linear-gradient(180deg,#fff7d6,#f6e3a1)}
+.case.tutc::before{content:"TUTORIAL"}
+.coach{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start;width:100%}
+.coach .cn{grid-row:span 2;width:34px;height:34px;border-radius:50%;background:#2a1a08;color:#f2d27e;font:900 11px/34px Inter,sans-serif;text-align:center}
+.coach .ct{font-size:14px;line-height:1.5;color:#2a1a08}
+.coach .cb{display:flex;gap:8px;justify-content:flex-end}
+.coach button{padding:7px 14px;border-radius:100px;font-weight:900;font-size:12.5px}
+.coach .cnext{background:#2a1a08;color:#f2d27e}
+.coach .cskip{background:transparent;color:#7c5a28;text-decoration:underline}
+.cell.hl{animation:hlp 1.2s ease-in-out infinite;z-index:3}
+@keyframes hlp{50%{box-shadow:inset 0 0 0 4px #facc15,0 0 18px #facc15}}
+.who .fc.hl{animation:hlf 1.2s ease-in-out infinite}
+@keyframes hlf{50%{box-shadow:0 0 0 3px #fff,0 0 0 6px #facc15,0 0 16px #facc15}}
+.who li.hl{background:rgba(250,204,21,.35);font-weight:800}
+/* windows: glass panes set in the outer wall */
+.clues{overflow:auto}
+.ttl{font-size:clamp(26px,4.8vw,38px)}
+
+.tbl{position:relative;z-index:1;width:72%;height:72%;border-radius:50%;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.25),transparent 55%),var(--tb);box-shadow:0 0 0 calc(var(--c)*.06) #5b3a1e,0 0 0 calc(var(--c)*.075) #2a1708,0 calc(var(--c)*.06) calc(var(--c)*.08) rgba(0,0,0,.45)}
+.tbl i{position:absolute;inset:30%;border-radius:50%;border:2px dashed rgba(255,255,255,.35)}
+.cell.blk:has(.tbl)::after{display:none}
+.cell.hl{box-shadow:inset 0 0 0 4px #facc15,0 0 16px rgba(250,204,21,.8)}
+.who .fc.hl{box-shadow:0 0 0 3px #fff,0 0 0 6px #facc15,0 0 16px #facc15}
 </style>
 <style>.wrap{padding-top:12px!important}</style><style>:root{--su-word:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad790e8c5c884efe3e529e6.svg");--su-mark:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad79093c5c884efe3e51d61.svg")}.pill>i:first-child{width:22px!important;height:22px!important;border-radius:0!important;background:var(--su-mark) center/contain no-repeat!important;box-shadow:none!important;margin:-4px 0}</style><style>
 html.fs,html.fs body{height:100%;overflow:hidden!important}
@@ -557,7 +625,7 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
     <div class="top">
       <div class="ttl" id="ttl">Whodunit<small id="sub2"></small></div>
       <div class="tools">
-        <button class="sm" type="button" id="bLevels" title="Pick a case">&#x1f5c2;&#xfe0f; <span class="lbl">Cases</span></button>
+        <button class="sm" type="button" id="bLevels" title="Pick a case">&#x1f5c2;&#xfe0f; <span class="lbl">Cases</span></button><button class="sm" type="button" id="bTut" title="Play the tutorial">&#x1f4d6; <span class="lbl">How to play</span></button>
         <div class="clock" id="clock">0:00</div>
         <button class="sm" type="button" id="bAuto" title="Cross out the rest of a row and column when you place someone">&#x2716;&#xfe0f; <span class="lbl">Auto-X</span></button>
         <button class="sm" type="button" id="bUndo" title="Undo">&#x21b6; <span class="lbl">Undo</span></button>
@@ -829,7 +897,7 @@ var MDT={
   r:['Saloon','Card Room','Kitchen','Cellar','Stables','Bunkhouse',"Sheriff's Office",'Back Porch'],
   p:{table:'a poker table',shelf:'the whiskey shelf',plant:'a potted cactus',statue:'a cigar-store statue',rug:'a bearskin rug',bed:'a cot',chair:'a rocking chair',window:'a window'},
   g:{table:'🃏',shelf:'🍾',plant:'🌵',statue:'🗿',bed:'🛏️',chair:'🪑'},
-  c:{felt:['#6b4a2a','#3b2414','#1f1209'],rim:'#4a2a14',paper:'#fbf5e6',ink:'#2a1708',wall:'#3a2412',acc:'#f2d27e',rug:'#9a3412',
+  c:{tbl:'#1f6f43',felt:['#6b4a2a','#3b2414','#1f1209'],rim:'#4a2a14',paper:'#fbf5e6',ink:'#2a1708',wall:'#3a2412',acc:'#f2d27e',rug:'#9a3412',
      rooms:['#f6d7a7','#c9e4c5','#f3c4c4','#c9d6f0','#ead2f0','#f9e79f','#cfe8e6','#f5cba7']}},
  xmas:{place:"Santa's Workshop",
   s:[['Jingle the Elf','🧝'],['Mrs. Claus','🍪'],['Frost the Snowman','⛄'],['Tinsel','🎀'],['Nutcracker Ned','💂'],['Holly Berry','🎄'],['Comet the Reindeer','🦌'],['Sugarplum','🍬']],
@@ -837,7 +905,7 @@ var MDT={
   r:['Toy Shop','Cocoa Kitchen','Reindeer Barn','Wrapping Room','Mail Room','Cookie Pantry','Sleigh Hangar','Elf Dorm'],
   p:{table:'a toy workbench',shelf:'a stack of presents',plant:'a Christmas tree',statue:'an ice sculpture',rug:'a candy-cane rug',bed:'a bunk',chair:'an armchair',window:'a frosty window'},
   g:{table:'🛠️',shelf:'🎁',plant:'🎄',statue:'🧊',bed:'🛏️',chair:'🪑'},
-  c:{felt:['#1e3a5f','#13284a','#0a1730'],rim:'#7f1d1d',paper:'#f8fbff',ink:'#14213d',wall:'#7f1d1d',acc:'#fecaca',rug:'#dc2626',
+  c:{tbl:'#9a3412',felt:['#1e3a5f','#13284a','#0a1730'],rim:'#7f1d1d',paper:'#f8fbff',ink:'#14213d',wall:'#7f1d1d',acc:'#fecaca',rug:'#dc2626',
      rooms:['#fde2e4','#d8f3dc','#e2ecf9','#fff1c1','#f1e4fb','#ffd6d6','#d0f0ef','#e9f5d0']}},
  beach:{place:'Coconut Cove Resort',
   s:[['Lifeguard Kai','🏄'],['DJ Coral','🎧'],['Chef Marlo','🍤'],['Sunny the Bartender','🍹'],['Captain Reef','⚓'],['Shelly','🐚'],['Tex the Tourist','📸'],['Madame Pearl','🔮']],
@@ -845,7 +913,7 @@ var MDT={
   r:['Tiki Bar','Pool Deck','Cabana','Surf Shack','Lobby','Boardwalk','Spa','Pier'],
   p:{table:'a picnic table',shelf:'a kayak rack',plant:'a palm tree',statue:'a tiki statue',rug:'a beach towel',bed:'a sun lounger',chair:'a beach chair',window:'an ocean window'},
   g:{table:'🧺',shelf:'🛶',plant:'🌴',statue:'🗿',bed:'🏖️',chair:'🪑'},
-  c:{felt:['#0e7490','#0b5566','#06323d'],rim:'#a3873a',paper:'#fffaf0',ink:'#16323b',wall:'#7c5a1e',acc:'#fde68a',rug:'#f472b6',
+  c:{tbl:'#c08a4a',felt:['#0e7490','#0b5566','#06323d'],rim:'#a3873a',paper:'#fffaf0',ink:'#16323b',wall:'#7c5a1e',acc:'#fde68a',rug:'#f472b6',
      rooms:['#fde68a','#a5f3fc','#fbcfe8','#bbf7d0','#fed7aa','#ddd6fe','#bae6fd','#fef3c7']}},
  comic:{place:'Kapow Tower',
   s:[['Captain Kapow','🦸'],['Reporter Rita','📰'],['Dr. Volt','⚡'],['Night Moth','🦋'],['Ironjaw','🤖'],['Sidekick Skip','🛹'],['Officer Briggs','👮'],['Madame Hex','🔮']],
@@ -853,7 +921,7 @@ var MDT={
   r:['Newsroom','Lab','Rooftop','Vault','Hideout','Lobby','Gym','Control Room'],
   p:{table:'a lab bench',shelf:'a filing cabinet',plant:'a potted plant',statue:'a hero statue',rug:'a rug',bed:'a cot',chair:'a swivel chair',window:'a window'},
   g:{table:'🧪',shelf:'🗄️',plant:'🪴',statue:'🏆',bed:'🛏️',chair:'💺'},
-  c:{felt:['#312e81','#1e1b4b','#0f0d2e'],rim:'#111827',paper:'#ffffff',ink:'#111827',wall:'#111827',acc:'#facc15',rug:'#ef4444',
+  c:{tbl:'#60a5fa',felt:['#312e81','#1e1b4b','#0f0d2e'],rim:'#111827',paper:'#ffffff',ink:'#111827',wall:'#111827',acc:'#facc15',rug:'#ef4444',
      rooms:['#fef08a','#bfdbfe','#fecaca','#bbf7d0','#e9d5ff','#fed7aa','#a5f3fc','#fbcfe8']}},
  wasteland:{place:'Bunker Nine',
   s:[['Rusty','⚙️'],['Scav Nina','🎒'],['Road Dog','🐕'],['Doc Rads','☢️'],['Gearhead Gus','🔧'],['Sergeant Ash','🪖'],['Trader Jo','🪙'],['Dust Witch','🌪️']],
@@ -861,7 +929,7 @@ var MDT={
   r:['Mess Hall','Armory','Garage','Water Plant','Barracks','Radio Room','Med Bay','Scrap Yard'],
   p:{table:'a workbench',shelf:'a supply locker',plant:'a dead shrub',statue:'a junk robot',rug:'a tarp',bed:'a bedroll',chair:'a crate seat',window:'a lookout slit'},
   g:{table:'🛠️',shelf:'🧰',plant:'🥀',statue:'🤖',bed:'🛌',chair:'📦'},
-  c:{felt:['#57534e','#3f3a35','#1c1917'],rim:'#292524',paper:'#e7e1d3',ink:'#1c1917',wall:'#44403c',acc:'#fbbf24',rug:'#65a30d',
+  c:{tbl:'#71717a',felt:['#57534e','#3f3a35','#1c1917'],rim:'#292524',paper:'#e7e1d3',ink:'#1c1917',wall:'#44403c',acc:'#fbbf24',rug:'#65a30d',
      rooms:['#d6cfc0','#c7d2b8','#e2c9a6','#b9c9cf','#d8c1b5','#cfd4a3','#c2b8cc','#e0d3a0']}},
  vegas:{place:'The Golden Feather Casino',
   s:[['Showgirl Roxy','💃'],['Marvo the Magician','🎩'],['Crooner Vinnie','🎤'],['Dealer Dottie','🃏'],['Pit Boss Sal','🕴️'],['Lucky Lil','🍀'],['Bellhop Benny','🛎️'],['Coat-check Cora','🧥']],
@@ -869,7 +937,7 @@ var MDT={
   r:['Showroom','High-Roller Suite','Dressing Room','Cashier Cage','Lounge','Buffet','Penthouse','Backstage'],
   p:{table:'a blackjack table',shelf:'the champagne tower',plant:'a potted palm',statue:'a gold statue',rug:'the red carpet',bed:'a chaise lounge',chair:'a slot stool',window:'a window'},
   g:{table:'🎲',shelf:'🍾',plant:'🌴',statue:'🏆',bed:'🛋️',chair:'🪑'},
-  c:{felt:['#7f1d1d','#4c0519','#2a0510'],rim:'#b8860b',paper:'#fff8e7',ink:'#3b0712',wall:'#5b0a1a',acc:'#fcd34d',rug:'#b91c1c',
+  c:{tbl:'#166534',felt:['#7f1d1d','#4c0519','#2a0510'],rim:'#b8860b',paper:'#fff8e7',ink:'#3b0712',wall:'#5b0a1a',acc:'#fcd34d',rug:'#b91c1c',
      rooms:['#fde68a','#fbcfe8','#e9d5ff','#fecdd3','#fef3c7','#fed7aa','#f5d0fe','#ddd6fe']}},
  pirate:{place:'The Black Gull',
   s:[['Captain Redbeard','🏴‍☠️'],['First Mate Molly','⚓'],['Cook One-Eye','🍲'],['Gunner Grimes','💣'],['Navigator Nell','🧭'],['Cabin Boy Pip','🧹'],['Quartermaster Quill','🪶'],['Sea Witch Morwen','🐙']],
@@ -877,7 +945,7 @@ var MDT={
   r:["Captain's Cabin",'Galley','Brig','Cargo Hold','Gun Deck',"Crow's Nest",'Map Room','Rum Store'],
   p:{table:'a map table',shelf:'a rum barrel',plant:'a coil of rope',statue:'a cannon',rug:'a sail cloth',bed:'a hammock',chair:'a sea chest',window:'a porthole'},
   g:{table:'🗺️',shelf:'🛢️',plant:'🪢',statue:'💣',bed:'🛏️',chair:'🧰'},
-  c:{felt:['#1f3b4d','#132a38','#08151d'],rim:'#5b3414',paper:'#f4e9d0',ink:'#2a1a0c',wall:'#4a2a12',acc:'#f2d27e',rug:'#c2a878',
+  c:{tbl:'#8b5a2b',felt:['#1f3b4d','#132a38','#08151d'],rim:'#5b3414',paper:'#f4e9d0',ink:'#2a1a0c',wall:'#4a2a12',acc:'#f2d27e',rug:'#c2a878',
      rooms:['#e8d5b0','#c8dcc0','#d9c2b0','#bcd0dc','#e2cfa0','#cfc6e0','#d6e4c4','#ecc9b8']}},
  goofy:{place:'The Wacky Funhouse',
   s:[['Bonkers the Clown','🤡'],['Professor Pratfall','🎓'],['Giggles','😂'],['Banana Bob','🍌'],['Captain Kazoo','🎺'],['Wobbles','🍮'],['Sir Honks-a-Lot','📯'],['Noodle','🍝']],
@@ -885,7 +953,7 @@ var MDT={
   r:['Hall of Mirrors','Clown Car Garage','Ball Pit','Pie Kitchen','Bounce House','Joke Shop','Tickle Room','Rubber Chicken Barn'],
   p:{table:'a pie table',shelf:'a pile of rubber chickens',plant:'a squirting flower',statue:'a giant rubber duck',rug:'a polka-dot rug',bed:'a bouncy bed',chair:'a wobbly chair',window:'a funny window'},
   g:{table:'🥧',shelf:'🐔',plant:'🌻',statue:'🦆',bed:'🛏️',chair:'🪑'},
-  c:{felt:['#7c3aed','#5b21b6','#2e1065'],rim:'#f59e0b',paper:'#fffbeb',ink:'#2e1065',wall:'#6d28d9',acc:'#fde047',rug:'#ec4899',
+  c:{tbl:'#f472b6',felt:['#7c3aed','#5b21b6','#2e1065'],rim:'#f59e0b',paper:'#fffbeb',ink:'#2e1065',wall:'#6d28d9',acc:'#fde047',rug:'#ec4899',
      rooms:['#fde047','#86efac','#f9a8d4','#93c5fd','#fdba74','#c4b5fd','#5eead4','#fca5a5']}},
  real:{place:'Blackwood Manor',
   s:[['Lady Ashworth','👒'],['Butler Graves','🤵'],['Major Thornton','🎖️'],['Dr. Linwood','🩺'],['Miss Vale','🕯️'],['Gardener Finch','✂️'],['Countess Ravel','💎'],['Chef Moreau','🍷']],
@@ -893,7 +961,7 @@ var MDT={
   r:['Library','Study','Conservatory','Ballroom','Kitchen','Dining Room','Gallery','Wine Cellar'],
   p:{table:'a writing desk',shelf:'a bookshelf',plant:'a potted fern',statue:'a marble bust',rug:'a Persian rug',bed:'a daybed',chair:'a wingback chair',window:'a tall window'},
   g:{table:'🖋️',shelf:'📚',plant:'🪴',statue:'🗿',bed:'🛏️',chair:'🪑'},
-  c:{felt:['#2d2a26','#1f1c19','#0f0d0b'],rim:'#3f2a1a',paper:'#f3efe6',ink:'#1f1a14',wall:'#3b2a1c',acc:'#d4b16a',rug:'#7f1d1d',
+  c:{tbl:'#5b3a1e',felt:['#2d2a26','#1f1c19','#0f0d0b'],rim:'#3f2a1a',paper:'#f3efe6',ink:'#1f1a14',wall:'#3b2a1c',acc:'#d4b16a',rug:'#7f1d1d',
      rooms:['#e5d9c3','#cfd8c8','#d9c7c2','#c8cfdb','#e3dcc8','#d6c9d9','#cad7d3','#e0d0b8']}},
  badlands:{place:'Ghost Gulch',
   s:[['Gravedigger Moss','⚰️'],['Tonic Seller Thad','🧴'],['Bounty Hunter Raye','🎯'],['Ghost Girl Wren','👻'],['Miner Boone','⛏️'],['Outlaw Kid Vex','🐍'],['Mortician Mabel','🕯️'],['Deputy Dalton','⭐']],
@@ -901,7 +969,7 @@ var MDT={
   r:['Old Church','Mine Shaft',"Undertaker's",'Jailhouse','Livery','Assay Office','Graveyard Shack','General Store'],
   p:{table:'a coffin',shelf:'a crate of dynamite',plant:'a cactus',statue:'a cow skull post',rug:'a hide rug',bed:'a bunk',chair:'a rocker',window:'a broken window'},
   g:{table:'⚰️',shelf:'🧨',plant:'🌵',statue:'💀',bed:'🛏️',chair:'🪑'},
-  c:{felt:['#7c2d12','#4a1a0a','#240c04'],rim:'#3b1406',paper:'#f5e6d0',ink:'#2a1208',wall:'#4a1d0a',acc:'#fdba74',rug:'#92400e',
+  c:{tbl:'#6b4423',felt:['#7c2d12','#4a1a0a','#240c04'],rim:'#3b1406',paper:'#f5e6d0',ink:'#2a1208',wall:'#4a1d0a',acc:'#fdba74',rug:'#92400e',
      rooms:['#f3d2b3','#d9c8a8','#e8b9a0','#c9c3b0','#efd9a8','#d7b8a8','#c8b89a','#f0c8a0']}},
  arcane:{place:'The Arcane Tower',
   s:[['Archmage Orin','🧙'],['Witch Hazel','🧹'],['Alchemist Brin','⚗️'],['Bard Lyra','🎻'],['Knight Galen','🛡️'],['Druid Fen','🍃'],['Oracle Sable','🔮'],['Imp Pocket','😈']],
@@ -909,7 +977,7 @@ var MDT={
   r:['Alchemy Lab','Observatory','Spell Library','Familiar Den','Rune Hall','Crystal Vault','Herb Garden','Portal Chamber'],
   p:{table:'an alchemy table',shelf:'a spellbook shelf',plant:'a giant mushroom',statue:'a gargoyle',rug:'a rune circle',bed:'a cot',chair:'a reading chair',window:'a stained-glass window'},
   g:{table:'🧪',shelf:'📚',plant:'🍄',statue:'🗿',bed:'🛏️',chair:'🪑'},
-  c:{felt:['#3b1d6e','#24104a','#10061f'],rim:'#1e1036',paper:'#f5f0ff',ink:'#1e1036',wall:'#2e1065',acc:'#c4b5fd',rug:'#7c3aed',
+  c:{tbl:'#4c1d95',felt:['#3b1d6e','#24104a','#10061f'],rim:'#1e1036',paper:'#f5f0ff',ink:'#1e1036',wall:'#2e1065',acc:'#c4b5fd',rug:'#7c3aed',
      rooms:['#ddd6fe','#bae6fd','#fbcfe8','#bbf7d0','#fde68a','#c7d2fe','#a7f3d0','#f5d0fe']}}
 };
 var MD_TOK=['#ef4444','#f59e0b','#10b981','#3b82f6','#a855f7','#ec4899','#14b8a6','#84cc16'];
@@ -941,21 +1009,48 @@ function rCol(k){return T.c.rooms[P.roomNames[k]];}
 var NM={chars:function(i){return cName(i);},rooms:function(k){return rName(k);},props:null};
 function clueTxt(qq){NM.props=T.p;return E.clueText(qq,NM);}
 
+/* ---------- tutorial: a small hand-made case that teaches each rule ---------- */
+function tutPuzzle(){var N=4,room=[0,0,1,1,0,0,1,1,2,2,2,2,2,2,2,2],blocked=new Array(16).fill(0),prop=new Array(16).fill('');
+  blocked[5]=1;prop[5]='table';blocked[10]=1;prop[10]='plant';prop[13]='rug';prop[8]='chair';prop[3]='window';
+  var adj=[],edge=[];for(var i=0;i<16;i++){var y=i/N|0,x=i%N,m={};edge.push(!y||!x||y===N-1||x===N-1);
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var Y=y+d[0],X=x+d[1];if(Y>=0&&Y<N&&X>=0&&X<N){var j=Y*N+X;if(prop[j]&&(blocked[j]||prop[j]==='window'))m[prop[j]]=1;}});adj.push(m);}
+  return {level:0,tut:1,N:4,K:3,room:room,blocked:blocked,prop:prop,adj:adj,edge:edge,wside:{3:'n'},doors:{'5e':1,'5s':1,'7s':1},sol:[6,8,13,3],victim:3,killer:0,
+    tier:0,tierName:'Tutorial',cast:[0,1,2],victimPick:0,roomNames:[2,6,0],
+    clues:[{t:'on',a:2,p:'rug'},{t:'on',a:1,p:'chair'},{t:'empty',r:0},{t:'on',a:3,p:'window'}]};}
+var TUT=null;/* {step} while the tutorial runs */
+function tutSteps(){var J=cName(0),B=cName(1),D=cName(2),V=cName(3);return [
+  {t:'<b>Welcome, detective.</b> '+esc(V)+' has been found dead. Your job: work out where all '+P.N+' people were standing, and the killer reveals themselves.',next:1},
+  {t:'<b>Rule 1:</b> every <b>row</b> and every <b>column</b> holds exactly one person. So once someone is placed, nobody else can share their row or column.',next:1,hl:{cells:[0,1,2,3,4,8,12]}},
+  {t:'<b>Rule 2:</b> nobody can stand on blocked furniture like a '+esc(T.p.table.replace(/^an? /,''))+' or a '+esc(T.p.plant.replace(/^an? /,''))+'. Rugs, chairs, beds and windows are fine to stand on.',next:1,hl:{cells:[5,10]}},
+  {t:'<b>Rule 3:</b> the victim was alone in a room with <b>exactly one suspect</b>. That suspect is the killer. Every other room holds nobody, or suspects only.',next:1},
+  {t:'Read <b>'+esc(D)+'</b>\'s statement: they were on '+esc(T.p.rug)+'. There is only one. <b>Tap '+esc(D)+'\'s face</b> in the statements, then <b>tap the rug</b>.',hl:{cells:[13],face:2,clue:0},done:function(){return S.pl[2]===13;}},
+  {t:'Nice. See the faint <b>✕</b> marks? <b>Auto-X</b> crossed out '+esc(D)+'\'s row and column for you. Tap any empty square once to cross it out yourself; tap it again to pick who stood there.',next:1},
+  {t:'<b>'+esc(B)+'</b> was sitting in '+esc(T.p.chair)+'. There is only one open chair. Place '+esc(B)+' there.',hl:{cells:[8],face:1,clue:1},done:function(){return S.pl[1]===8;}},
+  {t:'The notes say <b>nobody was in the '+esc(rName(0))+'</b>, and it is already crossed out. Now <b>'+esc(V)+'</b> was standing at '+esc(T.p.window)+'. Windows sit in the outer wall. Place the victim there.',hl:{cells:[3],face:3,clue:3},done:function(){return S.pl[3]===3;}},
+  {t:'One person is left: <b>'+esc(J)+'</b>. Only one square fits every rule, and it puts them alone in the '+esc(rName(1))+' with the victim. Place '+esc(J)+' to close the case.',hl:{cells:[6],face:0},done:function(){return S.pl[0]===6;}}
+];}
+function startTut(){if(S&&!S.tut)saveS();stop();P=tutPuzzle();S={lvl:0,tut:1,pl:[-1,-1,-1,-1],x:{},t:0,done:0,st:{},hints:0};TUT={step:0};armed=null;undo=[];closePicker();clearTimeout(winT);$('sheet').classList.add('hide');$('lsheet').classList.add('hide');render();layout();clock();}
+function tutAdvance(){var st=tutSteps()[TUT.step];if(st&&st.done&&st.done()){TUT.step++;render();}}
+function endTut(go){TUT=null;prog.tut=1;saveProg();load(go||prog.cur||1);}
+
 /* ---------- saving ---------- */
 function key(L){return 'su_md_lv_'+L;}
-function saveS(){if(S)lss(key(S.lvl),{pl:S.pl,x:S.x,t:Math.round(S.t),done:S.done,st:S.st,hints:S.hints});}
+function saveS(){if(S&&!S.tut)lss(key(S.lvl),{pl:S.pl,x:S.x,t:Math.round(S.t),done:S.done,st:S.st,hints:S.hints});}
 function saveProg(){lss('su_md_prog',prog);}
 var cache={};function puzzle(L){return cache[L]||(cache[L]=E.generate(L));}
-function load(L){if(S)saveS();stop();L=Math.max(1,Math.min(E.LEVELS,L|0));P=puzzle(L);prog.cur=L;saveProg();
+function load(L){TUT=null;if(S)saveS();stop();L=Math.max(1,Math.min(E.LEVELS,L|0));P=puzzle(L);prog.cur=L;saveProg();
   var sv=lsg(key(L));S={lvl:L,pl:new Array(P.N).fill(-1),x:{},t:0,done:0,st:{},hints:0};
   if(sv&&sv.pl&&sv.pl.length===P.N){S.pl=sv.pl;S.x=sv.x||{};S.t=sv.t||0;S.done=sv.done||0;S.st=sv.st||{};S.hints=sv.hints||0;}
   armed=null;undo=[];closePicker();clearTimeout(winT);$('sheet').classList.add('hide');render();layout();clock();}
 
 /* ---------- drawing ---------- */
 var grid=$('grid'),walls=$('walls'),rl=$('rlabels'),C=58;
+function vh(){var h=window.innerHeight;try{if(window.top&&window.top.innerHeight)h=Math.min(h,window.top.innerHeight);}catch(e){}return h;}
 function layout(){if(!P)return;var felt=$('felt'),fw=felt.clientWidth-28,wide=window.innerWidth>900,fs=document.documentElement.classList.contains('fs');
-  var avail=wide?fw-Math.max(270,Math.min(380,fw*.36))-16:fw-4,maxH=fs?window.innerHeight-210:Math.min(620,window.innerHeight-150);if(!wide)maxH=Math.max(maxH,avail);
-  C=Math.floor(Math.min((avail-14)/P.N,(maxH-14)/P.N,76));C=Math.max(36,C);grid.style.setProperty('--c',C+'px');drawWalls();}
+  var avail=wide?fw-380-26:fw-4,maxH=wide?vh()-350:avail;
+  C=Math.floor(Math.min((avail-18)/P.N,(Math.max(maxH,300)-18)/P.N,wide?104:84));C=Math.max(38,C);grid.style.setProperty('--c',C+'px');
+  $('felt').classList.toggle('bigc',C>=64);drawWalls();
+  var gh=$('gwrap').offsetHeight+$('case').offsetHeight+10;$('clues').style.maxHeight=wide?Math.max(260,gh-60)+'px':'none';}
 window.addEventListener('resize',layout);
 function render(){var N=P.N,h='',i;applyTheme();
   grid.style.gridTemplateColumns='repeat('+N+',var(--c))';
@@ -964,36 +1059,54 @@ function render(){var N=P.N,h='',i;applyTheme();
   var vr=S.done?P.room[P.sol[P.victim]]:-1;
   for(i=0;i<N*N;i++){var y=i/N|0,x=i%N,pr=P.prop[i],cls='cell'+(P.blocked[i]?' blk':'')+(pr==='rug'?' rug':'')+(armed!==null&&!P.blocked[i]?' armed':'')+(vr>=0&&P.room[i]===vr?' vroom':'');
     var inner='';
-    if(P.blocked[i])inner='<span class="pr">'+(T.g[pr]||'▪')+'</span>';
-    else{var tk=at[i];
+    if(P.blocked[i]){cls+=' f'+(P.roomNames[P.room[i]]%4);}
+    if(P.blocked[i])inner=pr==='table'?'<span class="tbl" style="--tb:'+(T.c.tbl||'#8b5a2b')+'"><i></i></span>':'<span class="pr">'+(T.g[pr]||'▪')+'</span>';
+    else{var tk=at[i];cls+=' f'+(P.roomNames[P.room[i]]%4);
       if((pr==='bed'||pr==='chair'))inner+='<span class="pr'+(tk!=null?' mini':'')+'">'+T.g[pr]+'</span>';
-      if(tk!=null){inner+='<div class="tok'+(tk===P.victim?' vic':'')+(res.bad[tk]?' bad':'')+'" style="--tc:'+cCol(tk)+'" title="'+esc(cName(tk))+'">'+cGlyph(tk)+(killerShow&&tk===P.killer?'<span class="kn">🔪</span>':'')+'</div>';}
+      if(tk!=null){inner+='<div class="tok'+(tk===P.victim?' vic':'')+(res.bad[tk]?' bad':'')+'" style="--tc:'+cCol(tk)+'" title="'+esc(cName(tk))+'">'+cGlyph(tk)+(killerShow&&tk===P.killer?'<span class="kn">🔪</span>':'')+'<b class="tn">'+esc(cName(tk).split(' ').slice(-1)[0])+'</b></div>';}
       else if(S.x[i])inner+='<span class="xm">✕</span>';
       else if(prog.auto&&(rowHas[y]||colHas[x]))inner+='<span class="xm auto">✕</span>';}
     h+='<div class="'+cls+'" data-i="'+i+'" style="--rc:'+rCol(P.room[i])+'" title="'+esc(rName(P.room[i])+(pr?' · '+T.p[pr]:''))+'">'+inner+'</div>';}
-  grid.innerHTML=h;drawWalls();
+  grid.innerHTML=h;drawWalls();if(TUT)setTimeout(layout,0);
   /* the case card */
-  $('case').innerHTML='<div class="vt">'+cGlyph(P.victim)+'</div><div><b>'+esc(cName(P.victim))+'</b> was found dead at '+esc(T.place)+'.<small>'+(S.done?'Case closed: '+esc(cName(P.killer))+' did it.':'Who was alone with them? Place all '+P.N+' people to find out.')+'</small></div>';
-  $('sub2').textContent='Case #'+P.level+' · '+P.tierName+' · '+N+'×'+N;
+  if(TUT){var stp=tutSteps(),cur=stp[Math.min(TUT.step,stp.length-1)];
+    $('case').innerHTML='<div class="coach"><div class="cn">'+(TUT.step+1)+'/'+stp.length+'</div><div class="ct">'+cur.t+'</div><div class="cb">'+(cur.next?'<button type="button" class="cnext" id="cNext">Next ▸</button>':'')+'<button type="button" class="cskip" id="cSkip">Skip tutorial</button></div></div>';
+    $('case').classList.add('tutc');}
+  else{$('case').classList.remove('tutc');
+  $('case').innerHTML='<div class="vt">'+cGlyph(P.victim)+'</div><div><b>'+esc(cName(P.victim))+'</b> was found dead at '+esc(T.place)+'.<small>'+(S.done?'Case closed: '+esc(cName(P.killer))+' did it.':'Who was alone with them? Place all '+P.N+' people to find out.')+'</small></div>';}
+  $('sub2').textContent=P.tut?'Tutorial · '+N+'×'+N:'Case #'+P.level+' · '+P.tierName+' · '+N+'×'+N;
+  var hl=TUT&&tutSteps()[TUT.step]&&tutSteps()[TUT.step].hl;
+  if(hl){(hl.cells||[]).forEach(function(c){var el=grid.querySelector('.cell[data-i="'+c+'"]');if(el)el.classList.add('hl');});}
   $('legend').innerHTML=Array.from({length:P.K},function(_,k){return '<span><i style="background:'+rCol(k)+'"></i>'+esc(rName(k))+'</span>';}).join('');
   $('bAuto').classList.toggle('on',!!prog.auto);$('bHint').disabled=!!S.done;$('bUndo').disabled=!undo.length||!!S.done;
   $('tip').textContent=armed!==null?'Now tap a square for '+cName(armed)+'.':'Tap a square to cross it out, tap again to put someone there. Or tap a face in the statements, then a square.';
-  renderClues(res);}
-function drawWalls(){if(!P)return;var N=P.N,W=N*C,s='',i,wc=getComputedStyle($('felt')).getPropertyValue('--wallc')||'#3a2412',ww=Math.max(4,C*.09);
+  renderClues(res);
+  if(hl){if(hl.face!=null){var f=$('clues').querySelector('.fc[data-c="'+hl.face+'"]');if(f)f.classList.add('hl');}if(hl.clue!=null){var l=$('clues').querySelector('li[data-q="'+hl.clue+'"]');if(l)l.classList.add('hl');}}}
+function drawWalls(){if(!P)return;var N=P.N,W=N*C,s='',i,wc=(getComputedStyle($('felt')).getPropertyValue('--wallc')||'#3a2412').trim(),ww=Math.max(5,C*.13);
   walls.setAttribute('width',W);walls.setAttribute('height',W);walls.setAttribute('viewBox','0 0 '+W+' '+W);
-  function seg(x1,y1,x2,y2,door){if(!door){s+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+wc+'" stroke-width="'+ww+'" stroke-linecap="round"/>';return;}
-    var gx=(x2-x1)*.3,gy=(y2-y1)*.3;s+='<line x1="'+x1+'" y1="'+y1+'" x2="'+(x1+gx)+'" y2="'+(y1+gy)+'" stroke="'+wc+'" stroke-width="'+ww+'" stroke-linecap="round"/><line x1="'+(x2-gx)+'" y1="'+(y2-gy)+'" x2="'+x2+'" y2="'+y2+'" stroke="'+wc+'" stroke-width="'+ww+'" stroke-linecap="round"/>';}
+  function ln(x1,y1,x2,y2){s+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+wc+'" stroke-width="'+ww+'" stroke-linecap="round"/><line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="rgba(255,255,255,.22)" stroke-width="'+Math.max(1,ww*.22)+'" stroke-linecap="round" transform="translate(-'+(ww*.18)+',-'+(ww*.18)+')"/>';}
+  function seg(x1,y1,x2,y2,door){if(!door){ln(x1,y1,x2,y2);return;}
+    var gx=(x2-x1)*.22,gy=(y2-y1)*.22;ln(x1,y1,x1+gx,y1+gy);ln(x2-gx,y2-gy,x2,y2);
+    /* the doorway: a gap with a worn threshold */
+    var tx=Math.min(x1+gx,x2-gx),ty=Math.min(y1+gy,y2-gy),tw=Math.abs((x2-gx)-(x1+gx)),th=Math.abs((y2-gy)-(y1+gy)),tk=ww*.55;
+    s+='<rect x="'+(tw?tx:tx-tk/2)+'" y="'+(th?ty:ty-tk/2)+'" width="'+(tw||tk)+'" height="'+(th||tk)+'" rx="2" fill="rgba(120,80,40,.35)"/>';}
   for(i=0;i<N*N;i++){var y=i/N|0,x=i%N;
     if(x<N-1&&P.room[i]!==P.room[i+1])seg((x+1)*C,y*C,(x+1)*C,(y+1)*C,P.doors[i+'e']);
     if(y<N-1&&P.room[i]!==P.room[i+N])seg(x*C,(y+1)*C,(x+1)*C,(y+1)*C,P.doors[i+'s']);}
   /* windows sit in the outer wall */
   Object.keys(P.wside).forEach(function(k){var i2=+k,y2=i2/N|0,x2=i2%N,sd=P.wside[k],a=C*.18,b=C*.64,r;
-    if(sd==='n')r=[x2*C+a,-6,b,5];else if(sd==='s')r=[x2*C+a,W+1,b,5];else if(sd==='w')r=[-6,y2*C+a,5,b];else r=[W+1,y2*C+a,5,b];
-    s+='<rect x="'+r[0]+'" y="'+r[1]+'" width="'+r[2]+'" height="'+r[3]+'" rx="2" fill="#bae6fd" stroke="#f8fafc" stroke-width="1"/>';});
+    if(sd==='n')r=[x2*C+a,-8,b,8];else if(sd==='s')r=[x2*C+a,W,b,8];else if(sd==='w')r=[-8,y2*C+a,8,b];else r=[W,y2*C+a,8,b];
+    var hz=sd==='n'||sd==='s';
+    s+='<rect x="'+r[0]+'" y="'+r[1]+'" width="'+r[2]+'" height="'+r[3]+'" rx="1.5" fill="#7dd3fc" stroke="#f1e2c0" stroke-width="2"/>'+
+      '<line x1="'+(hz?r[0]+r[2]/2:r[0])+'" y1="'+(hz?r[1]:r[1]+r[3]/2)+'" x2="'+(hz?r[0]+r[2]/2:r[0]+r[2])+'" y2="'+(hz?r[1]+r[3]:r[1]+r[3]/2)+'" stroke="#f1e2c0" stroke-width="2"/>'+
+      '<line x1="'+(r[0]+2)+'" y1="'+(r[1]+2)+'" x2="'+(r[0]+(hz?r[2]*.3:r[2]-2))+'" y2="'+(r[1]+(hz?2:r[3]*.3))+'" stroke="rgba(255,255,255,.8)" stroke-width="1.5"/>';
+    /* a little patch of daylight on the floor */
+    var cx2=x2*C,cy2=y2*C;s+='<rect x="'+(cx2+3)+'" y="'+(cy2+3)+'" width="'+(C-6)+'" height="'+(C-6)+'" rx="6" fill="url(#sun'+sd+')"/>';});
+  s='<defs>'+['n','s','e','w'].map(function(d){var g={n:'x1="0" y1="0" x2="0" y2="1"',s:'x1="0" y1="1" x2="0" y2="0"',w:'x1="0" y1="0" x2="1" y2="0"',e:'x1="1" y1="0" x2="0" y2="0"'}[d];return '<linearGradient id="sun'+d+'" '+g+'><stop offset="0" stop-color="#fff7c2" stop-opacity=".55"/><stop offset="1" stop-color="#fff7c2" stop-opacity="0"/></linearGradient>';}).join('')+'</defs>'+s;
   walls.innerHTML=s;walls.style.width=W+'px';walls.style.height=W+'px';
   /* room names on the board */
   var seen={},lh='';for(i=0;i<N*N;i++){var k=P.room[i];if(seen[k])continue;seen[k]=1;var y3=i/N|0,x3=i%N,run=1;while(x3+run<N&&P.room[i+run]===k)run++;
-    lh+='<span style="left:'+(x3*C+2)+'px;top:'+(y3*C+1)+'px;max-width:'+(run*C-6)+'px">'+esc(rName(k))+'</span>';}
+    lh+='<span style="left:'+(x3*C+5)+'px;top:'+(y3*C+4)+'px;max-width:'+(run*C-12)+'px;--rc:'+rCol(k)+'">'+esc(rName(k))+'</span>';}
   rl.innerHTML=lh;}
 
 /* ---------- statements ---------- */
@@ -1003,13 +1116,14 @@ function holds(qq){var N=P.N,pl=S.pl,a=qq.a!=null?pl[qq.a]:0,b=qq.b!=null?pl[qq.
     case 'row':return (a/N|0)===qq.k;case 'col':return a%N===qq.k;case 'edge':return P.edge[a];case 'notedge':return !P.edge[a];
     case 'alone':return cnt(rm[a])===1;case 'above':return (a/N|0)<(b/N|0);case 'left':return a%N<b%N;case 'same':return rm[a]===rm[b];case 'diff':return rm[a]!==rm[b];
     case 'empty':return pl.every(function(c){return c>=0;})?cnt(qq.r)===0:null;case 'count':return pl.every(function(c){return c>=0;})?cnt(qq.r)===qq.k:null;}return null;}
-function renderClues(res){var h='',full=res.full&&!S.done,order=[];for(var i=0;i<P.N;i++)if(i!==P.victim)order.push(i);order.push(P.victim);
+function renderClues(res){var h='',full=res.full&&!S.done,order=[P.victim];for(var i=0;i<P.N;i++)if(i!==P.victim)order.push(i);
   function li(qi){var qq=P.clues[qi],bad=full&&holds(qq)===false;return '<li data-q="'+qi+'" class="'+(S.st[qi]?'st':'')+'"'+(bad?' style="color:#b91c1c;font-weight:800"':'')+'>'+esc(clueTxt(qq))+(bad?' ✗':'')+'</li>';}
   order.forEach(function(c){var L=[];P.clues.forEach(function(qq,qi){if(qq.a===c)L.push(qi);});
     h+='<div class="who'+(armed===c?' armed':'')+'"><div class="fc'+(c===P.victim?' vic':'')+(S.pl[c]>=0?' on':'')+'" data-c="'+c+'" style="--tc:'+cCol(c)+'" title="Pick up '+esc(cName(c))+'">'+cGlyph(c)+'</div><div><div class="nm">'+esc(cName(c))+(c===P.victim?'<em>Victim</em>':'')+(S.done&&c===P.killer?'<em>Killer</em>':'')+'</div><ul>'+(L.length?L.map(li).join(''):'<li class="none">No statement.</li>')+'</ul></div></div>';});
   var G=[];P.clues.forEach(function(qq,qi){if(qq.a==null)G.push(qi);});
   if(G.length)h+='<div class="who notes"><div class="fc">🕵️</div><div><div class="nm">Detective\'s notes</div><ul>'+G.map(li).join('')+'</ul></div></div>';
   $('clues').innerHTML=h;}
+$('case').addEventListener('click',function(e){if(e.target.id==='cNext'&&TUT){TUT.step++;render();}else if(e.target.id==='cSkip')endTut();});
 $('clues').addEventListener('click',function(e){var f=e.target.closest('.fc[data-c]');if(f&&!S.done){var c=+f.getAttribute('data-c');armed=armed===c?null:c;closePicker();render();return;}
   var l=e.target.closest('li[data-q]');if(l){var qi=+l.getAttribute('data-q');if(S.st[qi])delete S.st[qi];else S.st[qi]=1;saveS();l.classList.toggle('st',!!S.st[qi]);}});
 
@@ -1018,7 +1132,7 @@ function snap(){undo.push(JSON.stringify({pl:S.pl,x:S.x}));if(undo.length>200)un
 function placeAt(c,cell){snap();for(var k=0;k<P.N;k++)if(S.pl[k]===cell)S.pl[k]=-1;S.pl[c]=cell;delete S.x[cell];start();sfx('place');after();}
 function clearAt(cell){snap();for(var k=0;k<P.N;k++)if(S.pl[k]===cell)S.pl[k]=-1;delete S.x[cell];sfx('tick');after();}
 function crossAt(cell){snap();S.x[cell]=1;start();sfx('tick');after();}
-function after(){saveS();var r=E.check(P,S.pl);render();
+function after(){saveS();if(TUT)tutAdvance();var r=E.check(P,S.pl);render();
   if(r.solved)win();else if(r.full){var bad=Object.keys(r.bad).length;toast(bad?'Two people share a row or column.':'Everyone is placed, but the story doesn\'t fit. Check the red statements.');sfx('no');}}
 grid.addEventListener('click',function(e){var el=e.target.closest('.cell');if(!el||!P||S.done)return;var i=+el.getAttribute('data-i');
   if(P.blocked[i]){toast('Nobody can stand on '+T.p[P.prop[i]]+'.');return;}
@@ -1048,7 +1162,7 @@ function doUndo(){if(!undo.length||S.done)return;var u=JSON.parse(undo.pop());S.
 $('bUndo').onclick=doUndo;
 $('bAuto').onclick=function(){prog.auto=!prog.auto;saveProg();render();toast(prog.auto?'Auto-X on: rows and columns cross out for you':'Auto-X off');};
 $('bReset').onclick=function(){if(S.done){S.done=0;S.t=0;S.hints=0;}snap();S.pl=new Array(P.N).fill(-1);S.x={};S.st={};armed=null;saveS();render();};
-$('bHint').onclick=function(){if(S.done)return;var wrong=[];for(var k=0;k<P.N;k++)if(S.pl[k]!==P.sol[k])wrong.push(k);if(!wrong.length)return;
+$('bHint').onclick=function(){if(S.done)return;if(S.tut){toast('Follow the coach above the board.');return;}var wrong=[];for(var k=0;k<P.N;k++)if(S.pl[k]!==P.sol[k])wrong.push(k);if(!wrong.length)return;
   var c=wrong[Math.floor(Math.random()*wrong.length)];S.t+=30;S.hints++;toast(cName(c)+' goes here (+30 seconds)');placeAt(c,P.sol[c]);clock();};
 
 /* ---------- clock ---------- */
@@ -1059,7 +1173,11 @@ window.addEventListener('message',function(e){var d=e.data;if(d&&d.arcade==='vis
 document.addEventListener('visibilitychange',function(){lastT=Date.now();});
 
 /* ---------- the reveal ---------- */
-function win(){S.done=1;S.t=Math.round(S.t);stop();saveS();armed=null;
+function win(){if(S.tut){S.done=1;TUT=null;render();sfx('win');prog.tut=1;saveProg();
+    winT=setTimeout(function(){$('ovT').textContent=cName(P.killer)+' did it!';$('ovTime').textContent='Tutorial done';
+      $('ovP').innerHTML='<b>'+esc(cName(P.killer))+'</b> was the only suspect alone with <b>'+esc(cName(P.victim))+'</b>. That\'s the whole game: read the statements, cross out what can\'t work, and the killer falls out.';
+      $('sP').textContent=Object.keys(prog.d).length;$('sTier').textContent='–';$('sB').textContent='–';$('bNext').textContent='Start Case #'+(prog.cur||1);showSheet('sheet');},1500);return;}
+  S.done=1;S.t=Math.round(S.t);stop();saveS();armed=null;
   var L=P.level,first=!prog.d[L];var tt=Math.max(1,S.t);if(!prog.d[L]||tt<prog.d[L])prog.d[L]=tt;saveProg();q('win',1);if(P.tier>=2)q('hard',1);
   render();clock();sfx('win');
   winT=setTimeout(function(){var tierDone=0,lo=[1,51,101,151][P.tier];for(var k=lo;k<lo+50;k++)if(prog.d[k])tierDone++;
@@ -1067,7 +1185,7 @@ function win(){S.done=1;S.t=Math.round(S.t);stop();saveS();armed=null;
     $('ovP').innerHTML='Solved. <b>'+esc(cName(P.killer))+'</b> was alone with <b>'+esc(cName(P.victim))+'</b> in the <b>'+esc(rName(P.room[P.sol[P.victim]]))+'</b>.<br>Case #'+L+' · '+P.tierName+(S.hints?' · '+S.hints+' hint'+(S.hints>1?'s':''):' · no hints')+(first?'':' · replay');
     $('sP').textContent=Object.keys(prog.d).length;$('sTier').textContent=tierDone+'/50';$('sB').textContent=fmt(prog.d[L]);
     $('bNext').textContent=L<E.LEVELS?'Next case: #'+(L+1):'Back to case files';showSheet('sheet');},1500);}
-$('bNext').onclick=function(){$('sheet').classList.add('hide');if(P.level<E.LEVELS)load(P.level+1);else openLevels();};
+$('bNext').onclick=function(){$('sheet').classList.add('hide');if(P.tut){endTut();return;}if(P.level<E.LEVELS)load(P.level+1);else openLevels();};
 $('bClose').onclick=function(){$('sheet').classList.add('hide');};
 
 /* ---------- case files ---------- */
@@ -1082,7 +1200,7 @@ function drawLevels(){var tot=Object.keys(prog.d).length,lo=[1,51,101,151];
   $('lgrid').innerHTML=h;}
 $('tiers').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;lvTier=+b.getAttribute('data-t');drawLevels();});
 $('lgrid').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;$('lsheet').classList.add('hide');load(+b.getAttribute('data-l'));});
-$('bLevels').onclick=openLevels;$('bLClose').onclick=function(){$('lsheet').classList.add('hide');};
+$('bLevels').onclick=openLevels;$('bTut').onclick=startTut;$('bLClose').onclick=function(){$('lsheet').classList.add('hide');};
 
 /* ---------- sound ---------- */
 var AC=null;function ac(){if(window.__suMute)return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){return null;}return AC;}
@@ -1094,8 +1212,8 @@ function sfx(k){if(k==='place'){tone(660,0,.12);tone(990,.05,.14);}else if(k==='
 
 var tT=null;function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(function(){t.classList.remove('on');},2200);}
 window.addEventListener('pagehide',function(){if(S)saveS();});
-applyTheme();load(prog.cur||1);setTimeout(layout,60);
-window.__md_dbg={P:function(){return P;},S:function(){return S;},load:load,solve:function(skip){S.pl=P.sol.slice();if(skip!=null)S.pl[skip]=-1;saveS();after();},place:placeAt,theme:function(){return TK;}};
+applyTheme();if(!prog.tut)startTut();else load(prog.cur||1);setTimeout(layout,60);
+window.__md_dbg={tut:startTut,tstep:function(){return TUT&&TUT.step;},P:function(){return P;},S:function(){return S;},load:load,solve:function(skip){S.pl=P.sol.slice();if(skip!=null)S.pl[skip]=-1;saveS();after();},place:placeAt,theme:function(){return TK;}};
 })();
 
 <\u002fscript>
