@@ -1174,6 +1174,8 @@ var TIER={j:{n:'Junk',w:18,m:0,str:.12,col:'#94a3b8'},c:{n:'Common',w:52,m:.4,st
 /* ---------- drawing a fish (or junk) as SVG, 200x100 box, head to the right ---------- */
 var gid=0;
 function fishSVG(f,opt){opt=opt||{};var nm=f[0],t=f[1],B=f[4],S=f[5],F=f[6],pat=f[7],sh=f[8],id='g'+(++gid),sil=opt.sil;
+  var PU=fishPic(nm);if(PU){var gl=t==='l'&&!sil?'drop-shadow(0 0 6px #fbbf24) drop-shadow(0 0 14px rgba(251,191,36,.6))':t==='e'&&!sil?'drop-shadow(0 0 5px #c084fc)':'';
+    return '<svg viewBox="0 0 200 104" class="fsv pic" aria-hidden="true"'+(sil?' style="filter:brightness(0) opacity(.55)"':gl?' style="filter:'+gl+'"':'')+'><image href="'+PU+'" x="0" y="2" width="200" height="100" preserveAspectRatio="xMidYMid meet"/></svg>';}
   if(sil){B=S=F='#1e293b';}
   var J={boot:1,can:1,shoe:1,mitten:1,lantern:1,bottle:1};
   if(J[sh])return junkSVG(sh,B,S,F,sil);
@@ -1242,7 +1244,7 @@ function sceneSVG(L){var c=SC[L.scene],o='<defs>'+
   '<linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="-500" x2="0" y2="'+HZ+'"><stop offset="0" stop-color="'+c.sky[2]+'"/><stop offset=".6" stop-color="'+c.sky[1]+'"/><stop offset="1" stop-color="'+c.sky[0]+'"/></linearGradient>'+
   '<linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c.w[0]+'"/><stop offset=".5" stop-color="'+c.w[1]+'"/><stop offset="1" stop-color="'+c.w[2]+'"/></linearGradient>'+
   '<filter id="blr"><feGaussianBlur stdDeviation="3"/></filter><radialGradient id="vig" cx="50%" cy="45%" r="75%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient><radialGradient id="sunG"><stop offset="0" stop-color="'+c.sun[0]+'"/><stop offset=".6" stop-color="'+c.sun[0]+'" stop-opacity=".5"/><stop offset="1" stop-color="'+c.sun[0]+'" stop-opacity="0"/></radialGradient>'+extraDefs(c)+'<linearGradient id="sunCol" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="'+c.shine+'" stop-opacity="0"/><stop offset=".5" stop-color="'+c.shine+'" stop-opacity="'+(L.scene==='bayou'?.12:.22)+'"/><stop offset="1" stop-color="'+c.shine+'" stop-opacity="0"/></linearGradient><filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".004 .09" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="14" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="1.6"/></filter></defs>';
-  var ART=bgArt(L);if(ART)o+='<image href="'+ART+'" x="0" y="0" width="1000" height="560" preserveAspectRatio="xMidYMid slice"/>';
+  var ART=bgArt(L);FART=ART;if(ART)o+='<image href="'+ART+'" x="0" y="0" width="1000" height="560" preserveAspectRatio="xMidYMid slice"/>';
   if(!ART)o+='<rect x="-200" y="-1600" width="1400" height="'+(HZ+1610)+'" fill="url(#sky)"/>';
   if(!ART)o+='<circle cx="'+c.sun[1]+'" cy="'+c.sun[2]+'" r="'+(c.sun[3]*2.2)+'" fill="url(#sunG)"/><circle cx="'+c.sun[1]+'" cy="'+c.sun[2]+'" r="'+c.sun[3]+'" fill="'+c.sun[0]+'"/>';
   o+=skyFX(L,c);
@@ -1311,7 +1313,7 @@ function fg(k){
     '<g transform="translate(860,470)"><rect x="-30" y="-6" width="60" height="30" rx="4" fill="#8a5a32"/><rect x="-30" y="-6" width="60" height="6" fill="#a87444"/><path d="M-20,-6 l-4,-26 M20,-6 l4,-26" stroke="#5a3620" stroke-width="4"/></g>';
   if(k==='cypress')return '<path d="M0,470 Q120,440 300,480 L320,560 L0,560Z" fill="#1d3427"/><path d="M0,470 Q120,440 300,480" stroke="#2f5a3a" stroke-width="3" fill="none"/>'+
     '<path d="M30,478 Q40,430 56,410 Q62,440 70,478Z M140,470 Q150,436 162,424 Q170,446 176,472Z" fill="#3f2a1a"/><path d="M50,420 l4,30 M158,432 l2,24" stroke="rgba(255,220,170,.15)" stroke-width="3"/>'+
-    '<g opacity=".75">'+[0,1,2,3].map(function(i){return '<path d="M'+(i*260+60)+',0 q-10,70 4,140 q-14,40 0,80" stroke="#7a8a5a" stroke-width="6" fill="none"/><path d="M'+(i*260+70)+',0 q6,50 -2,96" stroke="#8a9a6a" stroke-width="3" fill="none"/>';}).join('')+'</g>';
+    (FART?'<g style="display:none">':'<g opacity=".75">')+[0,1,2,3].map(function(i){return '<path d="M'+(i*260+60)+',0 q-10,70 4,140 q-14,40 0,80" stroke="#7a8a5a" stroke-width="6" fill="none"/><path d="M'+(i*260+70)+',0 q6,50 -2,96" stroke="#8a9a6a" stroke-width="3" fill="none"/>';}).join('')+'</g>';
   if(k==='pier')return '<path d="M0,430 L420,470 L420,500 L0,470Z" fill="#8a6a4a"/>'+[0,1,2,3,4,5,6].map(function(i){var a=i*60;return '<path d="M'+a+','+(430+i*5.7)+' L'+a+','+(470+i*4.3)+'" stroke="#5a3f28" stroke-width="2.5"/><circle cx="'+(a+8)+'" cy="'+(436+i*5.7)+'" r="1.8" fill="#2b1a0e"/>';}).join('')+
     '<path d="M0,470 L420,500 L420,512 L0,486Z" fill="#5a3f28"/>'+[40,140,240,340].map(function(x){return '<rect x="'+x+'" y="'+(478+x*0.07)+'" width="18" height="120" fill="#4a2f1c"/><rect x="'+x+'" y="'+(478+x*0.07)+'" width="6" height="120" fill="rgba(255,220,170,.12)"/><path d="M'+x+','+(530+x*0.07)+' h18" stroke="#2f4a3a" stroke-width="5"/>';}).join('')+
     '<path d="M0,410 L420,450" stroke="#6b4a30" stroke-width="6"/>'+[60,200,340].map(function(x){return '<rect x="'+(x-3)+'" y="'+(416+x*0.095)+'" width="6" height="'+(30-x*0.01)+'" fill="#6b4a30"/>';}).join('');
@@ -1445,15 +1447,18 @@ addEventListener('blur',function(){up();});
 /* ===== polish layer: living scene, skin flavors, painted backdrops, and other anglers across the water ===== */
 function skinKey(){var d=document.documentElement,k=d.getAttribute('data-season')||d.getAttribute('data-skin')||'anime';return k==='anime'?'classic':k;}
 /* painted backdrops (art/fish/<skin>/<spot>.webp) drawn under the live water; the drawn scene stays as the fallback */
-var BGART=/*FISHBG*/{}/*FISHBG*/;
-function bgArt(L){var k=skinKey(),m=BGART[k];return m&&m.indexOf(L.scene)>=0?'https://saddleup-arcade.vercel.app/art/fish/'+k+'/'+L.scene+'.webp?v=1':'';}
+var FART='';var BGART=/*FISHBG*/{"classic":["creek","pond","canyon","lake","bayou","pier"]}/*FISHBG*/;
+function bgArt(L){var ks=[skinKey(),'classic'];for(var i=0;i<(ks[0]==='xmas'?2:1);i++){var k=ks[i]==='anime'?'classic':ks[i],m=BGART[k];if(m&&m.indexOf(L.scene)>=0)return 'https://saddleup-arcade.vercel.app/art/fish/'+k+'/'+L.scene+'.webp?v=1';}return '';}
+/* painted catches (art/fish/catch/<spot>_<n>.webp, bottle.webp), shared by every skin; the drawn fish stays as the fallback */
+var FISHPIC=null;function fishPic(nm){if(!FISHPIC){FISHPIC={'Message in a Bottle':'bottle'};LOCS.forEach(function(L){L.fish.forEach(function(f,i){FISHPIC[f[0]+'|'+L.id]=L.scene+'_'+i;if(!FISHPIC[f[0]])FISHPIC[f[0]]=L.scene+'_'+i;});});delete FISHPIC['pier_0'];}
+  var k=FISHPIC[nm];return k&&k!=='pier_0'?'https://saddleup-arcade.vercel.app/art/fish/catch/'+k+'.webp?v=1':'';}
 function R2(n){return Math.round(n*10)/10;}
 /* sky: sun rays, shaded clouds' companions, a flock of birds, haze over the far shore */
 function skyFX(L,c){var o='<g class="rays" style="transform-origin:'+c.sun[1]+'px '+c.sun[2]+'px">';
   for(var i=0;i<9;i++){var a=i*40,w=7+((i*13)%9);o+='<path d="M'+c.sun[1]+','+c.sun[2]+' l'+R2(Math.cos((a-w/2)*Math.PI/180)*900)+','+R2(Math.sin((a-w/2)*Math.PI/180)*900)+' l'+R2((Math.cos((a+w/2)*Math.PI/180)-Math.cos((a-w/2)*Math.PI/180))*900)+','+R2((Math.sin((a+w/2)*Math.PI/180)-Math.sin((a-w/2)*Math.PI/180))*900)+'Z" fill="'+c.sun[0]+'" opacity="'+(L.scene==='bayou'?.035:.07)+'"/>';}
   o+='</g>';
   if(L.scene!=='bayou')o+='<g class="flock">'+[0,1,2,3,4].map(function(k){var x=k*22-(k%2)*8,y=(k%3)*9;return '<path class="wing" d="M'+x+','+y+' q5,-5 10,0 q5,-5 10,0" stroke="rgba(30,20,20,.55)" stroke-width="2" fill="none" style="animation-delay:-'+(k*120)+'ms"/>';}).join('')+'</g>';
-  else o+='<circle cx="'+(c.sun[1]-14)+'" cy="'+(c.sun[2]-6)+'" r="'+(c.sun[3]*.95)+'" fill="'+c.sky[0]+'"/>';/* crescent moon */
+  else if(!FART)o+='<circle cx="'+(c.sun[1]-14)+'" cy="'+(c.sun[2]-6)+'" r="'+(c.sun[3]*.95)+'" fill="'+c.sky[0]+'"/>';/* crescent moon */
   return o;}
 function hazeFX(L,c){return '<rect x="-200" y="'+(HZ-70)+'" width="1400" height="72" fill="url(#haze)"/>';}
 /* water: travelling swell bands, sparkle field, cruising fish shadows, shoreline foam */
