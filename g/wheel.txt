@@ -677,6 +677,10 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
       <div class="stats">
         <div class="stat"><em>Bankroll</em><b class="g" id="sBank">$1,000</b></div>
         <div class="stat"><em>Won today</em><b id="sWon">$0</b></div>
+        <div class="stat"><em>Spins today</em><b id="sSpT">0</b></div>
+        <div class="stat"><em>Lifetime spins</em><b id="sSpL">0</b></div>
+        <div class="stat"><em>Lifetime won</em><b id="sWonL">$0</b></div>
+        <div class="stat"><em>Biggest prize</em><b id="sBest">-</b></div>
       </div>
       <div class="cost"><em id="cLab">Today's spin</em><b id="cVal" class="free">FREE</b><span id="cSub">Resets in --:--:--</span><span id="pmul" style="display:block;font-size:11px;color:#f2d27e;margin-top:3px;font-weight:700"></span></div>
       <button class="spin free" id="spinBtn" type="button">Spin free</button>
@@ -1261,6 +1265,8 @@ var SKEY='su_wheel_day_v1',st;
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function load(){try{st=JSON.parse(localStorage.getItem(SKEY)||'null');}catch(e){st=null;}if(!st||st.d!==today())st={d:today(),n:0,won:0,hist:[]};}
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(st));}catch(e){}}
+/* lifetime stats (never reset): spins, free vs paid, spent, won, biggest prize */
+var LKEY='su_wheel_life_v1',LS;function lload(){try{LS=JSON.parse(localStorage.getItem(LKEY)||'null');}catch(e){LS=null;}if(!LS||typeof LS.spins!=='number')LS={spins:0,free:0,paid:0,spent:0,won:0,best:0,jp:0,since:today(),seed:1};}function lsave(){try{localStorage.setItem(LKEY,JSON.stringify(LS));}catch(e){}}lload();
 var FREE=5;/* five free spins a day, then the paid ladder */
 function costOf(n){return n<FREE?0:100*Math.pow(2,n-FREE);}
 /* prestige: every prestige makes free-spin prizes 50% bigger */
@@ -1346,7 +1352,7 @@ function tick(){var a=ac();if(!a)return;try{var n=performance.now(),iv=Math.max(
 function fanfare(big){var a=ac();if(!a)return;var notes=big?[523,659,784,1047,1319]:[523,659,784];notes.forEach(function(f,i){var o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;var t=a.currentTime+i*.11;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.55);});}
 /* ---------- UI ---------- */
 function ui(){
-  $('sBank').textContent=money(bank);$('sWon').textContent=money(st.won);
+  $('sBank').textContent=money(bank);$('sWon').textContent=money(st.won);if(LS.seed&&st){LS.spins+=st.n;LS.won+=st.won;(st.hist||[]).forEach(function(h){if(h.c>0){LS.paid++;LS.spent+=h.c;}else LS.free++;if(h.v>LS.best)LS.best=h.v;});delete LS.seed;lsave();}$('sSpT').textContent=st.n;$('sSpL').textContent=LS.spins.toLocaleString();$('sWonL').textContent=money(LS.won);$('sBest').textContent=LS.best?money(LS.best):'-';var sl=$('sSpL').parentNode;sl.title=LS.free+' free · '+LS.paid+' paid ('+money(LS.spent)+' spent)'+(LS.jp?' · '+LS.jp+' jackpot'+(LS.jp>1?'s':''):'')+' · since '+LS.since;
   var c=costOf(st.n),btn=$('spinBtn');
   $('cLab').textContent=st.n<FREE?'Free spin '+(st.n+1)+' of '+FREE:'Spin #'+(st.n+1)+' today';
   $('cVal').textContent=c===0?'FREE':money(c);$('cVal').classList.toggle('free',c===0);
@@ -1376,7 +1382,7 @@ function setRot(r){rot=r;rotor.setAttribute('transform','rotate('+r.toFixed(3)+'
 function segAt(r){var a=((360-(r%360))%360+360)%360;return Math.floor(a/STEP)%N;}
 function spin(power){
   if(spinning)return;var c=costOf(st.n);if(bank<c){msg('You need '+money(c)+' for this spin.');return;}
-  ac();spinning=true;try{if(window.suQ)suQ('spin');}catch(e){}bank-=c;var spinNo=st.n+1;st.n++;save();msg(c?'Spin #'+spinNo+': '+money(c)+' paid':'Free spin! Good luck, partner.');
+  ac();spinning=true;try{if(window.suQ)suQ('spin');}catch(e){}bank-=c;var spinNo=st.n+1;st.n++;save();LS.spins++;if(c>0){LS.paid++;LS.spent+=c;}else LS.free++;lsave();msg(c?'Spin #'+spinNo+': '+money(c)+' paid':'Free spin! Good luck, partner.');
   var paid=c>0,k=pickW(SEG,function(s){return segW(s,paid);}),jit=(Math.random()-.5)*STEP*.7;
   var turns=5+Math.floor(Math.random()*3)+(power||0);
   var start=rot,target=start+360*turns+(((360-(k*STEP+STEP/2+jit))-start%360)%360+360)%360;
@@ -1396,7 +1402,7 @@ function done(k,c,spinNo){
   if(s.j)label='JACKPOT!';
   var mb=c>0&&v===c;
   /* "Won today" counts what you actually won: on a paid spin that's the payout minus what the spin cost; money back adds nothing */
-  bank+=v;st.won+=c>0?Math.max(0,v-c):v;st.hist.push({n:spinNo,c:c,v:v,mb:mb?1:0});save();
+  bank+=v;st.won+=c>0?Math.max(0,v-c):v;st.hist.push({n:spinNo,c:c,v:v,mb:mb?1:0});save();LS.won+=c>0?Math.max(0,v-c):v;if(v>LS.best)LS.best=v;if(s.j)LS.jp++;lsave();
   if(mb){var rs0=$('rvS');if(rs0)rs0.textContent='';lightMode='idle';$('rvT').textContent='Your '+money(c)+' is back';$('rvV').textContent='Money back';$('reveal').classList.add('on','mb');
     msg('Money back on that one. No win, no loss.');setTimeout(function(){$('reveal').classList.remove('on','mb');spinning=false;ui();},2200);ui();return;}
   /* show what you actually gained: a $1,200 payout on an $800 spin is +$400 */
