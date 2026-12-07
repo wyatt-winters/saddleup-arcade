@@ -213,6 +213,20 @@ html.fs #felt{flex:1;min-height:0;overflow:auto;padding-top:46px}
 .picker button i{overflow:hidden}.picker button i .ci{border-radius:50%}
 .cell .pi{position:relative;z-index:1;width:86%;height:86%;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(0,0,0,.35));pointer-events:none}
 .cell .pi.mini{position:absolute;right:1px;bottom:0;width:38%;height:38%;z-index:3}
+
+/* pencil notes */
+.nts{position:absolute;left:4%;bottom:4%;right:4%;display:flex;flex-wrap:wrap-reverse;justify-content:center;gap:2px;z-index:2;pointer-events:none}
+.nts i{width:calc(var(--c)*.27);height:calc(var(--c)*.27);border-radius:50%;background:var(--tc);box-shadow:0 0 0 1.5px #fff,0 1px 2px rgba(0,0,0,.35);overflow:hidden;display:flex;align-items:center;justify-content:center;font-style:normal}
+.nts i b{font:900 calc(var(--c)*.15) Inter,sans-serif;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.4)}
+.nts i .ci{border-radius:50%;object-position:50% 20%}
+.cell:has(.nts) .xm{opacity:.45}
+.picker button.non{background:rgba(250,204,21,.45);box-shadow:inset 0 0 0 2px #ca8a04}
+.picker .ph b{color:#b45309}
+.memo{padding:8px 10px 10px;border-top:2px dashed rgba(107,74,26,.35);background:linear-gradient(180deg,#f3e2b5,#e6cf93)}
+.memo label{display:block;font:900 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6b4a1a;margin-bottom:5px}
+.memo textarea{width:100%;resize:vertical;min-height:60px;border:1px solid rgba(107,74,26,.35);border-radius:8px;padding:7px 9px;font:500 calc(13px*var(--cs,1))/1.45 "Comic Sans MS","Marker Felt",Inter,cursive;color:#2a1a08;background:repeating-linear-gradient(180deg,#fffdf5 0 21px,rgba(59,130,246,.18) 21px 22px);outline:none}
+.memo textarea:focus{box-shadow:0 0 0 2px var(--acc)}
+@media (max-width:900px){.main{grid-template-columns:1fr}.side{width:auto}}
 </style>
 <style>.wrap{padding-top:12px!important}</style><style>:root{--su-word:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad790e8c5c884efe3e529e6.svg");--su-mark:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad79093c5c884efe3e51d61.svg")}.pill>i:first-child{width:22px!important;height:22px!important;border-radius:0!important;background:var(--su-mark) center/contain no-repeat!important;box-shadow:none!important;margin:-4px 0}</style><style>
 html.fs,html.fs body{height:100%;overflow:hidden!important}
@@ -648,7 +662,7 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
       <div class="tools">
         <button class="sm" type="button" id="bLevels" title="Pick a case">&#x1f5c2;&#xfe0f; <span class="lbl">Cases</span></button><button class="sm" type="button" id="bTut" title="Play the tutorial">&#x1f4d6; <span class="lbl">How to play</span></button>
         <div class="clock" id="clock">0:00</div>
-        <button class="sm" type="button" id="bAuto" title="Cross out the rest of a row and column when you place someone">&#x2716;&#xfe0f; <span class="lbl">Auto-X</span></button>
+        <button class="sm" type="button" id="bNotes" title="Pencil in who might have stood on a square">&#x270f;&#xfe0f; <span class="lbl">Notes</span></button><button class="sm" type="button" id="bAuto" title="Cross out the rest of a row and column when you place someone">&#x2716;&#xfe0f; <span class="lbl">Auto-X</span></button>
         <button class="sm" type="button" id="bUndo" title="Undo">&#x21b6; <span class="lbl">Undo</span></button>
         <button class="sm" type="button" id="bHint" title="Place one person correctly (+30 seconds)">&#x1f4a1; <span class="lbl">Hint</span></button>
         <button class="sm" type="button" id="bReset" title="Clear the board">&#x21bb; <span class="lbl">Reset</span></button>
@@ -664,6 +678,7 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
       <div class="side">
         <div class="sideh">Witness statements<small>Tap a statement to tick it off. Tap a face to pick that person up.</small></div>
         <div class="clues" id="clues"></div>
+        <div class="memo"><label for="memo">&#x1f4dd; Your notepad</label><textarea id="memo" rows="3" placeholder="Jot down your thinking. It saves with this case."></textarea></div>
       </div>
     </div>
     <div class="picker hide" id="picker"></div>
@@ -1057,18 +1072,18 @@ function tutSteps(){var J=cName(0),B=cName(1),D=cName(2),V=cName(3);return [
   {t:'The notes say <b>nobody was in the '+esc(rName(0))+'</b>, and it is already crossed out. Now <b>'+esc(V)+'</b> was standing at '+esc(T.p.window)+'. Windows sit in the outer wall. Place the victim there.',hl:{cells:[3],face:3,clue:3},done:function(){return S.pl[3]===3;}},
   {t:'One person is left: <b>'+esc(J)+'</b>. Only one square fits every rule, and it puts them alone in the '+esc(rName(1))+' with the victim. Place '+esc(J)+' to close the case.',hl:{cells:[6],face:0},done:function(){return S.pl[0]===6;}}
 ];}
-function startTut(){if(S&&!S.tut)saveS();stop();P=tutPuzzle();S={lvl:0,tut:1,pl:[-1,-1,-1,-1],x:{},t:0,done:0,st:{},hints:0};TUT={step:0};armed=null;undo=[];closePicker();clearTimeout(winT);$('sheet').classList.add('hide');$('lsheet').classList.add('hide');render();layout();clock();}
+function startTut(){if(S&&!S.tut)saveS();stop();P=tutPuzzle();S={lvl:0,tut:1,pl:[-1,-1,-1,-1],x:{},n:{},memo:'',t:0,done:0,st:{},hints:0};TUT={step:0};armed=null;undo=[];closePicker();clearTimeout(winT);$('sheet').classList.add('hide');$('lsheet').classList.add('hide');render();layout();clock();}
 function tutAdvance(){var st=tutSteps()[TUT.step];if(st&&st.done&&st.done()){TUT.step++;render();}}
 function endTut(go){TUT=null;prog.tut=1;saveProg();load(go||prog.cur||1);}
 
 /* ---------- saving ---------- */
 function key(L){return 'su_md_lv_'+L;}
-function saveS(){if(S&&!S.tut)lss(key(S.lvl),{pl:S.pl,x:S.x,t:Math.round(S.t),done:S.done,st:S.st,hints:S.hints});}
+function saveS(){if(S&&!S.tut)lss(key(S.lvl),{pl:S.pl,x:S.x,n:S.n,memo:S.memo,t:Math.round(S.t),done:S.done,st:S.st,hints:S.hints});}
 function saveProg(){lss('su_md_prog',prog);}
 var cache={};function puzzle(L){return cache[L]||(cache[L]=E.generate(L));}
 function load(L){TUT=null;if(S)saveS();stop();L=Math.max(1,Math.min(E.LEVELS,L|0));P=puzzle(L);prog.cur=L;saveProg();
-  var sv=lsg(key(L));S={lvl:L,pl:new Array(P.N).fill(-1),x:{},t:0,done:0,st:{},hints:0};
-  if(sv&&sv.pl&&sv.pl.length===P.N){S.pl=sv.pl;S.x=sv.x||{};S.t=sv.t||0;S.done=sv.done||0;S.st=sv.st||{};S.hints=sv.hints||0;}
+  var sv=lsg(key(L));S={lvl:L,pl:new Array(P.N).fill(-1),x:{},n:{},memo:'',t:0,done:0,st:{},hints:0};
+  if(sv&&sv.pl&&sv.pl.length===P.N){S.pl=sv.pl;S.x=sv.x||{};S.t=sv.t||0;S.done=sv.done||0;S.st=sv.st||{};S.hints=sv.hints||0;S.n=sv.n||{};S.memo=sv.memo||'';}
   armed=null;undo=[];closePicker();clearTimeout(winT);$('sheet').classList.add('hide');render();layout();clock();}
 
 /* ---------- drawing ---------- */
@@ -1086,7 +1101,7 @@ function layout(){if(!P)return;var felt=$('felt'),fw=felt.clientWidth-28,wide=wi
   C=Math.floor(Math.min((availW-18)/P.N,(availH-18)/P.N,170));C=Math.max(38,C);grid.style.setProperty('--c',C+'px');
   var bw=C*P.N+18;$('case').style.maxWidth=wide?Math.max(bw,420)+'px':'';
   felt.classList.toggle('bigc',C>=64);felt.style.setProperty('--cs',Math.min(1.35,Math.max(1,C/80)).toFixed(2));drawWalls();
-  var gh=$('gwrap').offsetHeight+$('case').offsetHeight+10;$('clues').style.maxHeight=wide?Math.max(260,gh-60)+'px':'none';}
+  var gh=$('gwrap').offsetHeight+$('case').offsetHeight+10;$('clues').style.maxHeight=wide?Math.max(200,gh-60-(document.querySelector('.memo')?document.querySelector('.memo').offsetHeight:0))+'px':'none';}
 window.addEventListener('resize',layout);
 function render(){var N=P.N,h='',i;applyTheme();
   grid.style.gridTemplateColumns='repeat('+N+',var(--c))';
@@ -1100,8 +1115,9 @@ function render(){var N=P.N,h='',i;applyTheme();
     else{var tk=at[i];cls+=' f'+(P.roomNames[P.room[i]]%4);
       if((pr==='bed'||pr==='chair'))inner+=pArt(pr,tk!=null);
       if(tk!=null){inner+='<div class="tok'+(tk===P.victim?' vic':'')+(res.bad[tk]?' bad':'')+'" style="--tc:'+cCol(tk)+'" title="'+esc(cName(tk))+'">'+cArt(tk)+(killerShow&&tk===P.killer?'<span class="kn">🔪</span>':'')+'<b class="tn">'+esc(cName(tk).split(' ').slice(-1)[0])+'</b></div>';}
-      else if(S.x[i])inner+='<span class="xm">✕</span>';
-      else if(prog.auto&&(rowHas[y]||colHas[x]))inner+='<span class="xm auto">✕</span>';}
+      else{var nl=S.n[i];if(nl&&nl.length)inner+='<div class="nts">'+nl.map(function(k){return '<i style="--tc:'+cCol(k)+'" title="'+esc(cName(k))+'">'+(artDir()?cArt(k):'<b>'+esc(cName(k).charAt(0))+'</b>')+'</i>';}).join('')+'</div>';}
+      if(tk==null&&S.x[i])inner+='<span class="xm">✕</span>';
+      else if(tk==null&&prog.auto&&(rowHas[y]||colHas[x]))inner+='<span class="xm auto">✕</span>';}
     h+='<div class="'+cls+'" data-i="'+i+'" style="--rc:'+rCol(P.room[i])+'" title="'+esc(rName(P.room[i])+(pr?' · '+T.p[pr]:''))+'">'+inner+'</div>';}
   grid.innerHTML=h;drawWalls();if(TUT)setTimeout(layout,0);
   /* the case card */
@@ -1115,7 +1131,7 @@ function render(){var N=P.N,h='',i;applyTheme();
   if(hl){(hl.cells||[]).forEach(function(c){var el=grid.querySelector('.cell[data-i="'+c+'"]');if(el)el.classList.add('hl');});}
   $('legend').innerHTML=Array.from({length:P.K},function(_,k){return '<span><i style="background:'+rCol(k)+'"></i>'+esc(rName(k))+'</span>';}).join('');
   $('bAuto').classList.toggle('on',!!prog.auto);$('bHint').disabled=!!S.done;$('bUndo').disabled=!undo.length||!!S.done;
-  $('tip').textContent=armed!==null?'Now tap a square for '+cName(armed)+'.':'Tap a square to cross it out, tap again to put someone there. Or tap a face in the statements, then a square.';
+  $('tip').textContent=notesMode?'Notes mode: tap a square to mark who might have stood there. Tap ✏️ Notes again to go back.':armed!==null?'Now tap a square for '+cName(armed)+'.':'Tap a square to cross it out, tap again to put someone there. Or tap a face in the statements, then a square.';
   renderClues(res);
   if(hl){if(hl.face!=null){var f=$('clues').querySelector('.fc[data-c="'+hl.face+'"]');if(f)f.classList.add('hl');}if(hl.clue!=null){var l=$('clues').querySelector('li[data-q="'+hl.clue+'"]');if(l)l.classList.add('hl');}}}
 function drawWalls(){if(!P)return;var N=P.N,W=N*C,s='',i,wc=(getComputedStyle($('felt')).getPropertyValue('--wallc')||'#3a2412').trim(),ww=Math.max(5,C*.13);
@@ -1158,13 +1174,14 @@ function renderClues(res){var h='',full=res.full&&!S.done,order=[P.victim];for(v
     h+='<div class="who'+(armed===c?' armed':'')+'"><div class="fc'+(c===P.victim?' vic':'')+(S.pl[c]>=0?' on':'')+'" data-c="'+c+'" style="--tc:'+cCol(c)+'" title="Pick up '+esc(cName(c))+'">'+cArt(c)+'</div><div><div class="nm">'+esc(cName(c))+(c===P.victim?'<em>Victim</em>':'')+(S.done&&c===P.killer?'<em>Killer</em>':'')+'</div><ul>'+(L.length?L.map(li).join(''):'<li class="none">No statement.</li>')+'</ul></div></div>';});
   var G=[];P.clues.forEach(function(qq,qi){if(qq.a==null)G.push(qi);});
   if(G.length)h+='<div class="who notes"><div class="fc">🕵️</div><div><div class="nm">Detective\'s notes</div><ul>'+G.map(li).join('')+'</ul></div></div>';
-  $('clues').innerHTML=h;}
+  $('clues').innerHTML=h;var mp=$('memo');if(mp&&document.activeElement!==mp)mp.value=S.memo||'';}
 $('case').addEventListener('click',function(e){if(e.target.id==='cNext'&&TUT){TUT.step++;render();}else if(e.target.id==='cSkip')endTut();});
+var memoT=null;$('memo').addEventListener('input',function(){S.memo=this.value.slice(0,4000);clearTimeout(memoT);memoT=setTimeout(saveS,400);});
 $('clues').addEventListener('click',function(e){var f=e.target.closest('.fc[data-c]');if(f&&!S.done){var c=+f.getAttribute('data-c');armed=armed===c?null:c;closePicker();render();return;}
   var l=e.target.closest('li[data-q]');if(l){var qi=+l.getAttribute('data-q');if(S.st[qi])delete S.st[qi];else S.st[qi]=1;saveS();l.classList.toggle('st',!!S.st[qi]);}});
 
 /* ---------- moves ---------- */
-function snap(){undo.push(JSON.stringify({pl:S.pl,x:S.x}));if(undo.length>200)undo.shift();}
+function snap(){undo.push(JSON.stringify({pl:S.pl,x:S.x,n:S.n}));if(undo.length>200)undo.shift();}
 function placeAt(c,cell){snap();for(var k=0;k<P.N;k++)if(S.pl[k]===cell)S.pl[k]=-1;S.pl[c]=cell;delete S.x[cell];start();sfx('place');after();}
 function clearAt(cell){snap();for(var k=0;k<P.N;k++)if(S.pl[k]===cell)S.pl[k]=-1;delete S.x[cell];sfx('tick');after();}
 function crossAt(cell){snap();S.x[cell]=1;start();sfx('tick');after();}
@@ -1173,31 +1190,38 @@ function after(){saveS();if(TUT)tutAdvance();var r=E.check(P,S.pl);render();
 grid.addEventListener('click',function(e){var el=e.target.closest('.cell');if(!el||!P||S.done)return;var i=+el.getAttribute('data-i');
   if(P.blocked[i]){toast('Nobody can stand on '+T.p[P.prop[i]]+'.');return;}
   if(armed!==null){var c=armed;armed=null;placeAt(c,i);return;}
+  if(notesMode){openPicker(i,el,true);return;}
   var occ=S.pl.indexOf(i);
   if(occ>=0||S.x[i])openPicker(i,el);else crossAt(i);});
 grid.addEventListener('contextmenu',function(e){var el=e.target.closest('.cell');if(!el||S.done)return;e.preventDefault();var i=+el.getAttribute('data-i');if(S.pl.indexOf(i)>=0||S.x[i])clearAt(i);});
 
 /* quick picker */
 var pk=$('picker'),pkCell=-1;
-function openPicker(i,el){pkCell=i;var h='<div class="ph">Who was standing here?</div>',order=[];for(var k=0;k<P.N;k++)if(k!==P.victim)order.push(k);order.push(P.victim);
-  order.forEach(function(k){h+='<button type="button" data-c="'+k+'" class="'+(S.pl[k]>=0&&S.pl[k]!==i?'used':'')+'"><i style="--tc:'+cCol(k)+(k===P.victim?';box-shadow:0 0 0 2px #dc2626':'')+'">'+cArt(k)+'</i>'+esc(cName(k))+'</button>';});
-  h+='<button type="button" class="wide" data-a="x">✕ Cross it out</button><button type="button" class="wide" data-a="clear">Clear the square</button>';
+var pkNotes=false;
+function openPicker(i,el,notes){pkCell=i;pkNotes=!!notes;var cur=S.n[i]||[],h='<div class="ph">'+(notes?'✏️ Notes: who <b>might</b> have been here?':'Who was standing here?')+'</div>',order=[];for(var k=0;k<P.N;k++)if(k!==P.victim)order.push(k);order.push(P.victim);
+  order.forEach(function(k){h+='<button type="button" data-c="'+k+'" class="'+(notes?(cur.indexOf(k)>=0?'non':''):(S.pl[k]>=0&&S.pl[k]!==i?'used':''))+'"><i style="--tc:'+cCol(k)+(k===P.victim?';box-shadow:0 0 0 2px #dc2626':'')+'">'+cArt(k)+'</i>'+esc(cName(k))+'</button>';});
+  h+=notes?'<button type="button" class="wide" data-a="nclear">Clear notes here</button><button type="button" class="wide" data-a="ndone">Done</button>':'<button type="button" class="wide" data-a="x">✕ Cross it out</button><button type="button" class="wide" data-a="note">✏️ Add notes</button><button type="button" class="wide" data-a="clear">Clear the square</button>';
   pk.innerHTML=h;pk.classList.remove('hide');
   var fr=$('felt').getBoundingClientRect(),r=el.getBoundingClientRect(),w=pk.offsetWidth,hh=pk.offsetHeight;
   var x=Math.min(Math.max(6,r.left-fr.left+r.width/2-w/2),fr.width-w-6),y=r.bottom-fr.top+6;if(y+hh>fr.height-6)y=Math.max(6,r.top-fr.top-hh-6);
   pk.style.left=x+'px';pk.style.top=y+'px';}
 function closePicker(){pk.classList.add('hide');pkCell=-1;}
-pk.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var i=pkCell;closePicker();
+pk.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var i=pkCell;
+  if(pkNotes){var a=b.getAttribute('data-a');if(a==='ndone'){closePicker();return;}snap();
+    if(a==='nclear')delete S.n[i];else{var k=+b.getAttribute('data-c'),L=(S.n[i]||[]).slice(),j=L.indexOf(k);if(j>=0)L.splice(j,1);else{L.push(k);L.sort(function(x,y){return x-y;});}if(L.length)S.n[i]=L;else delete S.n[i];b.classList.toggle('non',j<0);}
+    saveS();sfx('tick');render();if(a==='nclear'){closePicker();}return;}
+  if(b.getAttribute('data-a')==='note'){closePicker();var el2=grid.querySelector('.cell[data-i="'+i+'"]');if(el2)openPicker(i,el2,true);return;}
+  closePicker();
   if(b.hasAttribute('data-c'))placeAt(+b.getAttribute('data-c'),i);else if(b.getAttribute('data-a')==='x'){snap();for(var k=0;k<P.N;k++)if(S.pl[k]===i)S.pl[k]=-1;S.x[i]=1;sfx('tick');after();}else clearAt(i);});
 document.addEventListener('pointerdown',function(e){if(!pk.classList.contains('hide')&&!e.target.closest('#picker')&&!e.target.closest('.cell'))closePicker();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){closePicker();if(armed!==null){armed=null;render();}}
   if((e.key==='z'||e.key==='Z')&&(e.ctrlKey||e.metaKey)){e.preventDefault();doUndo();}});
 
 /* ---------- buttons ---------- */
-function doUndo(){if(!undo.length||S.done)return;var u=JSON.parse(undo.pop());S.pl=u.pl;S.x=u.x;saveS();render();}
+function doUndo(){if(!undo.length||S.done)return;var u=JSON.parse(undo.pop());S.pl=u.pl;S.x=u.x;S.n=u.n||{};saveS();render();}
 $('bUndo').onclick=doUndo;
 $('bAuto').onclick=function(){prog.auto=!prog.auto;saveProg();render();toast(prog.auto?'Auto-X on: rows and columns cross out for you':'Auto-X off');};
-$('bReset').onclick=function(){if(S.done){S.done=0;S.t=0;S.hints=0;}snap();S.pl=new Array(P.N).fill(-1);S.x={};S.st={};armed=null;saveS();render();};
+$('bReset').onclick=function(){if(S.done){S.done=0;S.t=0;S.hints=0;}snap();S.pl=new Array(P.N).fill(-1);S.x={};S.n={};S.st={};armed=null;saveS();render();};
 $('bHint').onclick=function(){if(S.done)return;if(S.tut){toast('Follow the coach above the board.');return;}var wrong=[];for(var k=0;k<P.N;k++)if(S.pl[k]!==P.sol[k])wrong.push(k);if(!wrong.length)return;
   var c=wrong[Math.floor(Math.random()*wrong.length)];S.t+=30;S.hints++;toast(cName(c)+' goes here (+30 seconds)');placeAt(c,P.sol[c]);clock();};
 
@@ -1236,6 +1260,7 @@ function drawLevels(){var tot=Object.keys(prog.d).length,lo=[1,51,101,151];
   $('lgrid').innerHTML=h;}
 $('tiers').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;lvTier=+b.getAttribute('data-t');drawLevels();});
 $('lgrid').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;$('lsheet').classList.add('hide');load(+b.getAttribute('data-l'));});
+var notesMode=false;$('bNotes').onclick=function(){notesMode=!notesMode;armed=null;closePicker();$('bNotes').classList.toggle('on',notesMode);render();toast(notesMode?'Notes on: tap a square to mark who might have been there':'Notes off');};
 $('bLevels').onclick=openLevels;$('bTut').onclick=startTut;$('bLClose').onclick=function(){$('lsheet').classList.add('hide');};
 
 /* ---------- sound ---------- */

@@ -204,3 +204,17 @@ html.fs #felt{flex:1;min-height:0;overflow:auto;padding-top:46px}
 .picker button i{overflow:hidden}.picker button i .ci{border-radius:50%}
 .cell .pi{position:relative;z-index:1;width:86%;height:86%;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(0,0,0,.35));pointer-events:none}
 .cell .pi.mini{position:absolute;right:1px;bottom:0;width:38%;height:38%;z-index:3}
+
+/* pencil notes */
+.nts{position:absolute;left:4%;bottom:4%;right:4%;display:flex;flex-wrap:wrap-reverse;justify-content:center;gap:2px;z-index:2;pointer-events:none}
+.nts i{width:calc(var(--c)*.27);height:calc(var(--c)*.27);border-radius:50%;background:var(--tc);box-shadow:0 0 0 1.5px #fff,0 1px 2px rgba(0,0,0,.35);overflow:hidden;display:flex;align-items:center;justify-content:center;font-style:normal}
+.nts i b{font:900 calc(var(--c)*.15) Inter,sans-serif;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.4)}
+.nts i .ci{border-radius:50%;object-position:50% 20%}
+.cell:has(.nts) .xm{opacity:.45}
+.picker button.non{background:rgba(250,204,21,.45);box-shadow:inset 0 0 0 2px #ca8a04}
+.picker .ph b{color:#b45309}
+.memo{padding:8px 10px 10px;border-top:2px dashed rgba(107,74,26,.35);background:linear-gradient(180deg,#f3e2b5,#e6cf93)}
+.memo label{display:block;font:900 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6b4a1a;margin-bottom:5px}
+.memo textarea{width:100%;resize:vertical;min-height:60px;border:1px solid rgba(107,74,26,.35);border-radius:8px;padding:7px 9px;font:500 calc(13px*var(--cs,1))/1.45 "Comic Sans MS","Marker Felt",Inter,cursive;color:#2a1a08;background:repeating-linear-gradient(180deg,#fffdf5 0 21px,rgba(59,130,246,.18) 21px 22px);outline:none}
+.memo textarea:focus{box-shadow:0 0 0 2px var(--acc)}
+@media (max-width:900px){.main{grid-template-columns:1fr}.side{width:auto}}

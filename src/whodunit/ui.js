@@ -53,18 +53,18 @@ function tutSteps(){var J=cName(0),B=cName(1),D=cName(2),V=cName(3);return [
   {t:'The notes say <b>nobody was in the '+esc(rName(0))+'</b>, and it is already crossed out. Now <b>'+esc(V)+'</b> was standing at '+esc(T.p.window)+'. Windows sit in the outer wall. Place the victim there.',hl:{cells:[3],face:3,clue:3},done:function(){return S.pl[3]===3;}},
   {t:'One person is left: <b>'+esc(J)+'</b>. Only one square fits every rule, and it puts them alone in the '+esc(rName(1))+' with the victim. Place '+esc(J)+' to close the case.',hl:{cells:[6],face:0},done:function(){return S.pl[0]===6;}}
 ];}
-function startTut(){if(S&&!S.tut)saveS();stop();P=tutPuzzle();S={lvl:0,tut:1,pl:[-1,-1,-1,-1],x:{},t:0,done:0,st:{},hints:0};TUT={step:0};armed=null;undo=[];closePicker();clearTimeout(winT);$('sheet').classList.add('hide');$('lsheet').classList.add('hide');render();layout();clock();}
+function startTut(){if(S&&!S.tut)saveS();stop();P=tutPuzzle();S={lvl:0,tut:1,pl:[-1,-1,-1,-1],x:{},n:{},memo:'',t:0,done:0,st:{},hints:0};TUT={step:0};armed=null;undo=[];closePicker();clearTimeout(winT);$('sheet').classList.add('hide');$('lsheet').classList.add('hide');render();layout();clock();}
 function tutAdvance(){var st=tutSteps()[TUT.step];if(st&&st.done&&st.done()){TUT.step++;render();}}
 function endTut(go){TUT=null;prog.tut=1;saveProg();load(go||prog.cur||1);}
 
 /* ---------- saving ---------- */
 function key(L){return 'su_md_lv_'+L;}
-function saveS(){if(S&&!S.tut)lss(key(S.lvl),{pl:S.pl,x:S.x,t:Math.round(S.t),done:S.done,st:S.st,hints:S.hints});}
+function saveS(){if(S&&!S.tut)lss(key(S.lvl),{pl:S.pl,x:S.x,n:S.n,memo:S.memo,t:Math.round(S.t),done:S.done,st:S.st,hints:S.hints});}
 function saveProg(){lss('su_md_prog',prog);}
 var cache={};function puzzle(L){return cache[L]||(cache[L]=E.generate(L));}
 function load(L){TUT=null;if(S)saveS();stop();L=Math.max(1,Math.min(E.LEVELS,L|0));P=puzzle(L);prog.cur=L;saveProg();
-  var sv=lsg(key(L));S={lvl:L,pl:new Array(P.N).fill(-1),x:{},t:0,done:0,st:{},hints:0};
-  if(sv&&sv.pl&&sv.pl.length===P.N){S.pl=sv.pl;S.x=sv.x||{};S.t=sv.t||0;S.done=sv.done||0;S.st=sv.st||{};S.hints=sv.hints||0;}
+  var sv=lsg(key(L));S={lvl:L,pl:new Array(P.N).fill(-1),x:{},n:{},memo:'',t:0,done:0,st:{},hints:0};
+  if(sv&&sv.pl&&sv.pl.length===P.N){S.pl=sv.pl;S.x=sv.x||{};S.t=sv.t||0;S.done=sv.done||0;S.st=sv.st||{};S.hints=sv.hints||0;S.n=sv.n||{};S.memo=sv.memo||'';}
   armed=null;undo=[];closePicker();clearTimeout(winT);$('sheet').classList.add('hide');render();layout();clock();}
 
 /* ---------- drawing ---------- */
@@ -82,7 +82,7 @@ function layout(){if(!P)return;var felt=$('felt'),fw=felt.clientWidth-28,wide=wi
   C=Math.floor(Math.min((availW-18)/P.N,(availH-18)/P.N,170));C=Math.max(38,C);grid.style.setProperty('--c',C+'px');
   var bw=C*P.N+18;$('case').style.maxWidth=wide?Math.max(bw,420)+'px':'';
   felt.classList.toggle('bigc',C>=64);felt.style.setProperty('--cs',Math.min(1.35,Math.max(1,C/80)).toFixed(2));drawWalls();
-  var gh=$('gwrap').offsetHeight+$('case').offsetHeight+10;$('clues').style.maxHeight=wide?Math.max(260,gh-60)+'px':'none';}
+  var gh=$('gwrap').offsetHeight+$('case').offsetHeight+10;$('clues').style.maxHeight=wide?Math.max(200,gh-60-(document.querySelector('.memo')?document.querySelector('.memo').offsetHeight:0))+'px':'none';}
 window.addEventListener('resize',layout);
 function render(){var N=P.N,h='',i;applyTheme();
   grid.style.gridTemplateColumns='repeat('+N+',var(--c))';
@@ -96,8 +96,9 @@ function render(){var N=P.N,h='',i;applyTheme();
     else{var tk=at[i];cls+=' f'+(P.roomNames[P.room[i]]%4);
       if((pr==='bed'||pr==='chair'))inner+=pArt(pr,tk!=null);
       if(tk!=null){inner+='<div class="tok'+(tk===P.victim?' vic':'')+(res.bad[tk]?' bad':'')+'" style="--tc:'+cCol(tk)+'" title="'+esc(cName(tk))+'">'+cArt(tk)+(killerShow&&tk===P.killer?'<span class="kn">🔪</span>':'')+'<b class="tn">'+esc(cName(tk).split(' ').slice(-1)[0])+'</b></div>';}
-      else if(S.x[i])inner+='<span class="xm">✕</span>';
-      else if(prog.auto&&(rowHas[y]||colHas[x]))inner+='<span class="xm auto">✕</span>';}
+      else{var nl=S.n[i];if(nl&&nl.length)inner+='<div class="nts">'+nl.map(function(k){return '<i style="--tc:'+cCol(k)+'" title="'+esc(cName(k))+'">'+(artDir()?cArt(k):'<b>'+esc(cName(k).charAt(0))+'</b>')+'</i>';}).join('')+'</div>';}
+      if(tk==null&&S.x[i])inner+='<span class="xm">✕</span>';
+      else if(tk==null&&prog.auto&&(rowHas[y]||colHas[x]))inner+='<span class="xm auto">✕</span>';}
     h+='<div class="'+cls+'" data-i="'+i+'" style="--rc:'+rCol(P.room[i])+'" title="'+esc(rName(P.room[i])+(pr?' · '+T.p[pr]:''))+'">'+inner+'</div>';}
   grid.innerHTML=h;drawWalls();if(TUT)setTimeout(layout,0);
   /* the case card */
@@ -111,7 +112,7 @@ function render(){var N=P.N,h='',i;applyTheme();
   if(hl){(hl.cells||[]).forEach(function(c){var el=grid.querySelector('.cell[data-i="'+c+'"]');if(el)el.classList.add('hl');});}
   $('legend').innerHTML=Array.from({length:P.K},function(_,k){return '<span><i style="background:'+rCol(k)+'"></i>'+esc(rName(k))+'</span>';}).join('');
   $('bAuto').classList.toggle('on',!!prog.auto);$('bHint').disabled=!!S.done;$('bUndo').disabled=!undo.length||!!S.done;
-  $('tip').textContent=armed!==null?'Now tap a square for '+cName(armed)+'.':'Tap a square to cross it out, tap again to put someone there. Or tap a face in the statements, then a square.';
+  $('tip').textContent=notesMode?'Notes mode: tap a square to mark who might have stood there. Tap ✏️ Notes again to go back.':armed!==null?'Now tap a square for '+cName(armed)+'.':'Tap a square to cross it out, tap again to put someone there. Or tap a face in the statements, then a square.';
   renderClues(res);
   if(hl){if(hl.face!=null){var f=$('clues').querySelector('.fc[data-c="'+hl.face+'"]');if(f)f.classList.add('hl');}if(hl.clue!=null){var l=$('clues').querySelector('li[data-q="'+hl.clue+'"]');if(l)l.classList.add('hl');}}}
 function drawWalls(){if(!P)return;var N=P.N,W=N*C,s='',i,wc=(getComputedStyle($('felt')).getPropertyValue('--wallc')||'#3a2412').trim(),ww=Math.max(5,C*.13);
@@ -154,13 +155,14 @@ function renderClues(res){var h='',full=res.full&&!S.done,order=[P.victim];for(v
     h+='<div class="who'+(armed===c?' armed':'')+'"><div class="fc'+(c===P.victim?' vic':'')+(S.pl[c]>=0?' on':'')+'" data-c="'+c+'" style="--tc:'+cCol(c)+'" title="Pick up '+esc(cName(c))+'">'+cArt(c)+'</div><div><div class="nm">'+esc(cName(c))+(c===P.victim?'<em>Victim</em>':'')+(S.done&&c===P.killer?'<em>Killer</em>':'')+'</div><ul>'+(L.length?L.map(li).join(''):'<li class="none">No statement.</li>')+'</ul></div></div>';});
   var G=[];P.clues.forEach(function(qq,qi){if(qq.a==null)G.push(qi);});
   if(G.length)h+='<div class="who notes"><div class="fc">🕵️</div><div><div class="nm">Detective\'s notes</div><ul>'+G.map(li).join('')+'</ul></div></div>';
-  $('clues').innerHTML=h;}
+  $('clues').innerHTML=h;var mp=$('memo');if(mp&&document.activeElement!==mp)mp.value=S.memo||'';}
 $('case').addEventListener('click',function(e){if(e.target.id==='cNext'&&TUT){TUT.step++;render();}else if(e.target.id==='cSkip')endTut();});
+var memoT=null;$('memo').addEventListener('input',function(){S.memo=this.value.slice(0,4000);clearTimeout(memoT);memoT=setTimeout(saveS,400);});
 $('clues').addEventListener('click',function(e){var f=e.target.closest('.fc[data-c]');if(f&&!S.done){var c=+f.getAttribute('data-c');armed=armed===c?null:c;closePicker();render();return;}
   var l=e.target.closest('li[data-q]');if(l){var qi=+l.getAttribute('data-q');if(S.st[qi])delete S.st[qi];else S.st[qi]=1;saveS();l.classList.toggle('st',!!S.st[qi]);}});
 
 /* ---------- moves ---------- */
-function snap(){undo.push(JSON.stringify({pl:S.pl,x:S.x}));if(undo.length>200)undo.shift();}
+function snap(){undo.push(JSON.stringify({pl:S.pl,x:S.x,n:S.n}));if(undo.length>200)undo.shift();}
 function placeAt(c,cell){snap();for(var k=0;k<P.N;k++)if(S.pl[k]===cell)S.pl[k]=-1;S.pl[c]=cell;delete S.x[cell];start();sfx('place');after();}
 function clearAt(cell){snap();for(var k=0;k<P.N;k++)if(S.pl[k]===cell)S.pl[k]=-1;delete S.x[cell];sfx('tick');after();}
 function crossAt(cell){snap();S.x[cell]=1;start();sfx('tick');after();}
@@ -169,31 +171,38 @@ function after(){saveS();if(TUT)tutAdvance();var r=E.check(P,S.pl);render();
 grid.addEventListener('click',function(e){var el=e.target.closest('.cell');if(!el||!P||S.done)return;var i=+el.getAttribute('data-i');
   if(P.blocked[i]){toast('Nobody can stand on '+T.p[P.prop[i]]+'.');return;}
   if(armed!==null){var c=armed;armed=null;placeAt(c,i);return;}
+  if(notesMode){openPicker(i,el,true);return;}
   var occ=S.pl.indexOf(i);
   if(occ>=0||S.x[i])openPicker(i,el);else crossAt(i);});
 grid.addEventListener('contextmenu',function(e){var el=e.target.closest('.cell');if(!el||S.done)return;e.preventDefault();var i=+el.getAttribute('data-i');if(S.pl.indexOf(i)>=0||S.x[i])clearAt(i);});
 
 /* quick picker */
 var pk=$('picker'),pkCell=-1;
-function openPicker(i,el){pkCell=i;var h='<div class="ph">Who was standing here?</div>',order=[];for(var k=0;k<P.N;k++)if(k!==P.victim)order.push(k);order.push(P.victim);
-  order.forEach(function(k){h+='<button type="button" data-c="'+k+'" class="'+(S.pl[k]>=0&&S.pl[k]!==i?'used':'')+'"><i style="--tc:'+cCol(k)+(k===P.victim?';box-shadow:0 0 0 2px #dc2626':'')+'">'+cArt(k)+'</i>'+esc(cName(k))+'</button>';});
-  h+='<button type="button" class="wide" data-a="x">✕ Cross it out</button><button type="button" class="wide" data-a="clear">Clear the square</button>';
+var pkNotes=false;
+function openPicker(i,el,notes){pkCell=i;pkNotes=!!notes;var cur=S.n[i]||[],h='<div class="ph">'+(notes?'✏️ Notes: who <b>might</b> have been here?':'Who was standing here?')+'</div>',order=[];for(var k=0;k<P.N;k++)if(k!==P.victim)order.push(k);order.push(P.victim);
+  order.forEach(function(k){h+='<button type="button" data-c="'+k+'" class="'+(notes?(cur.indexOf(k)>=0?'non':''):(S.pl[k]>=0&&S.pl[k]!==i?'used':''))+'"><i style="--tc:'+cCol(k)+(k===P.victim?';box-shadow:0 0 0 2px #dc2626':'')+'">'+cArt(k)+'</i>'+esc(cName(k))+'</button>';});
+  h+=notes?'<button type="button" class="wide" data-a="nclear">Clear notes here</button><button type="button" class="wide" data-a="ndone">Done</button>':'<button type="button" class="wide" data-a="x">✕ Cross it out</button><button type="button" class="wide" data-a="note">✏️ Add notes</button><button type="button" class="wide" data-a="clear">Clear the square</button>';
   pk.innerHTML=h;pk.classList.remove('hide');
   var fr=$('felt').getBoundingClientRect(),r=el.getBoundingClientRect(),w=pk.offsetWidth,hh=pk.offsetHeight;
   var x=Math.min(Math.max(6,r.left-fr.left+r.width/2-w/2),fr.width-w-6),y=r.bottom-fr.top+6;if(y+hh>fr.height-6)y=Math.max(6,r.top-fr.top-hh-6);
   pk.style.left=x+'px';pk.style.top=y+'px';}
 function closePicker(){pk.classList.add('hide');pkCell=-1;}
-pk.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var i=pkCell;closePicker();
+pk.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var i=pkCell;
+  if(pkNotes){var a=b.getAttribute('data-a');if(a==='ndone'){closePicker();return;}snap();
+    if(a==='nclear')delete S.n[i];else{var k=+b.getAttribute('data-c'),L=(S.n[i]||[]).slice(),j=L.indexOf(k);if(j>=0)L.splice(j,1);else{L.push(k);L.sort(function(x,y){return x-y;});}if(L.length)S.n[i]=L;else delete S.n[i];b.classList.toggle('non',j<0);}
+    saveS();sfx('tick');render();if(a==='nclear'){closePicker();}return;}
+  if(b.getAttribute('data-a')==='note'){closePicker();var el2=grid.querySelector('.cell[data-i="'+i+'"]');if(el2)openPicker(i,el2,true);return;}
+  closePicker();
   if(b.hasAttribute('data-c'))placeAt(+b.getAttribute('data-c'),i);else if(b.getAttribute('data-a')==='x'){snap();for(var k=0;k<P.N;k++)if(S.pl[k]===i)S.pl[k]=-1;S.x[i]=1;sfx('tick');after();}else clearAt(i);});
 document.addEventListener('pointerdown',function(e){if(!pk.classList.contains('hide')&&!e.target.closest('#picker')&&!e.target.closest('.cell'))closePicker();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){closePicker();if(armed!==null){armed=null;render();}}
   if((e.key==='z'||e.key==='Z')&&(e.ctrlKey||e.metaKey)){e.preventDefault();doUndo();}});
 
 /* ---------- buttons ---------- */
-function doUndo(){if(!undo.length||S.done)return;var u=JSON.parse(undo.pop());S.pl=u.pl;S.x=u.x;saveS();render();}
+function doUndo(){if(!undo.length||S.done)return;var u=JSON.parse(undo.pop());S.pl=u.pl;S.x=u.x;S.n=u.n||{};saveS();render();}
 $('bUndo').onclick=doUndo;
 $('bAuto').onclick=function(){prog.auto=!prog.auto;saveProg();render();toast(prog.auto?'Auto-X on: rows and columns cross out for you':'Auto-X off');};
-$('bReset').onclick=function(){if(S.done){S.done=0;S.t=0;S.hints=0;}snap();S.pl=new Array(P.N).fill(-1);S.x={};S.st={};armed=null;saveS();render();};
+$('bReset').onclick=function(){if(S.done){S.done=0;S.t=0;S.hints=0;}snap();S.pl=new Array(P.N).fill(-1);S.x={};S.n={};S.st={};armed=null;saveS();render();};
 $('bHint').onclick=function(){if(S.done)return;if(S.tut){toast('Follow the coach above the board.');return;}var wrong=[];for(var k=0;k<P.N;k++)if(S.pl[k]!==P.sol[k])wrong.push(k);if(!wrong.length)return;
   var c=wrong[Math.floor(Math.random()*wrong.length)];S.t+=30;S.hints++;toast(cName(c)+' goes here (+30 seconds)');placeAt(c,P.sol[c]);clock();};
 
@@ -232,6 +241,7 @@ function drawLevels(){var tot=Object.keys(prog.d).length,lo=[1,51,101,151];
   $('lgrid').innerHTML=h;}
 $('tiers').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;lvTier=+b.getAttribute('data-t');drawLevels();});
 $('lgrid').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;$('lsheet').classList.add('hide');load(+b.getAttribute('data-l'));});
+var notesMode=false;$('bNotes').onclick=function(){notesMode=!notesMode;armed=null;closePicker();$('bNotes').classList.toggle('on',notesMode);render();toast(notesMode?'Notes on: tap a square to mark who might have been there':'Notes off');};
 $('bLevels').onclick=openLevels;$('bTut').onclick=startTut;$('bLClose').onclick=function(){$('lsheet').classList.add('hide');};
 
 /* ---------- sound ---------- */
