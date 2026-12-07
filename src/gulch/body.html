@@ -1,0 +1,47 @@
+<div class="wrap">
+  <span class="pill"><i></i>Arcade &#xb7; Game Parlor</span>
+  <h1>Gulch Mystery.<span>Who did it, with what, and where?</span></h1>
+  <p class="sub">Somebody shot the town&#x2019;s mine owner, and the case file holds the answer: <b>one suspect, one weapon, one room</b>. Walk the streets of Dusty Gulch, make suggestions in each building and see which cards the other detectives can show you. The first to make the right <b>accusation</b> wins. Play against AI detectives or <b>live online</b> with real people.</p>
+  <div id="felt">
+    <div class="lobby" id="lobby">
+      <div class="lbox">
+        <div class="lt">&#x1f50e; Gulch Mystery</div>
+        <div class="lsub">Pick who you play and how many detectives join you.</div>
+        <div class="lsec">You play as</div>
+        <div class="who" id="who"></div>
+        <div class="lsec">AI detectives</div>
+        <div class="seg" id="nAi"><button type="button" data-v="2">2</button><button type="button" data-v="3" class="on">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div>
+        <div class="lsec">AI skill</div>
+        <div class="seg" id="lvl"><button type="button" data-v="easy">Rookie</button><button type="button" data-v="normal" class="on">Sharp</button></div>
+        <div class="lbtns"><button class="go" type="button" id="bSolo">&#x1f920; Play vs AI</button><button class="go alt" type="button" id="bOnline">&#x1f310; Play online</button></div>
+        <button class="lnk" type="button" id="bRules">How to play</button>
+      </div>
+      <div class="lbox hide" id="room">
+        <div class="lt">&#x1f310; Online table <span id="tblN"></span></div>
+        <div class="lsub" id="roomSt">Connecting&#x2026;</div>
+        <div class="roster" id="roster"></div>
+        <div class="lsec">Fill empty seats with AI detectives up to</div>
+        <div class="seg" id="nTot"><button type="button" data-v="3">3</button><button type="button" data-v="4" class="on">4</button><button type="button" data-v="5">5</button><button type="button" data-v="6">6</button></div>
+        <div class="lbtns"><button class="go" type="button" id="bStart">Start the game</button><button class="go gh" type="button" id="bLeave">Back</button></div>
+      </div>
+    </div>
+    <div class="game hide" id="game">
+      <div class="bcol"><div class="board" id="board"></div></div>
+      <div class="side" id="side">
+        <div class="turn" id="turn"></div>
+        <div class="acts" id="acts"></div>
+        <div class="dice" id="dice"></div>
+        <div class="sec">Your cards</div>
+        <div class="hand" id="hand"></div>
+        <div class="sec">Detective notes <small>tap a box to mark it</small></div>
+        <div class="notes" id="notes"></div>
+        <div class="sec">Case log</div>
+        <div class="log" id="log"></div>
+        <button class="lnk" type="button" id="bQuit">Leave game</button>
+      </div>
+    </div>
+    <div class="sheet hide" id="dlg"><div class="box" id="dbox"></div></div>
+    <div class="toast" id="toast"></div>
+  </div>
+  <p class="rules"><b>How to play:</b> one suspect, one weapon and one room are sealed in the case file, and every other card is dealt out. On your turn, <b>roll</b> and walk that many squares, or take a <b>mine tunnel</b> between corner buildings. When you walk into a building you may make a <b>suggestion</b>: name a suspect and a weapon in that room. Going around the table, the first detective holding any of those cards must secretly show you one. Keep your notes, and when you are sure, make an <b>accusation</b>. Right, and you win; wrong, and you are out of the game but still show cards.</p>
+</div>
