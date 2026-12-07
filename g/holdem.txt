@@ -2884,6 +2884,10 @@ function initLive(){
 /* ---------- debug / test API ---------- */
 function parseCard(t){var m=/^(10|[2-9TJQKA])([shdc])$/i.exec(t);if(!m)throw new Error('bad card '+t);var r=m[1].toUpperCase();
   r=r==='A'?1:r==='K'?13:r==='Q'?12:r==='J'?11:r==='T'||r==='10'?10:+r;return {r:r,s:m[2].toLowerCase(),id:0};}
+/* quests: count every hand you're dealt into (solo, hosting or a guest at a shared table) */
+(function(){var lastH=null;setInterval(function(){try{var st=window.__holdem_dbg.state();if(!st||st.hand==null||st.hand===lastH)return;
+  var me=st.mode==='view'?(st.mySeat!=null?st.players[st.mySeat]:null):st.players&&st.players[0];
+  if(me&&!me.out&&st.phase&&st.phase!=='idle'&&st.phase!=='lobby'){lastH=st.hand;if(parent!==window)parent.postMessage({arcade:'quest',ev:'sit',n:1},'*');}}catch(e){}},1500);})();
 window.__holdem_dbg={
   state:function(){
     if(LV.mode==='view'){var st=LV.lastState||{players:[]},t2=0;st.players.forEach(function(p){t2+=(+p.chips||0)+(+p.total||0);});

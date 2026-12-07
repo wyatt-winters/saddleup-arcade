@@ -1195,7 +1195,7 @@ var SUQ=(function(){
     ['bc1','e','Play a hand of Baccarat','bacc','bet',1],
     ['cp1','e','Roll the dice at Craps','craps','bet',1],
     ['wr1','e','Play a hand of Casino War','war','bet',1],
-    ['he1','e','Sit in on Texas Hold\u2019em','holdem','bet',1],
+    ['he1','e','Sit in on Texas Hold\u2019em','holdem','sit',1],
     ['pa1','e','Stop by the Game Parlor','parlor','open',1],
     ['so1','e','Sit down at Solitaire','sol','open',1],
     ['ms1','e','Sit down at Mahjong Solitaire','mjsol','open',1],
