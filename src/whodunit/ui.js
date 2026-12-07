@@ -62,11 +62,19 @@ function load(L){TUT=null;if(S)saveS();stop();L=Math.max(1,Math.min(E.LEVELS,L|0
 
 /* ---------- drawing ---------- */
 var grid=$('grid'),walls=$('walls'),rl=$('rlabels'),C=58;
-function vh(){var h=window.innerHeight;try{if(window.top&&window.top.innerHeight)h=Math.min(h,window.top.innerHeight);}catch(e){}return h;}
-function layout(){if(!P)return;var felt=$('felt'),fw=felt.clientWidth-28,wide=window.innerWidth>900,fs=document.documentElement.classList.contains('fs');
-  var avail=wide?fw-380-26:fw-4,maxH=wide?vh()-350:avail;
-  C=Math.floor(Math.min((avail-18)/P.N,(Math.max(maxH,300)-18)/P.N,wide?104:84));C=Math.max(38,C);grid.style.setProperty('--c',C+'px');
-  $('felt').classList.toggle('bigc',C>=64);drawWalls();
+/* how much screen is really left below the board, even inside the arcade's nested frames */
+function screenBox(){var w=window,top=0,h=window.innerHeight,W=window.innerWidth;
+  try{var el=$('gwrap');top=el.getBoundingClientRect().top+(w.scrollY||0);
+    while(w.frameElement&&w.parent&&w.parent!==w){var fr=w.frameElement.getBoundingClientRect();w=w.parent;top+=fr.top+(w.scrollY||0);}
+    h=w.innerHeight;W=Math.min(W,w.innerWidth);top-=(w.scrollY||0)?0:0;}catch(e){}
+  return {h:h,top:top,w:W};}
+function layout(){if(!P)return;var felt=$('felt'),fw=felt.clientWidth-28,wide=window.innerWidth>900;
+  var sideW=wide?Math.round(Math.max(340,Math.min(520,fw*.27))):0;felt.style.setProperty('--sidew',sideW+'px');
+  var sb=screenBox(),availW=wide?fw-sideW-26:fw-4,availH=wide?sb.h-Math.max(0,Math.min(sb.top,sb.h*.45))-64:availW;
+  if(availH<260)availH=Math.max(260,sb.h*.6);
+  C=Math.floor(Math.min((availW-18)/P.N,(availH-18)/P.N,170));C=Math.max(38,C);grid.style.setProperty('--c',C+'px');
+  var bw=C*P.N+18;$('case').style.maxWidth=wide?Math.max(bw,420)+'px':'';
+  felt.classList.toggle('bigc',C>=64);felt.style.setProperty('--cs',Math.min(1.35,Math.max(1,C/80)).toFixed(2));drawWalls();
   var gh=$('gwrap').offsetHeight+$('case').offsetHeight+10;$('clues').style.maxHeight=wide?Math.max(260,gh-60)+'px':'none';}
 window.addEventListener('resize',layout);
 function render(){var N=P.N,h='',i;applyTheme();
@@ -229,6 +237,6 @@ function sfx(k){if(k==='place'){tone(660,0,.12);tone(990,.05,.14);}else if(k==='
 
 var tT=null;function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(function(){t.classList.remove('on');},2200);}
 window.addEventListener('pagehide',function(){if(S)saveS();});
-applyTheme();if(!prog.tut)startTut();else load(prog.cur||1);setTimeout(layout,60);
+applyTheme();if(!prog.tut)startTut();else load(prog.cur||1);setTimeout(layout,60);setTimeout(layout,500);try{document.fonts.ready.then(layout);}catch(e){}
 window.__md_dbg={tut:startTut,tstep:function(){return TUT&&TUT.step;},P:function(){return P;},S:function(){return S;},load:load,solve:function(skip){S.pl=P.sol.slice();if(skip!=null)S.pl[skip]=-1;saveS();after();},place:placeAt,theme:function(){return TK;}};
 })();

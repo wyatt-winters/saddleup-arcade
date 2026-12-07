@@ -852,8 +852,14 @@ function isRed(c){return c.s==='h'||c.s==='d';}
 var SUIT_ART={"s": "https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ae40040736386d0dc63e41f.webp", "h": "https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ae4004036aa4a07e862e181.webp", "d": "https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ae40040c9d5b7168d177bd6.webp", "c": "https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ae40040c9d5b7168d177bc7.webp"};
 function suitSvg(s,cls){return '<svg class="'+(cls||'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(SUIT_ART[s]?'<image href="'+SUIT_ART[s]+'" x="0" y="0" width="24" height="24"/>':'<path d="'+SUIT_PATH[s]+'" fill="currentColor"/>')+'</svg>';}
 function safeUrl(u){return (typeof u==='string'&&/^(https?:)?\/\//i.test(u))?u.replace(/["'()\\<>\s]/g,encodeURIComponent):'';}
+var CARD_SKIN_ART={"arcane":["J","K","Q"],"badlands":["J","K","Q"],"beach":["J","K","Q"],"classic":["J","K","Q"],"comic":["J","K","Q"],"goofy":["J","K","Q"],"pirate":["J","K","Q"],"real":["J","K","Q"],"vegas":["J","K","Q"],"wasteland":["J","K","Q"],"xmas":["J","K","Q"]};
+try{var _cst=document.createElement('style');_cst.textContent='.card.hasart .art::after{display:none!important}';(document.head||document.documentElement).appendChild(_cst);}catch(e){}/* no extra frame over face-card art */
+/* face cards follow the arcade skin: art/<skin>/card_K_h.webp for one suit, else card_K.webp for all four */
+function cardSkinDir(){var d=document.documentElement,k=d.getAttribute('data-season')||d.getAttribute('data-skin')||'anime';if(k==='anime')k='classic';return CARD_SKIN_ART[k]?k:'';}
+function skinCardArt(c,k){var dir=cardSkinDir(),L=dir&&CARD_SKIN_ART[dir];if(!L)return '';var st=L.indexOf(k+'_'+c.s)>=0?k+'_'+c.s:(L.indexOf(k)>=0?k:'');return st?'https://saddleup-arcade.vercel.app/art/'+dir+'/card_'+st+'.webp?v=1':'';}
+try{new MutationObserver(function(){var dir=cardSkinDir();if(!dir)return;[].forEach.call(document.querySelectorAll('img[src*="/card_"]'),function(im){var s=im.getAttribute('src'),m=s.match(/\/art\/([a-z]+)\/card_([A-Z0-9_a-z]+)\.webp/);if(!m||m[2]==='back'||m[1]===dir)return;var st=m[2],L=CARD_SKIN_ART[dir];if(L.indexOf(st)<0)st=st.split('_')[0];if(L.indexOf(st)>=0)im.setAttribute('src',s.replace(m[0],'/art/'+dir+'/card_'+st+'.webp'));});}).observe(document.documentElement,{attributes:true,attributeFilter:['data-skin','data-season']});}catch(e){}
 function artFor(c){
-  var k=RANK_TXT[c.r];var e=FACE_ART&&FACE_ART[k];
+  var k=RANK_TXT[c.r];if(cardSkinDir())return skinCardArt(c,k);/* the skin's own borderless set wins; Aces without art are drawn clean */var e=FACE_ART&&FACE_ART[k];
   if(!e)return '';if(typeof e==='string')return safeUrl(e);return safeUrl(e[c.s]||e.all||'');
 }
 function cardFrontHTML(c){
