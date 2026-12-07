@@ -202,6 +202,17 @@ html.fs #felt{flex:1;min-height:0;overflow:auto;padding-top:46px}
 .tok .tn{font-size:calc(9.5px*var(--cs,1))}
 .rlabels span{font-size:calc(10px*var(--cs,1))}
 @media (max-width:900px){.side{width:auto}}
+
+/* painted art */
+.ci{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;pointer-events:none;-webkit-user-drag:none}
+.tok{overflow:visible}.tok .ci{border-radius:50%;position:absolute;inset:0;width:100%;height:100%;object-position:50% 20%}
+.tok .kn,.tok .tn{z-index:2}
+.who .fc{overflow:hidden}.who .fc .ci{border-radius:10px;object-position:50% 20%}
+.who .fc.on{overflow:visible}.who .fc.on .ci{border-radius:10px}
+.case .vt{overflow:hidden}.case .vt .ci{border-radius:50%}
+.picker button i{overflow:hidden}.picker button i .ci{border-radius:50%}
+.cell .pi{position:relative;z-index:1;width:86%;height:86%;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(0,0,0,.35));pointer-events:none}
+.cell .pi.mini{position:absolute;right:1px;bottom:0;width:38%;height:38%;z-index:3}
 </style>
 <style>.wrap{padding-top:12px!important}</style><style>:root{--su-word:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad790e8c5c884efe3e529e6.svg");--su-mark:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad79093c5c884efe3e51d61.svg")}.pill>i:first-child{width:22px!important;height:22px!important;border-radius:0!important;background:var(--su-mark) center/contain no-repeat!important;box-shadow:none!important;margin:-4px 0}</style><style>
 html.fs,html.fs body{height:100%;overflow:hidden!important}
@@ -1013,6 +1024,13 @@ var winT=null,P=null,S=null,prog=lsg('su_md_prog')||{d:{},cur:1,auto:true},armed
 if(prog.auto===undefined)prog.auto=true;
 function cName(i){return i===P.victim?T.v[P.victimPick][0]:T.s[P.cast[i]][0];}
 function cGlyph(i){return i===P.victim?T.v[P.victimPick][1]:T.s[P.cast[i]][1];}
+/* painted art for skins that have it (art/whodunit/<skin>/), emoji otherwise */
+var WDART={classic:1,xmas:1,beach:1,comic:1,wasteland:1,vegas:1,pirate:1};
+function artDir(){var k=TK==='anime'?'classic':TK;return WDART[k]?k:'';}
+function artUrl(f){var d=artDir();return d?'https://saddleup-arcade.vercel.app/art/whodunit/'+d+'/'+f+'.webp?v=1':'';}
+function cFile(i){return i===P.victim?'wd_v'+(P.victimPick+1):'wd_s'+(P.cast[i]+1);}
+function cArt(i){var u=artUrl(cFile(i));return u?'<img class="ci" src="'+u+'" alt="" draggable="false">':cGlyph(i);}
+function pArt(pr,mini){var u=artUrl('wd_'+pr);return u?'<img class="pi'+(mini?' mini':'')+'" src="'+u+'" alt="" draggable="false">':'<span class="pr'+(mini?' mini':'')+'">'+(T.g[pr]||'▪')+'</span>';}
 function cCol(i){return i===P.victim?'#26262c':MD_TOK[P.cast[i]];}
 function rName(k){return T.r[P.roomNames[k]];}
 function rCol(k){return T.c.rooms[P.roomNames[k]];}
@@ -1078,10 +1096,10 @@ function render(){var N=P.N,h='',i;applyTheme();
   for(i=0;i<N*N;i++){var y=i/N|0,x=i%N,pr=P.prop[i],cls='cell'+(P.blocked[i]?' blk':'')+(pr==='rug'?' rug':'')+(armed!==null&&!P.blocked[i]?' armed':'')+(vr>=0&&P.room[i]===vr?' vroom':'');
     var inner='';
     if(P.blocked[i]){cls+=' f'+(P.roomNames[P.room[i]]%4);}
-    if(P.blocked[i])inner=pr==='table'?'<span class="tbl" style="--tb:'+(T.c.tbl||'#8b5a2b')+'"><i></i></span>':'<span class="pr">'+(T.g[pr]||'▪')+'</span>';
+    if(P.blocked[i])inner=pr==='table'&&!artDir()?'<span class="tbl" style="--tb:'+(T.c.tbl||'#8b5a2b')+'"><i></i></span>':pArt(pr);
     else{var tk=at[i];cls+=' f'+(P.roomNames[P.room[i]]%4);
-      if((pr==='bed'||pr==='chair'))inner+='<span class="pr'+(tk!=null?' mini':'')+'">'+T.g[pr]+'</span>';
-      if(tk!=null){inner+='<div class="tok'+(tk===P.victim?' vic':'')+(res.bad[tk]?' bad':'')+'" style="--tc:'+cCol(tk)+'" title="'+esc(cName(tk))+'">'+cGlyph(tk)+(killerShow&&tk===P.killer?'<span class="kn">🔪</span>':'')+'<b class="tn">'+esc(cName(tk).split(' ').slice(-1)[0])+'</b></div>';}
+      if((pr==='bed'||pr==='chair'))inner+=pArt(pr,tk!=null);
+      if(tk!=null){inner+='<div class="tok'+(tk===P.victim?' vic':'')+(res.bad[tk]?' bad':'')+'" style="--tc:'+cCol(tk)+'" title="'+esc(cName(tk))+'">'+cArt(tk)+(killerShow&&tk===P.killer?'<span class="kn">🔪</span>':'')+'<b class="tn">'+esc(cName(tk).split(' ').slice(-1)[0])+'</b></div>';}
       else if(S.x[i])inner+='<span class="xm">✕</span>';
       else if(prog.auto&&(rowHas[y]||colHas[x]))inner+='<span class="xm auto">✕</span>';}
     h+='<div class="'+cls+'" data-i="'+i+'" style="--rc:'+rCol(P.room[i])+'" title="'+esc(rName(P.room[i])+(pr?' · '+T.p[pr]:''))+'">'+inner+'</div>';}
@@ -1091,7 +1109,7 @@ function render(){var N=P.N,h='',i;applyTheme();
     $('case').innerHTML='<div class="coach"><div class="cn">'+(TUT.step+1)+'/'+stp.length+'</div><div class="ct">'+cur.t+'</div><div class="cb">'+(cur.next?'<button type="button" class="cnext" id="cNext">Next ▸</button>':'')+'<button type="button" class="cskip" id="cSkip">Skip tutorial</button></div></div>';
     $('case').classList.add('tutc');}
   else{$('case').classList.remove('tutc');
-  $('case').innerHTML='<div class="vt">'+cGlyph(P.victim)+'</div><div><b>'+esc(cName(P.victim))+'</b> was found dead at '+esc(T.place)+'.<small>'+(S.done?'Case closed: '+esc(cName(P.killer))+' did it.':'Who was alone with them? Place all '+P.N+' people to find out.')+'</small></div>';}
+  $('case').innerHTML='<div class="vt">'+cArt(P.victim)+'</div><div><b>'+esc(cName(P.victim))+'</b> was found dead at '+esc(T.place)+'.<small>'+(S.done?'Case closed: '+esc(cName(P.killer))+' did it.':'Who was alone with them? Place all '+P.N+' people to find out.')+'</small></div>';}
   $('sub2').textContent=P.tut?'Tutorial · '+N+'×'+N:'Case #'+P.level+' · '+P.tierName+' · '+N+'×'+N;
   var hl=TUT&&tutSteps()[TUT.step]&&tutSteps()[TUT.step].hl;
   if(hl){(hl.cells||[]).forEach(function(c){var el=grid.querySelector('.cell[data-i="'+c+'"]');if(el)el.classList.add('hl');});}
@@ -1137,7 +1155,7 @@ function holds(qq){var N=P.N,pl=S.pl,a=qq.a!=null?pl[qq.a]:0,b=qq.b!=null?pl[qq.
 function renderClues(res){var h='',full=res.full&&!S.done,order=[P.victim];for(var i=0;i<P.N;i++)if(i!==P.victim)order.push(i);
   function li(qi){var qq=P.clues[qi],bad=full&&holds(qq)===false;return '<li data-q="'+qi+'" class="'+(S.st[qi]?'st':'')+'"'+(bad?' style="color:#b91c1c;font-weight:800"':'')+'>'+esc(clueTxt(qq))+(bad?' ✗':'')+'</li>';}
   order.forEach(function(c){var L=[];P.clues.forEach(function(qq,qi){if(qq.a===c)L.push(qi);});
-    h+='<div class="who'+(armed===c?' armed':'')+'"><div class="fc'+(c===P.victim?' vic':'')+(S.pl[c]>=0?' on':'')+'" data-c="'+c+'" style="--tc:'+cCol(c)+'" title="Pick up '+esc(cName(c))+'">'+cGlyph(c)+'</div><div><div class="nm">'+esc(cName(c))+(c===P.victim?'<em>Victim</em>':'')+(S.done&&c===P.killer?'<em>Killer</em>':'')+'</div><ul>'+(L.length?L.map(li).join(''):'<li class="none">No statement.</li>')+'</ul></div></div>';});
+    h+='<div class="who'+(armed===c?' armed':'')+'"><div class="fc'+(c===P.victim?' vic':'')+(S.pl[c]>=0?' on':'')+'" data-c="'+c+'" style="--tc:'+cCol(c)+'" title="Pick up '+esc(cName(c))+'">'+cArt(c)+'</div><div><div class="nm">'+esc(cName(c))+(c===P.victim?'<em>Victim</em>':'')+(S.done&&c===P.killer?'<em>Killer</em>':'')+'</div><ul>'+(L.length?L.map(li).join(''):'<li class="none">No statement.</li>')+'</ul></div></div>';});
   var G=[];P.clues.forEach(function(qq,qi){if(qq.a==null)G.push(qi);});
   if(G.length)h+='<div class="who notes"><div class="fc">🕵️</div><div><div class="nm">Detective\'s notes</div><ul>'+G.map(li).join('')+'</ul></div></div>';
   $('clues').innerHTML=h;}
@@ -1162,7 +1180,7 @@ grid.addEventListener('contextmenu',function(e){var el=e.target.closest('.cell')
 /* quick picker */
 var pk=$('picker'),pkCell=-1;
 function openPicker(i,el){pkCell=i;var h='<div class="ph">Who was standing here?</div>',order=[];for(var k=0;k<P.N;k++)if(k!==P.victim)order.push(k);order.push(P.victim);
-  order.forEach(function(k){h+='<button type="button" data-c="'+k+'" class="'+(S.pl[k]>=0&&S.pl[k]!==i?'used':'')+'"><i style="--tc:'+cCol(k)+(k===P.victim?';box-shadow:0 0 0 2px #dc2626':'')+'">'+cGlyph(k)+'</i>'+esc(cName(k))+'</button>';});
+  order.forEach(function(k){h+='<button type="button" data-c="'+k+'" class="'+(S.pl[k]>=0&&S.pl[k]!==i?'used':'')+'"><i style="--tc:'+cCol(k)+(k===P.victim?';box-shadow:0 0 0 2px #dc2626':'')+'">'+cArt(k)+'</i>'+esc(cName(k))+'</button>';});
   h+='<button type="button" class="wide" data-a="x">✕ Cross it out</button><button type="button" class="wide" data-a="clear">Clear the square</button>';
   pk.innerHTML=h;pk.classList.remove('hide');
   var fr=$('felt').getBoundingClientRect(),r=el.getBoundingClientRect(),w=pk.offsetWidth,hh=pk.offsetHeight;

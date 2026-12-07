@@ -193,3 +193,14 @@ html.fs #felt{flex:1;min-height:0;overflow:auto;padding-top:46px}
 .tok .tn{font-size:calc(9.5px*var(--cs,1))}
 .rlabels span{font-size:calc(10px*var(--cs,1))}
 @media (max-width:900px){.side{width:auto}}
+
+/* painted art */
+.ci{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;pointer-events:none;-webkit-user-drag:none}
+.tok{overflow:visible}.tok .ci{border-radius:50%;position:absolute;inset:0;width:100%;height:100%;object-position:50% 20%}
+.tok .kn,.tok .tn{z-index:2}
+.who .fc{overflow:hidden}.who .fc .ci{border-radius:10px;object-position:50% 20%}
+.who .fc.on{overflow:visible}.who .fc.on .ci{border-radius:10px}
+.case .vt{overflow:hidden}.case .vt .ci{border-radius:50%}
+.picker button i{overflow:hidden}.picker button i .ci{border-radius:50%}
+.cell .pi{position:relative;z-index:1;width:86%;height:86%;object-fit:contain;filter:drop-shadow(0 4px 3px rgba(0,0,0,.35));pointer-events:none}
+.cell .pi.mini{position:absolute;right:1px;bottom:0;width:38%;height:38%;z-index:3}
