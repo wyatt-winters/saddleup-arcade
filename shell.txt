@@ -905,8 +905,8 @@ var PIPS={'2':[[50,18],[50,82]],'3':[[50,18],[50,50],[50,82]],'4':[[29,18],[71,1
  '10':[[29,18],[71,18],[50,29],[29,39],[71,39],[29,61],[71,61],[50,71],[29,82],[71,82]]};
 function pcLk(V){return String(V.lk||'Classic').toLowerCase().replace(/[^a-z]/g,'');}
 function pcSuit(k,su,S){var m=RDSUIT[k];return m&&m[su]?'<img src="'+esc(m[su])+'" alt="">':S;}
-function pcNum(k,r){var m=RDNUM[k];return m&&m[r]?'<img src="'+esc(m[r])+'" alt="'+r+'">':r;}
-function pcPH(c,V,lk){var S={s:'♠',h:'♥',d:'♦',c:'♣'}[c.suit],red=c.suit==='h'||c.suit==='d',r=c.rank,k=pcLk(V),face=/^[JQK]$/.test(r),sg=pcSuit(k,c.suit,S),nm=pcNum(k,r);
+function pcNum(k,r,red){var m=RDNUM[k],u=m&&(m[r+(red?'_r':'_k')]||m[r]);return u?'<img src="'+esc(u)+'" alt="'+r+'">':r;}
+function pcPH(c,V,lk){var S={s:'♠',h:'♥',d:'♦',c:'♣'}[c.suit],red=c.suit==='h'||c.suit==='d',r=c.rank,k=pcLk(V),face=/^[JQK]$/.test(r),sg=pcSuit(k,c.suit,S),nm=pcNum(k,r,red);
   var cor='<div class="pcC"><b>'+nm+'</b><i>'+sg+'</i></div><div class="pcC b"><b>'+nm+'</b><i>'+sg+'</i></div>',mid;
   if(face)mid='<div class="pcM"><span class="pcE">'+({J:'🤠',Q:'👑',K:'🤴'}[r])+'</span>'+(lk?'':'<small>'+esc(V.lk)+' art coming soon</small>')+'</div>';
   else if(r==='A')mid='<div class="pcP"><span class="pp ace" style="left:50%;top:50%">'+sg+'</span></div>';
