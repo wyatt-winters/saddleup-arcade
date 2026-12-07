@@ -1123,9 +1123,11 @@ html.fs .nbz{inset:8px}
 html.fsnarrow .nbz.zn{padding-top:30px}
 
 /* Respin Charge (the S scatter) and the Stampede track */
-.sy .ts.rch .nimg{left:10%;top:3%;width:80%;height:74%}
+.sy .ts.rch .nimg{left:8%;top:2%;width:84%;height:76%}
+.sy .ts.rch .nimg.dyn,.sy .tdx .nimg.dyn{left:16%}
 .sy .ts.rch .nimg.lit{animation:fzglow 1.1s ease-in-out infinite alternate}
-.sy .ts.rch b{background:linear-gradient(180deg,#e9d5ff,#a78bfa);color:#2e1065;letter-spacing:.08em}
+.sy .ts.rch b{left:9%;right:9%;font-size:calc(var(--cs)*.13);letter-spacing:.05em;line-height:1.35;color:#1a1205;background:var(--goldm);white-space:nowrap;overflow:hidden;box-shadow:0 0 0 1.5px #3b2a0e,0 0 8px rgba(167,139,250,.6)}
+.sy .ts.rch{box-shadow:inset 0 0 0 3px #f2d27e,inset 0 0 0 5px #3b2a0e,inset 0 0 20px rgba(0,0,0,.55),0 3px 10px rgba(0,0,0,.55),0 0 14px rgba(167,139,250,.45)}
 .mtr.near .mt{box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 0 0 1px #f2d27e,0 0 14px rgba(242,210,126,.7);animation:mnear 1s ease-in-out infinite alternate}
 .mtr.close .mt{animation-duration:.45s}
 .mtr.near .ml{color:#fff4c8;text-shadow:0 0 8px #f2d27e}
@@ -2476,7 +2478,8 @@ FZFRAME.ok=null;(function(){if(!FZFRAME.claimFrame){FZFRAME.ok=false;return;}var
 function fzFramed(){return !!FZFRAME.claimFrame&&FZFRAME.ok===true;}
 (function(){function pre(o,k){var u=o[k];if(!u||typeof u!=='string')return;try{var im=new Image();im.onerror=function(){o[k]='';try{if(!st.busy)placeGrid(gridLetters().map(function(c){return c.split('').map(function(ch){return CODE.indexOf(ch);});}));renderPaytable();closePtab();}catch(e){}};im.src=u;}catch(e){}}
   Object.keys(FZART).forEach(function(k){pre(FZART,k);});pre(FZFRAME,'claimFrame');pre(FZFRAME,'frenzyTitle');pre(FZFRAME,'lockedBoard');})();
-function fzImg(k,cls){var u=FZART[k];return u?'<img class="nimg'+(cls?' '+cls:'')+'" src="'+u+'" alt="" draggable="false">':'';}
+var DYNU='https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ae4001ed542268bb4c1cc14.webp';/* the dynamite art sits left of centre in its file */
+function fzImg(k,cls){var u=FZART[k];return u?'<img class="nimg'+(cls?' '+cls:'')+(u===DYNU?' dyn':'')+'" src="'+u+'" alt="" draggable="false">':'';}
 /* ---------- nugget family fallback drawings (used when an FZART entry is empty) ---------- */
 function lump(x,y,sc){return '<g transform="translate('+(x-50*sc).toFixed(1)+' '+(y-50*sc).toFixed(1)+') scale('+sc+')"><path d="M27 63L19 47 29 31 46 24 64 28 77 42 75 61 59 73 40 74Z" fill="url(#ngGold)" stroke="#5b3f12" stroke-width="3.5" stroke-linejoin="round"/>'+
   '<path d="M31 43l14-11 17 3M46 32l3 18 20 6M49 50l-12 12" stroke="rgba(122,79,20,.55)" stroke-width="2.2" fill="none" stroke-linejoin="round"/><path d="M33 40l11-8" stroke="#fffbe6" stroke-width="3" stroke-linecap="round"/><circle cx="62" cy="38" r="2.2" fill="#fffbe6"/></g>';}
