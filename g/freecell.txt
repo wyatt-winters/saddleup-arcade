@@ -801,6 +801,7 @@ function cardFrontHTML(c){
   }
   return h;
 }
+window.__mkCard=function(c,d){return makeCard(c,d);};/* test hook */
 function makeCard(c,down){
   var el=document.createElement('div');
   el.className='card '+(isRed(c)?'red':'blk')+(down?' down':'')+(c.r===1?' isace':'')+(c.r>10?' isface':'')+((c.r>10||c.r===1)&&artFor(c)?' hasart':'');
