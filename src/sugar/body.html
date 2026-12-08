@@ -1,0 +1,27 @@
+<div class="wrap">
+  <span class="pill"><i></i>Arcade &#xb7; Game Parlor</span>
+  <h1>Sugar Rush.<span>Swap, match, and set off sweet chain reactions.</span></h1>
+  <p class="sub">Swap two neighboring candies to line up <b>three or more</b> of a kind. Match four for a <b>Stripe</b>, an L or T for a <b>Wrapper</b>, five in a row for a <b>Rainbow Pop</b>, then swap specials together for big combos. 150 levels: reach the score, collect candies, or clear the syrup.</p>
+  <div id="felt">
+    <div class="map" id="map">
+      <div class="mtop"><div class="mt">&#x1f36c; Sugar Rush</div><div class="mstars" id="mstars"></div></div>
+      <div class="mgrid" id="mgrid"></div>
+    </div>
+    <div class="play hide" id="play">
+      <div class="sgh1">
+        <button class="hb" type="button" id="bBack" aria-label="Back to levels">&#x2039; Levels</button>
+        <div class="hlv" id="hLv">Level 1</div>
+        <div class="hmv"><b id="hMv">20</b><span>moves</span></div>
+      </div>
+      <div class="sgh2">
+        <div class="sc"><b id="hSc">0</b><div class="sbar"><i id="hBar"></i><em style="left:0%" id="st1"></em><em id="st2"></em><em id="st3"></em></div></div>
+        <div class="goal" id="hGoal"></div>
+      </div>
+      <div class="bwrap" id="bwrap"><div class="board" id="board"><div class="cells" id="cells"></div><div class="tiles" id="tiles"></div><div class="fxl" id="fxl"></div></div></div>
+      <div class="sgh3"><button class="hb" type="button" id="bHint">&#x1f4a1; Hint</button><button class="hb" type="button" id="bRestart">&#x21bb; Restart</button><button class="hb" type="button" id="bHelp">How to play</button></div>
+    </div>
+    <div class="sgsheet hide" id="dlg"><div class="sgbox" id="dbox"></div></div>
+    <div class="burst" id="burst"></div>
+  </div>
+  <p class="rules"><b>How to play:</b> drag a candy onto its neighbor (or tap one, then the other) to swap them. The swap only counts if it lines up three or more of the same candy. <b>Four in a line</b> makes a Stripe that clears its whole row or column. An <b>L or T shape</b> makes a Wrapper that blasts the candies around it. <b>Five in a line</b> makes a Rainbow Pop: swap it with any candy to clear every candy of that color. Swap two specials together for a bigger blast. Beat the level's goal before your moves run out; leftover moves turn into bonus Stripes at the end.</p>
+</div>
