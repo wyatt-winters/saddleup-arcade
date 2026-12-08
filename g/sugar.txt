@@ -154,6 +154,24 @@ h1 span{display:block;color:#f472b6}
 @keyframes conf{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
 .sgh1{position:relative}
 .sc>b{font-variant-numeric:tabular-nums}
+
+/* ---------- painted art ---------- */
+.sgt svg image{image-rendering:auto}
+.sgt svg{filter:drop-shadow(0 4px 3px rgba(60,0,40,.35))}
+.cl .jy{background:url(https://saddleup-arcade.vercel.app/art/sugar/syrup.webp) center/100% 100% no-repeat!important;box-shadow:none!important;opacity:.95}
+.cl .jy.j2{background:linear-gradient(rgba(190,24,93,.35),rgba(190,24,93,.35)),url(https://saddleup-arcade.vercel.app/art/sugar/syrup.webp) center/100% 100% no-repeat!important;box-shadow:inset 0 0 0 3px rgba(255,255,255,.7)!important;border-radius:16%}
+#felt.playing{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(60,0,60,.15)),url(https://saddleup-arcade.vercel.app/art/sugar/bg_play.webp) center/cover no-repeat}
+#felt.playing::before{opacity:.12}
+.board{background:rgba(255,255,255,.22);backdrop-filter:blur(3px)}
+.cl{background:rgba(255,255,255,.32)}.cl.alt{background:rgba(255,255,255,.2)}
+.wld{background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.05) 30%,rgba(0,0,0,.25)),var(--wb) center/cover no-repeat,var(--wc)}
+.wh b{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 10px rgba(0,0,0,.35)}
+.wh span{background:rgba(0,0,0,.4)}
+.goal .gk svg{width:30px;height:30px}
+.hlv{background:rgba(70,10,70,.55);border-radius:999px;padding:7px 16px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+#felt.playing .sc,#felt.playing .goal{background:rgba(70,10,70,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+#felt.playing .hb{background:rgba(70,10,70,.55)}
+.lv.lock{background:rgba(30,0,40,.55)!important;color:rgba(255,255,255,.8)!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.3)!important}
 </style>
 <style>.wrap{padding-top:12px!important}</style><style>:root{--su-word:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad790e8c5c884efe3e529e6.svg");--su-mark:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad79093c5c884efe3e51d61.svg")}.pill>i:first-child{width:22px!important;height:22px!important;border-radius:0!important;background:var(--su-mark) center/contain no-repeat!important;box-shadow:none!important;margin:-4px 0}</style><style>
 html.fs,html.fs body{height:100%;overflow:hidden!important}
@@ -815,9 +833,17 @@ var DECO=[
 function defs(){var h='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>';
   CC.forEach(function(c,i){h+='<radialGradient id="g'+i+'" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="'+c[2]+'"/><stop offset=".35" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></radialGradient><clipPath id="k'+i+'"><path d="'+SHAPE[i]+'"/></clipPath>';});
   h+='<radialGradient id="gb" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#ffe4fb"/><stop offset="1" stop-color="#c084fc"/></radialGradient>';
+  CC.forEach(function(_,i){h+='<mask id="am'+i+'" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><image href="'+SART+'candy_'+i+'.webp" x="4" y="4" width="92" height="92"/></mask>';});
   h+='<linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity=".55"/></linearGradient>';
   return h+'</defs></svg>';}
-function candySVG(c,sp){var h='<svg viewBox="0 0 100 100">';
+var SART='https://saddleup-arcade.vercel.app/art/sugar/',ARTON=true;/* painted candies; the drawn ones below are the fallback */
+function candySVG(c,sp){if(ARTON)return candyArt(c,sp);return candyDrawn(c,sp);}
+function candyArt(c,sp){if(sp==='b')return '<svg viewBox="0 0 100 100"><image href="'+SART+'rainbow.webp" x="2" y="2" width="96" height="96"/></svg>';
+  if(sp==='w')return '<svg viewBox="0 0 100 100"><image href="'+SART+'wrapped_'+c+'.webp" x="-6" y="-6" width="112" height="112"/></svg>';
+  var h='<svg viewBox="0 0 100 100"><image href="'+SART+'candy_'+c+'.webp" x="4" y="4" width="92" height="92"/>';
+  if(sp==='h'||sp==='v'){h+='<g mask="url(#am'+c+')">';for(var s=0;s<5;s++){var p=14+s*16;h+=sp==='h'?'<rect x="0" y="'+p+'" width="100" height="6.5" fill="url(#gw)"/>':'<rect x="'+p+'" y="0" width="6.5" height="100" fill="url(#gw)"/>';}h+='</g>';}
+  return h+'</svg>';}
+function candyDrawn(c,sp){var h='<svg viewBox="0 0 100 100">';
   if(sp==='b'){h+='<circle cx="50" cy="50" r="34" fill="url(#gb)"/>';var cols=['#ff4d6d','#ff9f1c','#ffe14d','#5be37a','#4cc3ff','#c77dff'];
     for(var k=0;k<6;k++)h+='<path d="M50 50 L'+(50+34*Math.cos(k*Math.PI/3))+' '+(50+34*Math.sin(k*Math.PI/3))+' A34 34 0 0 1 '+(50+34*Math.cos((k+1)*Math.PI/3))+' '+(50+34*Math.sin((k+1)*Math.PI/3))+'Z" fill="'+cols[k]+'" opacity=".78"/>';
     h+='<circle cx="50" cy="50" r="34" fill="none" stroke="#fff" stroke-width="3"/><circle cx="50" cy="50" r="12" fill="#fff"/><path d="M50 40l3 6.5 7 .7-5.3 4.6 1.6 6.9L50 55l-6.3 3.7 1.6-6.9L40 47.2l7-.7z" fill="#f472b6"/><ellipse cx="38" cy="32" rx="9" ry="5" fill="#fff" opacity=".6" transform="rotate(-30 38 32)"/></svg>';return h;}
@@ -840,7 +866,7 @@ function drawMap(){var u=unlocked(),tot=0,h='',PER=15;for(var n=1;n<=NL;n++)tot+
   for(var w=0;w<NL/PER;w++){var W=WORLDS[w%WORLDS.length],a=w*PER+1,b=a+PER-1,ws=0,open=a<=u;for(var k=a;k<=b;k++)ws+=SAVE.best[k]||0;
     var pts=[];for(var k2=0;k2<PER;k2++){var row=Math.floor(k2/5),col=k2%5;if(row%2)col=4-col;pts.push([10+col*20,16+row*33]);}
     var d='M'+pts[0][0]+' '+pts[0][1];for(var p=1;p<pts.length;p++){var A=pts[p-1],B2=pts[p];if(A[1]===B2[1])d+=' L'+B2[0]+' '+B2[1];else{var cx=A[0]<50?A[0]-9:A[0]+9;d+=' C'+cx+' '+A[1]+' '+cx+' '+B2[1]+' '+B2[0]+' '+B2[1];}}
-    h+='<section class="wld'+(open?'':' wlk')+'" style="--wc:'+W[1]+'"><div class="wh"><b>'+W[0]+'</b><span>'+(open?'⭐ '+ws+' / '+PER*3:'🔒 Levels '+a+'–'+b)+'</span></div><div class="wpath"><svg viewBox="0 0 100 82" preserveAspectRatio="none"><path d="'+d+'" class="pr1"/><path d="'+d+'" class="pr2"/></svg>';
+    h+='<section class="wld'+(open?'':' wlk')+'" style="--wc:'+W[1]+';--wb:url('+SART+'world_'+((w%10)+1)+'.webp)"><div class="wh"><b>'+W[0]+'</b><span>'+(open?'⭐ '+ws+' / '+PER*3:'🔒 Levels '+a+'–'+b)+'</span></div><div class="wpath"><svg viewBox="0 0 100 82" preserveAspectRatio="none"><path d="'+d+'" class="pr1"/><path d="'+d+'" class="pr2"/></svg>';
     pts.forEach(function(pp,k3){var n2=a+k3,st=SAVE.best[n2]||0,lock=n2>u,L=lock?null:M3.level(n2);
       h+='<button type="button" class="lv'+(lock?' lock':'')+(n2===u?' cur':'')+(st===3?' gold':'')+'" data-n="'+n2+'" style="left:'+pp[0]+'%;top:'+(pp[1]/82*100)+'%"'+(lock?' disabled':'')+'>'+(L?'<span class="gi">'+(L.goal==='jelly'?'🍯':L.goal==='collect'?'🍬':'')+'</span>':'')+'<span class="ln">'+n2+'</span><span class="ls">'+(lock?'':[0,1,2].map(function(k){return k<st?'★':'<i>★</i>';}).join(''))+'</span></button>';});
     h+='</div></section>';}
@@ -859,7 +885,7 @@ function intro(n){var L=M3.level(n);sfx('swap');
 var warned=false,GEN=0,B=null,LV=null,U=48,TE={},busy=false,sel=-1,lastAct=0,hintT=0,view={score:0,got:{},jelly:[],moves:0};
 function start(n){GEN++;busy=false;$('fxl').innerHTML='';LV=M3.level(n);B=new M3.Board(LV,LV.seed+(SAVE.top[n]?Math.floor(Math.random()*1e6):0));
   view={score:0,got:{},jelly:B.jelly.slice(),moves:B.moves};shown=0;warned=false;LV.collect.forEach(function(x){view.got[x.c]=0;});
-  $('map').classList.add('hide');$('play').classList.remove('hide');sel=-1;busy=false;$('hand').style.display='none';layout();renderAll(true);hud();q('open');lastAct=Date.now();setTimeout(tutorial,700);}
+  $('map').classList.add('hide');$('play').classList.remove('hide');$('felt').classList.add('playing');sel=-1;busy=false;$('hand').style.display='none';layout();renderAll(true);hud();q('open');lastAct=Date.now();setTimeout(tutorial,700);}
 function layout(){var w=LV.w,h=LV.h,wrap=$('bwrap'),avW=Math.min((wrap.clientWidth||600)-24,820),avH=Math.max(300,(window.innerHeight||800)-250);U=Math.floor(Math.min(avW/w,avH/h,92));
   var bd=$('board');bd.style.width=U*w+'px';bd.style.height=U*h+'px';
   var c='';for(var i=0;i<w*h;i++){if(!LV.mask[i])continue;var x=i%w,y=(i/w)|0;c+='<div class="cl'+((x+y)%2?' alt':'')+'" style="left:'+x*U+'px;top:'+y*U+'px;width:'+U+'px;height:'+U+'px" id="cl'+i+'">'+(view.jelly[i]?'<div class="jy'+(view.jelly[i]>1?' j2':'')+'"></div>':'')+'</div>';}
@@ -951,7 +977,7 @@ async function finish(won){var g=GEN;if(won){burst('Level clear!');sfx('win');aw
   else{sfx('lose');await wait(400);var left=B.goalLeft();
     dlg('<h2>Out of moves</h2><p>'+(LV.goal==='jelly'?left+' syrup left to clear.':LV.goal==='collect'?left+' candies left to collect.':'You needed '+LV.target.toLocaleString()+' points; you got '+B.score.toLocaleString()+'.')+'</p><div class="btns"><button class="go" type="button" id="dRetry">Try again</button><button class="go gh" type="button" id="dMap">Levels</button></div>',
       function(b){b.querySelector('#dRetry').onclick=function(){closeDlg();start(LV.n);};b.querySelector('#dMap').onclick=function(){closeDlg();toMap();};});}}
-function toMap(){GEN++;$('play').classList.add('hide');$('map').classList.remove('hide');B=null;drawMap();}
+function toMap(){GEN++;$('felt').classList.remove('playing');$('play').classList.add('hide');$('map').classList.remove('hide');B=null;drawMap();}
 $('bBack').onclick=function(){GEN++;busy=false;toMap();};
 $('bRestart').onclick=function(){if(!LV)return;start(LV.n);};
 $('bHint').onclick=function(){if(busy||!B)return;clearHint();showHint();lastAct=Date.now();};
@@ -964,7 +990,7 @@ function closeDlg(){$('dlg').classList.add('hide');}
 function howDlg(){dlg('<h2>How to play</h2><div class="howg">'+candySVG(0,'')+'<div><b>Match 3</b> or more by swapping two neighbors.</div>'+candySVG(4,'h')+'<div><b>Match 4</b> in a line: a <b>Stripe</b> that clears its whole row or column.</div>'+candySVG(1,'w')+'<div><b>L or T shape</b>: a <b>Wrapper</b> that blasts the 3×3 around it.</div>'+candySVG(0,'b')+'<div><b>Match 5</b> in a line: a <b>Rainbow Pop</b>. Swap it with a candy to clear every candy of that color.</div></div><p>Swap two specials together for a bigger blast. Leftover moves turn into bonus Stripes when you win.</p><div class="btns"><button class="go gr" type="button" data-x="1">Let’s go</button></div>');}
 
 /* ---------- boot ---------- */
-document.body.insertAdjacentHTML('afterbegin',defs());applyTheme();drawMap();
+document.body.insertAdjacentHTML('afterbegin',defs());(function(){var im=new Image();im.onerror=function(){ARTON=false;if(B)renderAll(false);drawMap();};im.src=SART+'candy_0.webp';['candy_1','candy_2','candy_3','candy_4','candy_5','rainbow','syrup','bg_play'].forEach(function(n){var x=new Image();x.src=SART+n+'.webp';});})();applyTheme();drawMap();
 window.__sg_dbg={start:start,board:function(){return B;},act:act,map:toMap};
 })();
 
