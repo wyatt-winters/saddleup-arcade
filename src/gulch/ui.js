@@ -7,9 +7,11 @@ function lss(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 var tT=0;function toast(m,ms){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(function(){t.classList.remove('on');},ms||2600);}
 var NS=G.NS,NW=G.NW,NR=G.NR,NC=G.NC;
-function pawn(s){var S=G.SUS[s];return '<span class="pw" style="--pc:'+S.c+'">'+S.e+'</span>';}
-function cardHTML(c,cls){var k=G.cat(c),C=G.card(c);return '<span class="cd k'+k+(cls?' '+cls:'')+'"><i>'+C.e+'</i>'+esc(C.n)+'</span>';}
-function bigCard(c){var k=G.cat(c),C=G.card(c);return '<div class="bc flip k'+k+'"><i>'+C.e+'</i>'+esc(C.n)+'</div>';}
+var ARTB='https://saddleup-arcade.vercel.app/art/gulch/classic/';/* painted Classic art, used in every skin until a skin has its own */
+function cimg(c){var k=G.cat(c),C=G.card(c);return ARTB+(k===0?'sus_':k===1?'wpn_':'room_')+C.id+'.webp';}
+function pawn(s){var S=G.SUS[s];return '<span class="pw" style="--pc:'+S.c+';background-image:url('+cimg(s)+')" title="'+esc(S.n)+'"></span>';}
+function cardHTML(c,cls){var k=G.cat(c),C=G.card(c);return '<span class="cd k'+k+(cls?' '+cls:'')+'"><i class="ci" style="background-image:url('+cimg(c)+')"></i>'+esc(C.n)+'</span>';}
+function bigCard(c){var k=G.cat(c),C=G.card(c);return '<div class="bc flip k'+k+'"><i class="ci" style="background-image:url('+cimg(c)+')"></i>'+esc(C.n)+'</div>';}
 
 /* ---------- skin palettes ---------- */
 var PAL={anime:['#6b4a2a','#3b2414','#1f1209','#4a2a14','#d6b07a','#c49a62','#8a4f24','#5e3216','#2a1708'],
@@ -102,8 +104,8 @@ function openGame(){$('lobby').classList.add('hide');$('game').classList.remove(
 function buildBoard(){var sz=boardSize();U=sz/G.W;var B=$('board');B.style.width=sz+'px';B.style.height=sz+'px';B.style.setProperty('--u',U+'px');var h='';
   var st={};G.START.forEach(function(p){st[G.ci(p[0],p[1])]=1;});
   for(var c=0;c<G.W*G.H;c++){if(G.CELL[c]>=0)continue;var x=c%G.W,y=c/G.W|0;h+='<div class="hc'+((x+y)%2?' alt':'')+(G.DOOR[c]?' dr':'')+(st[c]?' st':'')+'" data-c="'+c+'" style="left:'+x*U+'px;top:'+y*U+'px;width:'+U+'px;height:'+U+'px"></div>';}
-  G.ROOMS.forEach(function(r,i){var tn=r.tun?'<span class="tn" style="'+(r.x?'left':'right')+':4px;'+(r.y?'top':'bottom')+':3px" title="Mine tunnel to the '+esc(G.ROOMS[G.RI[r.tun]].n)+'">⛏️</span>':'';
-    h+='<div class="rm" data-r="'+i+'" style="left:'+(r.x*U+1)+'px;top:'+(r.y*U+1)+'px;width:'+(r.w*U-2)+'px;height:'+(r.h*U-2)+'px">'+tn+'<span class="re">'+r.e+'</span><span class="rn">'+esc(r.n)+'</span><span class="rc" id="rc'+i+'"></span></div>';});
+  G.ROOMS.forEach(function(r,i){var tn=r.tun?'<span class="tn" style="'+(r.x?'left':'right')+':4px;bottom:3px" title="Mine tunnel to the '+esc(G.ROOMS[G.RI[r.tun]].n)+'">⛏️</span>':'';
+    h+='<div class="rm" data-r="'+i+'" style="left:'+(r.x*U+1)+'px;top:'+(r.y*U+1)+'px;width:'+(r.w*U-2)+'px;height:'+(r.h*U-2)+'px;background-image:url('+cimg(G.NS+G.NW+i)+')">'+tn+'<span class="rn">'+esc(r.n)+'</span><span class="rc" id="rc'+i+'"></span></div>';});
   G.SUS.forEach(function(S,i){h+='<div class="tk" id="tk'+i+'" style="width:'+U+'px;height:'+U+'px">'+pawn(i)+'</div>';});
   B.innerHTML=h;tokEl={};G.SUS.forEach(function(S,i){tokEl[i]=$('tk'+i);});
   B.onclick=function(ev){var t=ev.target.closest('.ok');if(!t||!isMyTurn()||PUB.phase!=='move')return;if(t.hasAttribute('data-r'))send({t:'move',r:+t.getAttribute('data-r')});else send({t:'move',c:+t.getAttribute('data-c')});};
@@ -112,7 +114,7 @@ var rz=0;addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(fun
 function place(i,c){var e=tokEl[i];if(!e)return;e.style.display='';e.style.left=(c%G.W)*U+'px';e.style.top=(c/G.W|0)*U+'px';}
 function draw(){if(!PUB)return;var B=$('board');
   [].forEach.call(B.querySelectorAll('.ok'),function(e){e.classList.remove('ok');});
-  G.ROOMS.forEach(function(r,i){var h='';PUB.tok.forEach(function(t,s){if(t.r===i)h+=pawn(s);});PUB.wpn.forEach(function(ri,w){if(ri===i)h+='<span class="wp" title="'+esc(G.WEA[w].n)+'">'+G.WEA[w].e+'</span>';});$('rc'+i).innerHTML=h;});
+  G.ROOMS.forEach(function(r,i){var h='';PUB.tok.forEach(function(t,s){if(t.r===i)h+=pawn(s);});PUB.wpn.forEach(function(ri,w){if(ri===i)h+='<span class="wp" title="'+esc(G.WEA[w].n)+'" style="background-image:url('+cimg(G.NS+w)+')"></span>';});$('rc'+i).innerHTML=h;});
   PUB.tok.forEach(function(t,s){if(t.c!==undefined)place(s,t.c);else if(tokEl[s])tokEl[s].style.display='none';if(tokEl[s])tokEl[s].classList.toggle('cur',PUB.players[PUB.turn]&&PUB.players[PUB.turn].sus===s);});
   if(isMyTurn()&&PUB.phase==='move'&&PUB.reach){PUB.reach.cells.forEach(function(c){var e=B.querySelector('.hc[data-c="'+c+'"]');if(e)e.classList.add('ok');});PUB.reach.rooms.forEach(function(r){var e=B.querySelector('.rm[data-r="'+r+'"]');if(e)e.classList.add('ok');});}
   drawSide();}
@@ -146,9 +148,9 @@ function act(a){if(a==='roll')send({t:'roll'});else if(a==='tunnel')send({t:'tun
 /* ---------- notes ---------- */
 function auto(c,j){var mi=myIdx();if(j===mi)return HAND.indexOf(c)>=0?'y':(HAND.length?'n':'');var y=K.yes[c];if(y!==undefined){var yi=y==='me'?mi:y;return yi===j?'y':'n';}if(K.no[j+':'+c])return 'n';return '';}
 function known(c){return K&&K.yes[c]!==undefined;}
-function drawNotes(){if(!PUB)return;var P=PUB.players,mi=myIdx(),h='<table><tr><th></th>'+P.map(function(p,j){return '<th title="'+esc(p.name)+'"><span class="pdot" style="--pc:'+G.SUS[p.sus].c+'"></span>'+(j===mi?'<br>you':'')+'</th>';}).join('')+'</tr>';
+function drawNotes(){if(!PUB)return;var P=PUB.players,mi=myIdx(),h='<table><tr><th></th>'+P.map(function(p,j){return '<th title="'+esc(p.name)+'">'+pawn(p.sus)+(j===mi?'<br>you':'')+'</th>';}).join('')+'</tr>';
   [['Suspects',0,NS],['Weapons',NS,NS+NW],['Rooms',NS+NW,NC]].forEach(function(g){h+='<tr class="hd"><td colspan="'+(P.length+1)+'">'+g[0]+'</td></tr>';
-    for(var c=g[1];c<g[2];c++){var C=G.card(c);h+='<tr><td class="nm'+(known(c)?' gone':'')+'">'+C.e+' '+esc(C.n)+'</td>';
+    for(var c=g[1];c<g[2];c++){var C=G.card(c);h+='<tr><td class="nm'+(known(c)?' gone':'')+'"><i class="ci k'+G.cat(c)+'" style="background-image:url('+cimg(c)+')"></i>'+esc(C.n)+'</td>';
       P.forEach(function(p,j){var m=marks[c+':'+j],v=m||auto(c,j);h+='<td><button type="button" data-k="'+c+':'+j+'" class="'+(v||'')+(m?'':' auto')+'">'+(v==='y'?'✓':v==='n'?'✕':v==='q'?'?':'')+'</button></td>';});h+='</tr>';}});
   $('notes').innerHTML=h+'</table>';
   [].forEach.call($('notes').querySelectorAll('button'),function(b){b.onclick=function(){var k=b.getAttribute('data-k'),cur=marks[k]||'',nx={'':'y',y:'n',n:'q',q:''}[cur];if(nx)marks[k]=nx;else delete marks[k];drawNotes();};});}
@@ -156,7 +158,7 @@ function drawNotes(){if(!PUB)return;var P=PUB.players,mi=myIdx(),h='<table><tr><
 /* ---------- dialogs ---------- */
 function dlg(html,wire){var d=$('dlg');$('dbox').innerHTML=html;d.classList.remove('hide');try{var fr=$('felt').getBoundingClientRect(),vh=window.innerHeight||800,bx=$('dbox'),bh=bx.offsetHeight,top=Math.max(8,Math.min(fr.height-bh-8,-fr.top+(vh-bh)/2));bx.style.marginTop=top+'px';}catch(e){}[].forEach.call($('dbox').querySelectorAll('[data-x]'),function(b){b.onclick=function(){closeDlg();};});if(wire)wire($('dbox'));}
 function closeDlg(){$('dlg').classList.add('hide');}
-function pickGrid(id,from,to,sel){var h='<div class="pick" id="'+id+'">';for(var c=from;c<to;c++){var C=G.card(c),mine=HAND.indexOf(c)>=0;h+='<button type="button" data-c="'+c+'" class="'+(sel===c?'on':'')+(mine?' mine':known(c)?' no':'')+'"><i>'+C.e+'</i>'+esc(C.n)+'</button>';}return h+'</div>';}
+function pickGrid(id,from,to,sel){var h='<div class="pick" id="'+id+'">';for(var c=from;c<to;c++){var C=G.card(c),mine=HAND.indexOf(c)>=0;h+='<button type="button" data-c="'+c+'" class="k'+G.cat(c)+' '+(sel===c?'on':'')+(mine?' mine':known(c)?' no':'')+'"><i class="ci" style="background-image:url('+cimg(c)+')"></i>'+esc(C.n)+'</button>';}return h+'</div>';}
 function wirePick(box,id,cb){[].forEach.call(box.querySelector('#'+id).children,function(b){b.onclick=function(){[].forEach.call(b.parentNode.children,function(x){x.classList.remove('on');});b.classList.add('on');cb(+b.getAttribute('data-c'));};});}
 function sugDlg(){var me=PUB.players[myIdx()],r=PUB.tok[me.sus].r;if(r===undefined)return;var s=-1,w=-1;
   dlg('<h2>Suggestion in the '+esc(G.ROOMS[r].n)+'</h2><p>Who did it, and with what? Green outline = your own card, faded = already accounted for.</p>'+pickGrid('ps',0,NS,-1)+pickGrid('pw',NS,NS+NW,-1)+'<div class="lbtns"><button class="go" type="button" id="dOk" disabled>Suggest it</button><button class="go gh" type="button" data-x="1">Cancel</button></div>',
