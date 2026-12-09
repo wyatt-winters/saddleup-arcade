@@ -2249,7 +2249,15 @@ var SUQ=(function(){
   function today(d){var n=dayNum(d),out=[];
     ['e','m','h'].forEach(function(t,ti){var pool=Q.filter(function(q){return q.t===t&&(!q.from||n>=q.from);}),per=PER[t],len=Math.ceil(pool.length/per),cyc=Math.floor(n/len),pos=n%len;
       var order=shuf(pool,((cyc*977+ti*31+7)^pseed())>>>0);for(var k=0;k<per;k++)out.push(order[(pos*per+k)%order.length]);});
+    /* quests swapped out for bankroll money today take their new quest's place */
+    if(!d){var sw=swaps();for(var i in sw.s){var nq=BY[sw.s[i]];if(nq&&out[+i])out[+i]=nq;}}
     return out;}
+  /* ---- paid swaps: trade one unfinished quest for a fresh one of the same tier ---- */
+  function swaps(){var v=read('su_qswap',null);if(!v||v.day!==dayKey()||typeof v.s!=='object')v={day:dayKey(),s:{},k:0,out:[]};v.out=v.out||[];v.k=+v.k||0;return v;}
+  function swapPool(i){var list=today(),q=list[i];if(!q)return [];var n=dayNum(),p=prog(),c=claims(),sw=swaps();
+    return Q.filter(function(x){return x.t===q.t&&(!x.from||n>=x.from)&&!list.some(function(y){return y.id===x.id;})&&sw.out.indexOf(x.id)<0&&!(p.n[x.id]>0)&&!c.c[x.id];});}
+  function swap(i){var st=status()[i];if(!st||st.done)return null;var pool=swapPool(i);if(!pool.length)return null;
+    var nq=pool[Math.floor(Math.random()*pool.length)],sw=swaps();sw.out.push(st.q.id);sw.s[i]=nq.id;sw.k++;write('su_qswap',sw);return nq;}
   function read(k,dflt){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v||dflt;}catch(e){return dflt;}}
   function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
   function prog(){var p=read('su_qprog',null),dk=dayKey();if(!p||p.day!==dk)p={day:dk,n:{},sets:{}};return p;}
@@ -2276,7 +2284,7 @@ var SUQ=(function(){
   function claimable(){return status().filter(function(s){return s.done&&!s.claimed;}).length;}
   function tickets(){return [];}
   function unplayed(){return 0;}
-  return {Q:Q,BY:BY,autoClaim:autoClaim,vaultEarned:vaultEarned,relevant:relevant,today:today,record:record,status:status,claimable:claimable,claims:claims,tickets:tickets,unplayed:unplayed,read:read,write:write,dayKey:dayKey,rng:rng,shuf:shuf,CASINO:CASINO,PARLOR:PARLOR};
+  return {Q:Q,BY:BY,swap:swap,swaps:swaps,swapPool:swapPool,autoClaim:autoClaim,vaultEarned:vaultEarned,relevant:relevant,today:today,record:record,status:status,claimable:claimable,claims:claims,tickets:tickets,unplayed:unplayed,read:read,write:write,dayKey:dayKey,rng:rng,shuf:shuf,CASINO:CASINO,PARLOR:PARLOR};
 })();
 <\u002fscript>
 <script>

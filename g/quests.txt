@@ -29,6 +29,15 @@ h1 span{display:block;color:var(--green)}
 .when{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#cbd5e1;margin-bottom:10px;gap:8px;flex-wrap:wrap}
 .when b{color:var(--gold2)}
 .qs{display:grid;gap:8px}
+.qsw{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:92px;padding:7px 11px;border-radius:10px;font:inherit;font-weight:900;font-size:12.5px;cursor:pointer;color:#fde68a;background:rgba(242,210,126,.08);border:1px solid rgba(242,210,126,.45);white-space:nowrap;transition:background .15s,transform .1s}
+.qsw b{font-size:11px;font-weight:800;color:#e5d3a1;opacity:.85}
+.qsw:hover{background:rgba(242,210,126,.18)}
+.qsw:active{transform:scale(.96)}
+.qsw.arm{background:linear-gradient(180deg,#fde68a,#c6a75e);color:#1a1206;border-color:#fde68a;box-shadow:0 3px 0 #7c5a1e}
+.qsw.no{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.6);color:#fecaca}
+.q.fresh{animation:qfresh .9s ease-out}
+@keyframes qfresh{0%{background:rgba(242,210,126,.35);transform:scale(.98)}100%{background:rgba(0,0,0,.32);transform:none}}
+@media (max-width:480px){.qsw{min-width:0;padding:6px 8px;font-size:11.5px}}
 .q{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:14px;background:rgba(0,0,0,.32);border:1px solid rgba(242,210,126,.16)}
 .q.done{border-color:rgba(52,211,153,.5);background:rgba(16,185,129,.08)}
 .q.claimed{opacity:.62}
@@ -638,7 +647,7 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
 <div class="wrap">
   <span class="pill"><i></i>Arcade &#xb7; Daily Quests</span>
   <h1>Do the quests.<span>Collect the cards.</span></h1>
-  <p class="sub">Every day brings <b>7 new quests</b> from all over the casino and the parlor. Finish one and you instantly earn <b>trading cards of the regulars</b>. Easy quests give 1 card, medium 2, hard 3, and finishing all 7 adds a 5-card pack. Every theme has its own version of each card to collect.</p>
+  <p class="sub">Every day brings <b>7 new quests</b> from all over the casino and the parlor. Finish one and you instantly earn <b>trading cards of the regulars</b>. Easy quests give 1 card, medium 2, hard 3, and finishing all 7 adds a 5-card pack. Don&rsquo;t like one? <b>Swap it</b> for a different quest of the same level with your bankroll. Every theme has its own version of each card to collect.</p>
   <div id="app">
     <div class="top"><div class="ttl">Daily Quests</div><div class="cardp"><div class="ct">Cards collected<b id="ccount">0</b></div><button type="button" class="cbtn" id="cOpen">My cards<span class="n hide" id="cPk"></span></button></div></div>
     <div class="goal hide" id="goal"></div>
@@ -1333,7 +1342,15 @@ var SUQ=(function(){
   function today(d){var n=dayNum(d),out=[];
     ['e','m','h'].forEach(function(t,ti){var pool=Q.filter(function(q){return q.t===t&&(!q.from||n>=q.from);}),per=PER[t],len=Math.ceil(pool.length/per),cyc=Math.floor(n/len),pos=n%len;
       var order=shuf(pool,((cyc*977+ti*31+7)^pseed())>>>0);for(var k=0;k<per;k++)out.push(order[(pos*per+k)%order.length]);});
+    /* quests swapped out for bankroll money today take their new quest's place */
+    if(!d){var sw=swaps();for(var i in sw.s){var nq=BY[sw.s[i]];if(nq&&out[+i])out[+i]=nq;}}
     return out;}
+  /* ---- paid swaps: trade one unfinished quest for a fresh one of the same tier ---- */
+  function swaps(){var v=read('su_qswap',null);if(!v||v.day!==dayKey()||typeof v.s!=='object')v={day:dayKey(),s:{},k:0,out:[]};v.out=v.out||[];v.k=+v.k||0;return v;}
+  function swapPool(i){var list=today(),q=list[i];if(!q)return [];var n=dayNum(),p=prog(),c=claims(),sw=swaps();
+    return Q.filter(function(x){return x.t===q.t&&(!x.from||n>=x.from)&&!list.some(function(y){return y.id===x.id;})&&sw.out.indexOf(x.id)<0&&!(p.n[x.id]>0)&&!c.c[x.id];});}
+  function swap(i){var st=status()[i];if(!st||st.done)return null;var pool=swapPool(i);if(!pool.length)return null;
+    var nq=pool[Math.floor(Math.random()*pool.length)],sw=swaps();sw.out.push(st.q.id);sw.s[i]=nq.id;sw.k++;write('su_qswap',sw);return nq;}
   function read(k,dflt){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v||dflt;}catch(e){return dflt;}}
   function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
   function prog(){var p=read('su_qprog',null),dk=dayKey();if(!p||p.day!==dk)p={day:dk,n:{},sets:{}};return p;}
@@ -1360,7 +1377,7 @@ var SUQ=(function(){
   function claimable(){return status().filter(function(s){return s.done&&!s.claimed;}).length;}
   function tickets(){return [];}
   function unplayed(){return 0;}
-  return {Q:Q,BY:BY,autoClaim:autoClaim,vaultEarned:vaultEarned,relevant:relevant,today:today,record:record,status:status,claimable:claimable,claims:claims,tickets:tickets,unplayed:unplayed,read:read,write:write,dayKey:dayKey,rng:rng,shuf:shuf,CASINO:CASINO,PARLOR:PARLOR};
+  return {Q:Q,BY:BY,swap:swap,swaps:swaps,swapPool:swapPool,autoClaim:autoClaim,vaultEarned:vaultEarned,relevant:relevant,today:today,record:record,status:status,claimable:claimable,claims:claims,tickets:tickets,unplayed:unplayed,read:read,write:write,dayKey:dayKey,rng:rng,shuf:shuf,CASINO:CASINO,PARLOR:PARLOR};
 })();
 
 <\u002fscript>
@@ -1386,14 +1403,33 @@ function sDing(){tone(988,.18,0,.06);}
 var NC={e:1,m:2,h:3};
 function cardsApi(){try{return parent.__suCards||null;}catch(e){return null;}}
 function fmt(q,n){return q.amt?money(n)+' / '+money(q.goal):n+' / '+q.goal;}
+/* ---- swap a quest for bankroll money: easy 10%, medium 17.5%, hard 25% of your starting stake (it grows with prestige, like the Card Shop),
+   about 40% of what its cards would cost at the shop; each swap after the first that day doubles the price ---- */
+var SWAP_BASE={e:100,m:175,h:250},START=[1000,5000,10000,25000,50000,100000,250000,500000,1e6,2.5e6];
+function rbN(){try{var r=JSON.parse(localStorage.getItem('su_rebirth')||'null');return r&&r.n>0?Math.floor(r.n):0;}catch(e){return 0;}}
+function startOf(n){return n<START.length?START[n]:2.5e6*Math.pow(2,n-9);}
+function swapPrice(t){return Math.round(SWAP_BASE[t]*startOf(rbN())/1000*Math.pow(2,Math.min(40,SUQ.swaps().k)));}
+function wget(){try{var v=JSON.parse(localStorage.getItem('su_casino_wallet')||'null');return v&&typeof v.amt==='number'?v.amt:0;}catch(e){return 0;}}
+function wset(a){try{localStorage.setItem('su_casino_wallet',JSON.stringify({amt:Math.round(a*100)/100,t:Date.now()}));}catch(e){}}
+var ARM=-1,ARMT=0,FLASH={};
+function doSwap(i){var st=SUQ.status()[i];if(!st||st.done)return;var pr=swapPrice(st.q.t),bank=wget();
+  if(pr>bank+0.004){FLASH[i]='Need '+money(pr);ARM=-1;renderQ();setTimeout(function(){delete FLASH[i];renderQ();},2200);return;}
+  if(ARM!==i){ARM=i;clearTimeout(ARMT);ARMT=setTimeout(function(){ARM=-1;renderQ();},4000);renderQ();return;}
+  ARM=-1;clearTimeout(ARMT);var nq=SUQ.swap(i);if(!nq){renderQ();return;}
+  wset(bank-pr);tone(660,.12,0,.06);tone(880,.16,.09,.06);
+  try{parent.postMessage({arcade:'questSwap',amt:pr},'*');}catch(_){}
+  renderQ();var row=$('qs').querySelectorAll('.q')[i];if(row){row.classList.add('fresh');setTimeout(function(){row.classList.remove('fresh');},900);}}
 function ck(n){var h='';for(var i=0;i<Math.min(3,n);i++)h+='<i></i>';return '<span class="ck">'+h+'<b>\u00d7'+n+'</b></span>';}
+function swapBtn(i,q){if(!SUQ.swapPool(i).length)return '<button class="claim" type="button" disabled>In progress</button>';var pr=swapPrice(q.t),arm=ARM===i,f=FLASH[i];
+  return '<button class="qsw'+(arm?' arm':'')+(f?' no':'')+'" type="button" data-i="'+i+'" title="Trade this quest for a different '+(q.t==='e'?'easy':q.t==='m'?'medium':'hard')+' one">'+(f?f:arm?'Swap for '+money(pr)+'?':'\u21bb Swap<b>'+money(pr)+'</b>')+'</button>';}
 function renderQ(){var st=SUQ.status(),h='',done=0;
-  st.forEach(function(s){var q=s.q,n=NC[q.t]||1,pct=Math.min(100,100*s.n/q.goal);if(s.done)done++;
+  st.forEach(function(s,i){var q=s.q,n=NC[q.t]||1,pct=Math.min(100,100*s.n/q.goal);if(s.done)done++;
     h+='<div class="q go'+(s.done?' done':'')+(s.claimed?' claimed':'')+'" data-g="'+q.g+'" title="Go play">'+ck(n)+
       '<div class="tx">'+q.txt+'<small>'+(q.t==='e'?'Easy':q.t==='m'?'Medium':'Hard')+' \u00b7 '+n+' card'+(n>1?'s':'')+' \u00b7 '+fmt(q,s.n)+'</small><div class="bar"><i style="width:'+pct+'%"></i></div></div>'+
-      '<button class="claim" type="button" disabled>'+(s.claimed?'Cards earned \u2713':s.done?'Earning\u2026':'In progress')+'</button></div>';});
+      (s.done?'<button class="claim" type="button" disabled>'+(s.claimed?'Cards earned \u2713':'Earning\u2026')+'</button>':swapBtn(i,q))+'</div>';});
   var vg=SUQ.vaultEarned();h+='<div class="vaultrow'+(vg?' got':'')+'"><span class="vi">\u{1f0cf}</span><div class="tx">Finish all '+st.length+' quests<small>Bonus: a 5-card pack with better odds of silver and gold \u00b7 '+done+' / '+st.length+'</small><div class="bar"><i style="width:'+(100*done/Math.max(1,st.length))+'%"></i></div></div><button class="claim" type="button" disabled>'+(vg?'Pack earned \u2713':'Locked')+'</button></div>';
   $('qs').innerHTML=h;$('qsum').textContent=done+' of '+st.length+' done';
+  [].forEach.call($('qs').querySelectorAll('.qsw'),function(b){b.onclick=function(ev){ev.stopPropagation();ac();doSwap(+b.getAttribute('data-i'));};});
   [].forEach.call($('qs').querySelectorAll('.q.go'),function(r){r.onclick=function(){try{parent.postMessage({arcade:'questGo',g:r.getAttribute('data-g')},'*');}catch(_){}};});
   cards();}
 function cards(){var A=cardsApi();if(!A)return;try{var s=A.state(),c=A.count(),t=A.total?A.total():0;$('ccount').textContent=c+(t?' / '+t:'');var p=(s.packs||[]).length;$('cPk').textContent=p>9?'9+':p;$('cPk').classList.toggle('hide',!p);}catch(e){}}
@@ -1402,7 +1438,7 @@ function resetIn(){var d=new Date(),m=new Date(d.getFullYear(),d.getMonth(),d.ge
 /* quests finished while this page is open pay out through the shell, which hands out the cards */
 function refresh(){try{var got=SUQ.autoClaim();if(got.length){sDing();var A=cardsApi();if(A)A.quests(got);}}catch(e){}renderQ();resetIn();}
 addEventListener('message',function(e){var d=e.data;if(d&&(d.arcade==='quests'||d.arcade==='visible'||d.arcade==='openTickets'))setTimeout(refresh,60);});
-addEventListener('storage',function(e){if(e.key==='su_qprog'||e.key==='su_qclaim'||e.key==='su_cards')refresh();});
+addEventListener('storage',function(e){if(e.key==='su_qprog'||e.key==='su_qclaim'||e.key==='su_cards'||e.key==='su_qswap'||e.key==='su_casino_wallet'||e.key==='su_rebirth')refresh();});
 setInterval(function(){resetIn();renderQ();},30000);setInterval(cards,3000);
 refresh();
 window.__q={status:SUQ.status,render:renderQ};
