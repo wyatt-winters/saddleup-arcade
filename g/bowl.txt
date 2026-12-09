@@ -1483,8 +1483,10 @@ function masking(lc,li){var z=PIT+40,a=proj(lc-31,74,z),b=proj(lc+31,26,z);if(b[
   else{var rr0=rngB(li*7+3),fn=GDECO[TM.silk]||GDECO.rock;[[.12,.86],[.86,.88],[.3,.95]].forEach(function(p,k){fn(cx,a[0]+p[0]*w,a[1]+p[1]*h,h*(k===2?.05:.075),rr0);});}
   cx.restore();
   }
-  /* sign plate with the lane number */var p0=proj(lc-16,84,z),p1=proj(lc+16,76,z);cx.fillStyle='#3b2414';cx.fillRect(p0[0],p0[1],p1[0]-p0[0],p1[1]-p0[1]);cx.strokeStyle='#f2d27e';cx.lineWidth=Math.max(1,(p1[1]-p0[1])*0.08);cx.strokeRect(p0[0],p0[1],p1[0]-p0[0],p1[1]-p0[1]);
-  cx.fillStyle='#f2d27e';cx.font='400 '+Math.max(7,(p1[1]-p0[1])*0.62)+'px Rye,Georgia,serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(li===1?'TUMBLEWEED LANES':'LANE '+(li+1),(p0[0]+p1[0])/2,(p0[1]+p1[1])/2+1);
+  /* sign plate with the lane number: the plate grows to fit its words, never wider than the lane */var p0=proj(lc-16,84,z),p1=proj(lc+16,76,z),sg=li===1?'TUMBLEWEED LANES':'LANE '+(li+1),ph=p1[1]-p0[1],fs=Math.max(7,ph*0.62),mx=(p0[0]+p1[0])/2,lw=proj(lc+GUT,80,z)[0]-proj(lc-GUT,80,z)[0];
+  cx.font='400 '+fs+'px Rye,Georgia,serif';var tw=cx.measureText(sg).width,pw=Math.max(p1[0]-p0[0],tw+ph*1.1);if(pw>lw*0.96){fs*=Math.max(.5,(lw*0.96-ph*1.1)/tw);cx.font='400 '+fs+'px Rye,Georgia,serif';pw=lw*0.96;}
+  cx.fillStyle='#3b2414';cx.fillRect(mx-pw/2,p0[1],pw,ph);cx.strokeStyle='#f2d27e';cx.lineWidth=Math.max(1,ph*0.08);cx.strokeRect(mx-pw/2,p0[1],pw,ph);
+  cx.fillStyle='#f2d27e';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(sg,mx,p0[1]+ph/2+1);
   /* black curtain under the mural */var c0=proj(lc-GUT,26,z),c1=proj(lc+GUT,0,z);cx.fillStyle='#050302';cx.fillRect(c0[0],c0[1],c1[0]-c0[0],c1[1]-c0[1]);
   /* pin-deck light glow */var gl=cx.createLinearGradient(0,c0[1],0,c1[1]);gl.addColorStop(0,'rgba(255,220,160,.22)');gl.addColorStop(1,'rgba(255,220,160,0)');cx.fillStyle=gl;cx.fillRect(c0[0],c0[1],c1[0]-c0[0],c1[1]-c0[1]);}
 function kickbacks(){[-1,1].forEach(function(sd){var x=sd*(GUT+0.2),z0=HEAD-90,z1=PIT+40;var a=proj(x,0,Math.max(z0,camZ+8)),b=proj(x,0,z1),c=proj(x,24,z1),d=proj(x,24,Math.max(z0,camZ+8));
