@@ -38,6 +38,10 @@ h1 span{display:block;color:var(--green)}
 .q.fresh{animation:qfresh .9s ease-out}
 @keyframes qfresh{0%{background:rgba(242,210,126,.35);transform:scale(.98)}100%{background:rgba(0,0,0,.32);transform:none}}
 @media (max-width:480px){.qsw{min-width:0;padding:6px 8px;font-size:11.5px}}
+.q.reload{grid-template-columns:auto 1fr auto;border-color:rgba(52,211,153,.45);background:linear-gradient(90deg,rgba(52,211,153,.12),rgba(0,0,0,.32))}
+.q.reload .vi{font-size:26px;color:#34d399;width:40px;text-align:center;font-weight:900}
+.q.reload.off{opacity:.7}
+.qsw.big{min-width:120px;padding:9px 14px;font-size:13.5px}
 .q{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:14px;background:rgba(0,0,0,.32);border:1px solid rgba(242,210,126,.16)}
 .q.done{border-color:rgba(52,211,153,.5);background:rgba(16,185,129,.08)}
 .q.claimed{opacity:.62}
@@ -647,7 +651,7 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
 <div class="wrap">
   <span class="pill"><i></i>Arcade &#xb7; Daily Quests</span>
   <h1>Do the quests.<span>Collect the cards.</span></h1>
-  <p class="sub">Every day brings <b>7 new quests</b> from all over the casino and the parlor. Finish one and you instantly earn <b>trading cards of the regulars</b>. Easy quests give 1 card, medium 2, hard 3, and finishing all 7 adds a 5-card pack. Don&rsquo;t like one? <b>Swap it</b> for a different quest of the same level with your bankroll. Every theme has its own version of each card to collect.</p>
+  <p class="sub">Every day brings <b>7 new quests</b> from all over the casino and the parlor. Finish one and you instantly earn <b>trading cards of the regulars</b>. Easy quests give 1 card, medium 2, hard 3, and finishing all 7 adds a 5-card pack. Don&rsquo;t like one? <b>Swap it</b> for a different quest of the same level with your bankroll. Cleared all 7? Pay to deal a <b>whole new board</b>. Every theme has its own version of each card to collect.</p>
   <div id="app">
     <div class="top"><div class="ttl">Daily Quests</div><div class="cardp"><div class="ct">Cards collected<b id="ccount">0</b></div><button type="button" class="cbtn" id="cOpen">My cards<span class="n hide" id="cPk"></span></button></div></div>
     <div class="goal hide" id="goal"></div>
@@ -1343,10 +1347,19 @@ var SUQ=(function(){
     ['e','m','h'].forEach(function(t,ti){var pool=Q.filter(function(q){return q.t===t&&(!q.from||n>=q.from);}),per=PER[t],len=Math.ceil(pool.length/per),cyc=Math.floor(n/len),pos=n%len;
       var order=shuf(pool,((cyc*977+ti*31+7)^pseed())>>>0);for(var k=0;k<per;k++)out.push(order[(pos*per+k)%order.length]);});
     /* quests swapped out for bankroll money today take their new quest's place */
-    if(!d){var sw=swaps();for(var i in sw.s){var nq=BY[sw.s[i]];if(nq&&out[+i])out[+i]=nq;}}
+    if(!d){var sw=swaps();if(sw.board&&sw.board.length===out.length){var bq=sw.board.map(function(id){return BY[id];});if(bq.every(Boolean))out=bq;}
+      for(var i in sw.s){var nq=BY[sw.s[i]];if(nq&&out[+i])out[+i]=nq;}}
     return out;}
   /* ---- paid swaps: trade one unfinished quest for a fresh one of the same tier ---- */
-  function swaps(){var v=read('su_qswap',null);if(!v||v.day!==dayKey()||typeof v.s!=='object')v={day:dayKey(),s:{},k:0,out:[]};v.out=v.out||[];v.k=+v.k||0;return v;}
+  function swaps(){var v=read('su_qswap',null);if(!v||v.day!==dayKey()||typeof v.s!=='object')v={day:dayKey(),s:{},k:0,out:[]};v.out=v.out||[];v.k=+v.k||0;v.r=+v.r||0;return v;}
+  /* a cleared board can be dealt again for bankroll money: 7 quests you haven't seen yet today */
+  function freshPick(){var n=dayNum(),p=prog(),c=claims(),sw=swaps(),seen={};today().forEach(function(q){seen[q.id]=1;});sw.out.forEach(function(id){seen[id]=1;});(sw.seen||[]).forEach(function(id){seen[id]=1;});
+    var out=[],ok=true;['e','m','h'].forEach(function(t){var per=PER[t],ok2=function(x){return x.t===t&&(!x.from||n>=x.from)&&!c.c[x.id]&&!(p.n[x.id]>0);},
+      pool=Q.filter(function(x){return ok2(x)&&!seen[x.id];});if(pool.length<per)pool=Q.filter(function(x){return ok2(x)&&today().every(function(y){return y.id!==x.id;});});
+      if(pool.length<per){ok=false;return;}pool=shuf(pool,(Math.random()*4294967295)>>>0);for(var k=0;k<per;k++)out.push(pool[k]);});return ok?out:null;}
+  function canReload(){return vaultEarned()&&!!freshPick();}
+  function reload(){if(!vaultEarned())return null;var nb=freshPick();if(!nb)return null;var sw=swaps();sw.seen=(sw.seen||[]).concat(today().map(function(q){return q.id;}));
+    sw.board=nb.map(function(q){return q.id;});sw.s={};sw.r++;write('su_qswap',sw);return nb;}
   function swapPool(i){var list=today(),q=list[i];if(!q)return [];var n=dayNum(),p=prog(),c=claims(),sw=swaps();
     return Q.filter(function(x){return x.t===q.t&&(!x.from||n>=x.from)&&!list.some(function(y){return y.id===x.id;})&&sw.out.indexOf(x.id)<0&&!(p.n[x.id]>0)&&!c.c[x.id];});}
   function swap(i){var st=status()[i];if(!st||st.done)return null;var pool=swapPool(i);if(!pool.length)return null;
@@ -1367,9 +1380,9 @@ var SUQ=(function(){
   function autoClaim(){var st=status(),c=claims(),got=[];
     st.forEach(function(s){if(!s.done||c.c[s.q.id])return;c.c[s.q.id]=1;var tier=s.q.t==='h'?'g':s.q.t==='m'?'s':'b';got.push({txt:s.q.txt,tier:tier});});
     /* all 7 done today: a bonus pack on top */
-    if(st.length&&!c.vault&&st.every(function(s){return s.done&&c.c[s.q.id];})){c.vault=1;got.push({txt:'All 7 daily quests done',tier:'v'});}
+    if(st.length&&(+c.vault||0)<=swaps().r&&st.every(function(s){return s.done&&c.c[s.q.id];})){c.vault=swaps().r+1;got.push({txt:'All 7 daily quests done',tier:'v'});}
     if(got.length)write('su_qclaim',c);return got;}
-  function vaultEarned(){return !!claims().vault;}
+  function vaultEarned(){return (+claims().vault||0)>swaps().r;}
   function status(){var p=prog(),c=claims();return today().map(function(q){var n=p.n[q.id]||0;return {q:q,n:n,done:n>=q.goal,claimed:!!c.c[q.id]};});}
   /* the quests a game can move forward (rooms show the whole list) */
   function relevant(g){return status().filter(function(st){var q=st.q;if(g==='floor'||g==='parlor')return true;
@@ -1377,7 +1390,7 @@ var SUQ=(function(){
   function claimable(){return status().filter(function(s){return s.done&&!s.claimed;}).length;}
   function tickets(){return [];}
   function unplayed(){return 0;}
-  return {Q:Q,BY:BY,swap:swap,swaps:swaps,swapPool:swapPool,autoClaim:autoClaim,vaultEarned:vaultEarned,relevant:relevant,today:today,record:record,status:status,claimable:claimable,claims:claims,tickets:tickets,unplayed:unplayed,read:read,write:write,dayKey:dayKey,rng:rng,shuf:shuf,CASINO:CASINO,PARLOR:PARLOR};
+  return {Q:Q,BY:BY,swap:swap,swaps:swaps,swapPool:swapPool,reload:reload,canReload:canReload,autoClaim:autoClaim,vaultEarned:vaultEarned,relevant:relevant,today:today,record:record,status:status,claimable:claimable,claims:claims,tickets:tickets,unplayed:unplayed,read:read,write:write,dayKey:dayKey,rng:rng,shuf:shuf,CASINO:CASINO,PARLOR:PARLOR};
 })();
 
 <\u002fscript>
@@ -1420,6 +1433,15 @@ function doSwap(i){var st=SUQ.status()[i];if(!st||st.done)return;var pr=swapPric
   try{parent.postMessage({arcade:'questSwap',amt:pr},'*');}catch(_){}
   renderQ();var row=$('qs').querySelectorAll('.q')[i];if(row){row.classList.add('fresh');setTimeout(function(){row.classList.remove('fresh');},900);}}
 function ck(n){var h='';for(var i=0;i<Math.min(3,n);i++)h+='<i></i>';return '<span class="ck">'+h+'<b>\u00d7'+n+'</b></span>';}
+function reloadPrice(){return Math.round(1500*startOf(rbN())/1000*Math.pow(2,Math.min(40,SUQ.swaps().r)));}
+function doReload(){var pr=reloadPrice(),bank=wget();
+  if(pr>bank+0.004){FLASH[99]='Need '+money(pr);ARM=-1;renderQ();setTimeout(function(){delete FLASH[99];renderQ();},2200);return;}
+  if(ARM!==99){ARM=99;clearTimeout(ARMT);ARMT=setTimeout(function(){ARM=-1;renderQ();},4000);renderQ();return;}
+  ARM=-1;clearTimeout(ARMT);if(!SUQ.reload()){renderQ();return;}
+  wset(bank-pr);tone(523,.12,0,.06);tone(659,.12,.08,.06);tone(784,.2,.16,.07);
+  try{parent.postMessage({arcade:'questSwap',amt:pr,board:1},'*');}catch(_){}
+  renderQ();[].forEach.call($('qs').querySelectorAll('.q'),function(r,k){setTimeout(function(){r.classList.add('fresh');setTimeout(function(){r.classList.remove('fresh');},900);},k*70);});
+  try{window.scrollTo({top:0,behavior:'smooth'});}catch(_){}}
 function swapBtn(i,q){if(!SUQ.swapPool(i).length)return '<button class="claim" type="button" disabled>In progress</button>';var pr=swapPrice(q.t),arm=ARM===i,f=FLASH[i];
   return '<button class="qsw'+(arm?' arm':'')+(f?' no':'')+'" type="button" data-i="'+i+'" title="Trade this quest for a different '+(q.t==='e'?'easy':q.t==='m'?'medium':'hard')+' one">'+(f?f:arm?'Swap for '+money(pr)+'?':'\u21bb Swap<b>'+money(pr)+'</b>')+'</button>';}
 function renderQ(){var st=SUQ.status(),h='',done=0;
@@ -1428,8 +1450,12 @@ function renderQ(){var st=SUQ.status(),h='',done=0;
       '<div class="tx">'+q.txt+'<small>'+(q.t==='e'?'Easy':q.t==='m'?'Medium':'Hard')+' \u00b7 '+n+' card'+(n>1?'s':'')+' \u00b7 '+fmt(q,s.n)+'</small><div class="bar"><i style="width:'+pct+'%"></i></div></div>'+
       (s.done?'<button class="claim" type="button" disabled>'+(s.claimed?'Cards earned \u2713':'Earning\u2026')+'</button>':swapBtn(i,q))+'</div>';});
   var vg=SUQ.vaultEarned();h+='<div class="vaultrow'+(vg?' got':'')+'"><span class="vi">\u{1f0cf}</span><div class="tx">Finish all '+st.length+' quests<small>Bonus: a 5-card pack with better odds of silver and gold \u00b7 '+done+' / '+st.length+'</small><div class="bar"><i style="width:'+(100*done/Math.max(1,st.length))+'%"></i></div></div><button class="claim" type="button" disabled>'+(vg?'Pack earned \u2713':'Locked')+'</button></div>';
+  if(vg){var rp=reloadPrice(),can=SUQ.canReload(),ra=ARM===99,rf=FLASH[99];
+    h+='<div class="q reload'+(can?'':' off')+'"><span class="vi">\u21bb</span><div class="tx">Board cleared! Deal 7 more quests<small>'+(can?'Fresh quests you haven\u2019t had today, and another 5-card bonus pack if you clear them'+(SUQ.swaps().r?' \u00b7 board '+(SUQ.swaps().r+1)+' today':''):'You\u2019ve run out of fresh quests for today. New ones at midnight.')+'</small></div>'+
+      (can?'<button class="qsw big'+(ra?' arm':'')+(rf?' no':'')+'" type="button" id="qReload">'+(rf?rf:ra?'Deal for '+money(rp)+'?':'\u21bb New board<b>'+money(rp)+'</b>')+'</button>':'<button class="claim" type="button" disabled>Done for today</button>')+'</div>';}
   $('qs').innerHTML=h;$('qsum').textContent=done+' of '+st.length+' done';
-  [].forEach.call($('qs').querySelectorAll('.qsw'),function(b){b.onclick=function(ev){ev.stopPropagation();ac();doSwap(+b.getAttribute('data-i'));};});
+  var rb=$('qReload');if(rb)rb.onclick=function(ev){ev.stopPropagation();ac();doReload();};
+  [].forEach.call($('qs').querySelectorAll('.qsw[data-i]'),function(b){b.onclick=function(ev){ev.stopPropagation();ac();doSwap(+b.getAttribute('data-i'));};});
   [].forEach.call($('qs').querySelectorAll('.q.go'),function(r){r.onclick=function(){try{parent.postMessage({arcade:'questGo',g:r.getAttribute('data-g')},'*');}catch(_){}};});
   cards();}
 function cards(){var A=cardsApi();if(!A)return;try{var s=A.state(),c=A.count(),t=A.total?A.total():0;$('ccount').textContent=c+(t?' / '+t:'');var p=(s.packs||[]).length;$('cPk').textContent=p>9?'9+':p;$('cPk').classList.toggle('hide',!p);}catch(e){}}
