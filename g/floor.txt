@@ -1766,7 +1766,7 @@ function tick(now){var dt=Math.min(.05,(now-lastT)/1000);lastT=now;var any=false
 /* ---------- Game Parlor doorway (second room) ---------- */
 var PARL=null;
 function drawParlor(){var L=LAY.parlor;if(!L){PARL=null;return;}PARL=L;var x=L.x,t=L.top,hw=44,hh=H-t;
-  var g=el('g',{class:'parlorT',tabindex:0,role:'button','aria-label':'Game Parlor: Mahjong, Dominoes, Solitaire and more'},layers.tables);
+  var g=el('g',{class:'parlorT',tabindex:0,role:'button','aria-label':'Game Parlor: Mahjong, Solitaire, Spider and more'},layers.tables);
   el('rect',{class:'pglow',x:x-hw-16,y:t-14,width:hw*2+32,height:hh+14,rx:16,fill:'#34d399',opacity:0},g);
   el('path',{d:'M'+(x-hw-8)+' '+H+'V'+(t+18)+'Q'+x+' '+(t-14)+' '+(x+hw+8)+' '+(t+18)+'V'+H+'Z',fill:'#5b3a1e',stroke:'#c6a75e','stroke-width':2.2},g);
   el('path',{d:'M'+(x-hw)+' '+H+'V'+(t+22)+'Q'+x+' '+(t-4)+' '+(x+hw)+' '+(t+22)+'V'+H+'Z',fill:'#120a05'},g);
@@ -1782,7 +1782,7 @@ function drawParlor(){var L=LAY.parlor;if(!L){PARL=null;return;}PARL=L;var x=L.x
   for(var k=0;k<3;k++)el('line',{x1:-sw/2+6,x2:sw/2-6,y1:-sh/2+13+k*13,y2:-sh/2+13+k*13,stroke:'rgba(0,0,0,.18)','stroke-width':1},sg);
   [-1,1].forEach(function(sd){el('circle',{cx:sd*(sw/2-9),cy:0,r:2.4,fill:'#c6a75e'},sg);});
   el('text',{x:0,y:L.sm?-6:-5,'text-anchor':'middle','font-size':L.sm?15:19,fill:'#fde68a',class:'rye','letter-spacing':'1.2'},sg).textContent='\u2190 GAME PARLOR';
-  var sub=el('text',{x:0,y:L.sm?8:12,'text-anchor':'middle','font-size':L.sm?7.6:10,'font-weight':800,fill:'#fef3c7'},sg);sub.textContent=L.sm?'Mahjong \u00b7 Dominoes \u00b7 more':'Mahjong \u00b7 Dominoes \u00b7 Solitaire \u00b7 more';
+  var sub=el('text',{x:0,y:L.sm?8:12,'text-anchor':'middle','font-size':L.sm?7.6:10,'font-weight':800,fill:'#fef3c7'},sg);sub.textContent=L.sm?'Mahjong \u00b7 Solitaire \u00b7 more':'Mahjong \u00b7 Solitaire \u00b7 Spider \u00b7 more';
   if(L.sm)el('text',{x:0,y:18,'text-anchor':'middle','font-size':7.6,'font-weight':800,fill:'#fef3c7'},sg).textContent='\u00b7 and more \u00b7';
   [g,sg].forEach(function(n){n.addEventListener('mouseenter',function(){g.classList.add('hov');});n.addEventListener('mouseleave',function(){g.classList.remove('hov');});});
   g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();goParlor();}});}
@@ -2128,7 +2128,7 @@ var PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width
 function tName(T){var n=0,i=0;for(var k in TB)if(TB[k].kind.name===T.kind.name){n++;if(TB[k]===T)i=n;}return T.kind.name+(n>1?' '+i:'');}
 var NEWG=[["vpoker", "Lucky 7s Video Poker", "Jacks or Better \u00b7 Deuces Wild", "#7f1d1d", "7\ufe0f\u20e3"], ["bspins", "Bingo Spins", "Bingo Hall \u00b7 reels meet bingo", "#4c1d6b", "\u{1f3b0}"]];
 function newRows(){return NEWG.map(function(x){return '<div class="tt"><button type="button" class="tgo" data-open="'+x[0]+'"><span class="ti" style="--c:'+x[3]+';display:inline-flex;align-items:center;justify-content:center;font-size:20px;border-radius:10px;background:'+x[3]+'" aria-hidden="true">'+x[4]+'</span><span class="tn"><b>'+x[1]+'</b><em class="fx">'+x[2]+'</em></span><span class="play">Play</span></button></div>';}).join('');}
-function buildList(){var h=WHEEL?'<div class="tt feat" data-t="wheel"><button type="button" class="tgo" data-go="wheel"><span class="ti" style="--c:#ca8a04" aria-hidden="true">\ud83c\udfa1</span><span class="tn"><b>Lucky Spur Wheel</b><em class="fx">5 free spins daily</em></span><span class="play">Spin</span></button><button type="button" class="tloc" data-loc="wheel" aria-label="Show the Lucky Wheel on the map">'+PIN+'</button></div>':'';if(PARL)h+='<div class="tt feat par" data-t="parlor"><button type="button" class="tgo" data-go="parlor"><span class="ti" style="--c:#7a4a24" aria-hidden="true">\ud83d\udeaa</span><span class="tn"><b>Game Parlor</b><em class="fx">Mahjong \u00b7 Dominoes \u00b7 Solitaire \u00b7 more</em></span><span class="play">Enter</span></button><button type="button" class="tloc" data-loc="parlor" aria-label="Show the Game Parlor door on the map">'+PIN+'</button></div>';Object.keys(TB).forEach(function(k){var T=TB[k];
+function buildList(){var h=WHEEL?'<div class="tt feat" data-t="wheel"><button type="button" class="tgo" data-go="wheel"><span class="ti" style="--c:#ca8a04" aria-hidden="true">\ud83c\udfa1</span><span class="tn"><b>Lucky Spur Wheel</b><em class="fx">5 free spins daily</em></span><span class="play">Spin</span></button><button type="button" class="tloc" data-loc="wheel" aria-label="Show the Lucky Wheel on the map">'+PIN+'</button></div>':'';if(PARL)h+='<div class="tt feat par" data-t="parlor"><button type="button" class="tgo" data-go="parlor"><span class="ti" style="--c:#7a4a24" aria-hidden="true">\ud83d\udeaa</span><span class="tn"><b>Game Parlor</b><em class="fx">Mahjong \u00b7 Solitaire \u00b7 Spider \u00b7 more</em></span><span class="play">Enter</span></button><button type="button" class="tloc" data-loc="parlor" aria-label="Show the Game Parlor door on the map">'+PIN+'</button></div>';Object.keys(TB).forEach(function(k){var T=TB[k];
   h+='<div class="tt'+(T.kind.soon?' soon':'')+'" data-t="'+k+'"><button type="button" class="tgo" data-go="'+k+'"><span class="ti" style="--c:'+(TCOL[T.kind.g]||'#334155')+'" aria-hidden="true">'+(TIC[T.kind.g]||'\u2666')+'</span>'+
     '<span class="tn"><b>'+esc(tName(T))+'</b><em></em><span class="ob"><i style="width:0"></i></span></span><span class="play">'+(T.kind.soon?'Soon':'Play')+'</span></button>'+
     '<button type="button" class="tloc" data-loc="'+k+'" aria-label="Show '+esc(tName(T))+' on the map">'+PIN+'</button></div>';});
@@ -2507,13 +2507,11 @@ var SUQ=(function(){
     ['sp2','m','Finish a game of Spider Solitaire','spider','over',1],
     ['ms2','m','Finish a game of Mahjong Solitaire','mjsol','over',1],
     ['sp2','m','Play 3 hands of Spades','spades','hand',3],
-    ['do2','m','Finish a game of Dominoes','over',1],
     ['mn2','m','Clear a Minesweeper field','mines','win',1],
     ['ca4','h','Wager $10,000 in the casino','casino','bet',10000,1],
     ['ca5','h','Collect $10,000 in casino payouts','casino','pay',10000,1],
     ['ca6','h','Play 6 different casino games','casino','bet',6,0,1],
     ['bj3','h','Collect 20 payouts at Blackjack','bj','pay',20],
-    ['do3','h','Win a game of Dominoes','win',1],
     ['bk3','h','Win a game of Backgammon','backgammon','win',1],
     ['mj3','h','Win a hand of Mahjong','mahjong','win',1],
     ['sp3','h','Win a game of Spades','spades','win',1],

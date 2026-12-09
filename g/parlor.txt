@@ -739,7 +739,7 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
 <div class="wrap">
   <div class="pill"><i></i>Arcade &middot; Game Parlor</div>
   <h1>The Game Parlor.<span>Pull up a chair.</span></h1>
-  <p class="sub">The quiet room off the casino floor. <b>Card tables, cabinets and workbenches</b> by the fire, where the regulars play Mahjong, Dominoes, Solitaire, Spider, Minesweeper and Gold Rush. Click any station to walk over and play.</p>
+  <p class="sub">The quiet room off the casino floor. <b>Card tables, cabinets and workbenches</b> by the fire, where the regulars play Mahjong, Solitaire, Spider, Minesweeper and Gold Rush. Click any station to walk over and play.</p>
 
   <div class="felt" id="felt">
     <svg id="world" xmlns="http://www.w3.org/2000/svg" role="application" aria-label="Game parlor map. Use Tab to pick a game and Enter to play."></svg>
@@ -2193,13 +2193,11 @@ var SUQ=(function(){
     ['sp2','m','Finish a game of Spider Solitaire','spider','over',1],
     ['ms2','m','Finish a game of Mahjong Solitaire','mjsol','over',1],
     ['sp2','m','Play 3 hands of Spades','spades','hand',3],
-    ['do2','m','Finish a game of Dominoes','over',1],
     ['mn2','m','Clear a Minesweeper field','mines','win',1],
     ['ca4','h','Wager $10,000 in the casino','casino','bet',10000,1],
     ['ca5','h','Collect $10,000 in casino payouts','casino','pay',10000,1],
     ['ca6','h','Play 6 different casino games','casino','bet',6,0,1],
     ['bj3','h','Collect 20 payouts at Blackjack','bj','pay',20],
-    ['do3','h','Win a game of Dominoes','win',1],
     ['bk3','h','Win a game of Backgammon','backgammon','win',1],
     ['mj3','h','Win a hand of Mahjong','mahjong','win',1],
     ['sp3','h','Win a game of Spades','spades','win',1],
