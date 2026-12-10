@@ -104,6 +104,32 @@ html.fs .stage{flex:1;min-height:0}
 .ctl .lab{font:800 10.5px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#cbb07a;margin-left:4px}
 @media (max-width:560px){.card{gap:2px;padding:4px}.card .rl i{width:13px;font-size:10.5px}.card .tot{font-size:12px}.card .n{font-size:8.5px}}
 html.fs .card{flex:0 0 auto}
+/* score cards for the bowlers on the lanes beside you */
+.cardhd{display:flex;align-items:center;gap:8px;margin:6px 2px 3px;font:800 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#cbb07a}
+.cardhd b{color:#fde68a;font-size:12px}
+.cardhd .lnT{margin-left:auto;border:1px solid rgba(242,210,126,.45);background:rgba(15,9,4,.6);color:#fde68a;font:800 11.5px Inter,sans-serif;letter-spacing:0;text-transform:none;padding:4px 10px;border-radius:100px;cursor:pointer}
+.cardhd .lnT.on{background:linear-gradient(180deg,#fde68a,#c6a75e);color:#1a1206;border-color:#fde68a}
+.lanes{display:flex;flex-direction:column;gap:5px;margin-top:5px}
+.lanes.off{display:none}
+.lnr{display:grid;grid-template-columns:158px 1fr;gap:6px;align-items:center}
+.lnr .who{display:flex;align-items:center;gap:7px;min-width:0}
+.lnr .av{position:relative;flex:0 0 30px;width:30px;height:30px}
+.lnr .av img,.lnr .av .in{width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid #c6a75e;display:flex;align-items:center;justify-content:center;background:#3a2412;font:900 13px Inter,sans-serif;color:#fde68a}
+.lnr .av .lv{position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);font:900 7.5px Inter,sans-serif;font-style:normal;letter-spacing:.08em;padding:1px 4px;border-radius:5px;background:#dc2626;color:#fff}
+.lnr .nm{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+.lnr .nm b{font:800 12.5px Inter,sans-serif;color:#fde68a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lnr .nm span{font:700 10.5px Inter,sans-serif;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lnr .nm span em{font-style:normal;color:#34d399;font-weight:900}
+.lnr.rolling .av img,.lnr.rolling .av .in{border-color:#fde68a;box-shadow:0 0 0 2px rgba(253,230,138,.35)}
+.card.mini{padding:4px;gap:2px;opacity:.95}
+.card.mini .n{display:none}
+.card.mini .rl{height:15px}
+.card.mini .rl i{line-height:15px;font-size:10.5px;width:14px}
+.card.mini .tot{font-size:11.5px;line-height:16px;min-height:16px}
+.card.mini .fr.cur{box-shadow:0 0 0 2px rgba(242,210,126,.8)}
+@media (max-width:560px){.lnr{grid-template-columns:1fr;gap:3px}.lnr .who{gap:6px}.lnr .av,.lnr .av img,.lnr .av .in{width:22px;height:22px;flex-basis:22px}.lnr .av .lv{display:none}.lnr .nm{flex-direction:row;gap:6px;align-items:baseline}.card.mini .rl i{width:11px;font-size:9.5px}.card.mini .tot{font-size:10.5px}}
+html.fs .lanes,html.fs .cardhd{flex:0 0 auto}
+@media (max-height:620px){html.fs .lnr{grid-template-columns:140px 1fr}html.fs .card.mini .rl{height:13px}html.fs .card.mini .rl i{line-height:13px}html.fs .card.mini .tot{line-height:14px;min-height:14px}}
 /* people on the lanes beside you */
 .nbw{position:absolute;left:0;right:0;bottom:0;height:0;pointer-events:none;z-index:20}
 .nb{position:absolute;bottom:10px;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:14px;background:rgba(15,9,4,.78);border:1px solid rgba(242,210,126,.35);box-shadow:0 4px 14px rgba(0,0,0,.45);color:#e2e8f0;max-width:44%;transition:transform .25s,border-color .25s}
@@ -565,7 +591,9 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
       <button class="sm" type="button" id="bBump" title="Bumpers block the gutters. Bumper games don't go on the board.">Bumpers: off</button>
     </div>
     <div class="stage" id="stage"><canvas id="cv"></canvas></div>
+    <div class="cardhd" id="cardhd"><b>You</b><span>Lane 2</span><button type="button" class="lnT" id="bLanes" title="Show or hide the other bowlers&rsquo; score cards">&#x1f465; Lanes</button></div>
     <div class="card" id="card"></div>
+    <div class="lanes" id="lanes"></div>
     <div class="toast" id="toast"></div>
     <div class="sheet hide" id="sheet"><div class="box">
       <h2 id="ovH">Game over</h2><div class="big" id="ovScore">0</div><p id="ovP"></p>
@@ -803,15 +831,16 @@ function frameScores(R){R=R||G.rolls;var flat=[],fi=[],i,f;for(f=0;f<10;f++)R[f]
   return out;}
 function total(){var s=frameScores(),t=0;s.forEach(function(x){if(x!=null)t=x;});return t;}
 function standing(){return pins.filter(function(p){return !p.down&&!p.gone;}).length;}
-function mark(f,j){var r=G.rolls[f],v=r[j];if(v==null)return '';
+function mark(f,j,R){var r=(R||G.rolls)[f],v=r[j];if(v==null)return '';
   if(f<9){if(j===0)return v===10?'':(v===0?'-':String(v));if(r[0]===10)return '';return r[0]+v===10?'/':(v===0?'-':String(v));}
   if(v===10&&(j===0||(j===1&&r[0]===10)||(j===2&&(r[1]===10||(r[0]+r[1]===10&&r[0]!==10)))))return 'X';
   if(j>0){var prev=r[j-1],prevFull=(j===1&&r[0]===10)||(j===2&&(r[1]===10||(r[0]!==10&&r[0]+r[1]===10)));if(!prevFull&&prev+v===10)return '/';}
   return v===0?'-':String(v);}
-function renderCard(){var s=frameScores(),h='';for(var f=0;f<10;f++){var r=G.rolls[f],cells;
-    if(f<9){cells=r[0]===10?['','X']:[mark(f,0),mark(f,1)];}else cells=[mark(f,0),mark(f,1),mark(f,2)];
-    h+='<div class="fr'+(f===G.f&&!G.over?' cur':'')+'"><div class="n">'+(f+1)+'</div><div class="rl">'+cells.map(function(c){return '<i class="'+(c==='X'?'x':c==='/'?'sp':'')+'">'+c+'</i>';}).join('')+'</div><div class="tot">'+(s[f]!=null?s[f]:'')+'</div></div>';}
-  $('card').innerHTML=h;$('score').textContent=total();}
+function cardHTML(R,cur,over){var s=frameScores(R),h='';for(var f=0;f<10;f++){var r=R[f],cells;
+    if(f<9){cells=r[0]===10?['','X']:[mark(f,0,R),mark(f,1,R)];}else cells=[mark(f,0,R),mark(f,1,R),mark(f,2,R)];
+    h+='<div class="fr'+(f===cur&&!over?' cur':'')+'"><div class="n">'+(f+1)+'</div><div class="rl">'+cells.map(function(c){return '<i class="'+(c==='X'?'x':c==='/'?'sp':'')+'">'+c+'</i>';}).join('')+'</div><div class="tot">'+(s[f]!=null?s[f]:'')+'</div></div>';}
+  return h;}
+function renderCard(){$('card').innerHTML=cardHTML(G.rolls,G.f,G.over);$('score').textContent=total();}
 function hud(){$('sub2').textContent=G.over?'Game over':'Frame '+(G.f+1)+' · Ball '+(G.b+1);$('best').textContent='Best '+SV.best;}
 /* after a ball settles: count, score, decide what's next */
 function afterRoll(){var down=0;pins.forEach(function(p){if(!p.cnt&&(p.down||p.gone)){p.cnt=1;down++;}});
@@ -1350,7 +1379,7 @@ function nbAfter(L){var g=L.g,down=0;L.pins.forEach(function(p){if(!p.cnt&&(p.do
   var next;if(f<9){next=(r[0]===10||r.length===2)?'frame':'ball';}else{var n=r.length;next=(n===3||(n===2&&r[0]+r[1]<10))?'end':(full?'rack':'ball');}
   L.next=next;L.ph='clear';L.t=1.3;paintCards();}
 function nbClear(L){var g=L.g,n=L.next;L.ball=null;
-  if(n==='end'){g.over=true;var s=fsc(g.rolls);if(L.who&&L.who.bot)speak(L,pick(SAY.end).replace('{s}',s));L.g=nbGame();L.pins=rack();L.t=9+Math.random()*6;L.ph='idle';paintCards();return;}
+  if(n==='end'){g.over=true;var s=fsc(g.rolls);L.done={rolls:g.rolls,score:s};if(L.who&&L.who.bot)speak(L,pick(SAY.end).replace('{s}',s));L.g=nbGame();L.pins=rack();L.t=9+Math.random()*6;L.ph='idle';paintCards();return;}
   if(n==='frame'){g.f++;g.b=0;L.pins=rack();}else if(n==='rack'){g.b++;L.pins=rack();}else{g.b++;L.pins.forEach(function(p){if(p.down)p.gone=true;});}
   L.ph='idle';L.t=(n==='ball'?3:5)+Math.random()*(L.who&&L.who.bot?6:0);paintCards();}
 function fsc(R){var s=frameScores(R),t=0;s.forEach(function(x){if(x!=null)t=x;});return t;}
@@ -1371,12 +1400,25 @@ function alleyDraw(){NB.forEach(function(L){var lc=L.lc;var list=L.pins.filter(f
     list.sort(function(a,b){return b.z-a.z;});list.forEach(function(o){o.f();});});}
 /* ---- the people cards in the lower corners ---- */
 var cards=null;
-function paintCards(){if(!cards){cards=document.createElement('div');cards.className='nbw';stage.appendChild(cards);}
+function paintCards(){paintLanes();if(!cards){cards=document.createElement('div');cards.className='nbw';stage.appendChild(cards);}
   var h='';NB.forEach(function(L){var w=L.who;if(!w)return;var g=L.g,sc=Math.max(fsc(g.rolls),g.rolls.reduce(function(t,r){return t+r.reduce(function(a,b){return a+b;},0);},0)),fr=Math.min(10,g.f+1);
     var av=w.face?'<img alt="" src="'+w.face+'">':'<span class="in">'+esc((w.name||'?').charAt(0).toUpperCase())+'</span>';
     h+='<div class="nb '+(L.side?'r':'l')+(L.ph==='roll'?' up':'')+'">'+(L.say?'<div class="bub">'+esc(L.say)+'</div>':'')+'<div class="av">'+av+(w.bot?'':'<i class="lv">LIVE</i>')+'</div><div class="tx"><b>'+esc(w.name)+'</b><span>Lane '+(L.side?3:1)+' · F'+fr+' · '+sc+'</span></div></div>';});
   var live=NB.some(function(L){return L.who&&!L.who.bot;});if(live)h+='<div class="emo">'+['\ud83d\udc4f Nice!','\ud83d\udd25 On fire','\ud83d\ude02 Ha!','\ud83c\udf7b Cheers'].map(function(t){return '<button type="button">'+t+'</button>';}).join('')+'</div>';
   cards.innerHTML=h;[].forEach.call(cards.querySelectorAll('.emo button'),function(b){b.onclick=function(e){e.stopPropagation();if(LV&&liveOn){try{LV.send('say',{t:b.textContent});}catch(x){}}toast('You: '+b.textContent);};});}
+
+/* ---- the other bowlers' score cards, under yours ---- */
+var lanesOn=true;try{lanesOn=localStorage.getItem('su_bowl_lanes')!=='0';}catch(e){}
+function rollsOf(R){return !!R&&R.some(function(r){return r&&r.length;});}
+function paintLanes(){var el=$('lanes'),bt=$('bLanes');if(!el)return;el.classList.toggle('off',!lanesOn);if(bt)bt.classList.toggle('on',lanesOn);if(!lanesOn){el.innerHTML='';return;}
+  var h='';NB.slice().sort(function(a,b){return a.side-b.side;}).forEach(function(L){var w=L.who;if(!w)return;var g=L.g,R=g.rolls,show=R,fin=false;
+    if(!rollsOf(R)&&L.done){show=L.done.rolls;fin=true;}else if(rollsOf(R))L.done=null;
+    var sc=fsc(show),av=w.face?'<img alt="" src="'+w.face+'">':'<span class="in">'+esc((w.name||'?').charAt(0).toUpperCase())+'</span>';
+    var st=fin?'<em>Final '+sc+'</em>':(rollsOf(R)?'Frame '+Math.min(10,g.f+1)+' · '+sc:'Getting ready');
+    h+='<div class="lnr'+(L.ph==='roll'?' rolling':'')+'"><div class="who"><div class="av">'+av+(w.bot?'':'<i class="lv">LIVE</i>')+'</div><div class="nm"><b>'+esc(w.name)+'</b><span>Lane '+(L.side?3:1)+' · '+st+'</span></div></div>'+
+      '<div class="card mini">'+cardHTML(show,fin?-1:g.f,fin||g.over)+'</div></div>';});
+  el.innerHTML=h;}
+$('bLanes').addEventListener('click',function(e){e.stopPropagation();lanesOn=!lanesOn;try{localStorage.setItem('su_bowl_lanes',lanesOn?'1':'0');}catch(x){}paintLanes();});
 /* react to your own rolls */
 function alleyReact(kind){if(!kind||!SAY[kind])return;NB.forEach(function(L,i){if(!L.who||!L.who.bot||Math.random()>(kind==='youX'?0.75:0.4))return;setTimeout(function(){speak(L,pick(SAY[kind]));},400+i*700+Math.random()*500);});}
 /* ---- background sound of a busy alley: murmur and far-off pins ---- */
