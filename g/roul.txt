@@ -74,6 +74,8 @@ svg .wo{fill:rgba(52,211,153,.16);stroke:rgba(52,211,153,.8);stroke-width:2}
 .bchip::before{content:"";position:absolute;inset:11%;border-radius:50%;border:1.5px dashed rgba(255,255,255,.6)}
 .bchip.bot{color:#0f172a;font-size:calc(var(--cs,26px)*.34)}
 .bchip.bot::before{border-color:rgba(15,23,42,.5)}
+.bchip.rmt{box-shadow:0 0 0 2px #fff,0 0 10px rgba(255,255,255,.55),var(--stk)!important;font-weight:900;font-size:calc(var(--cs,26px)*.36)}
+.bchip.rmt::after{content:attr(data-ini);position:absolute;top:-28%;right:-28%;min-width:calc(var(--cs,26px)*.46);height:calc(var(--cs,26px)*.46);border-radius:50%;background:#0f172a;color:#fff;font:900 calc(var(--cs,26px)*.28)/calc(var(--cs,26px)*.46) Inter,sans-serif;text-align:center;box-shadow:0 0 0 1.5px #fff;pointer-events:none}
 .bchip.c100,.chip.c100{background:#0f172a;color:#f2d27e;outline:2px solid #c6a75e;outline-offset:-2px}
 .c5{background:#475569;--sh:#334155}.c25{background:#059669;--sh:#065f46}.c100{--sh:#a8893f}.c500{background:#c6a75e;color:#0f172a!important;--sh:#8a6f30}
 .c500::before{border-color:rgba(15,23,42,.45)!important}
@@ -1814,9 +1816,11 @@ var OFFS=[[-1,-1],[1,-1],[-1,1],[1,1],[0,-1]];   /* other players' chips sit in 
 var stackEls={};
 function chipPx(){return Math.round(clamp(Math.min(B.ux,B.uy)*0.62,16,34));}
 function stackPos(o,key){var d=def(key),p=L2P(d.anchor.x,d.anchor.y),cs=chipPx(),of=o.me?[0,0]:OFFS[o.slot%OFFS.length]||[0,0];return o.me?{x:p.x,y:p.y}:{x:p.x+of[0]*Math.max(cs*0.62,B.ux*0.32),y:p.y+of[1]*Math.max(cs*0.4,B.uy*0.3)};}
-function styleStack(el,o,amt){var cs=chipPx(),bc=o.me?cs:Math.round(cs*0.62),n=Math.min(5,nchips(amt)),sh=[],dk=o.me?'var(--sh)':darker(o.col,0.55);
+function styleStack(el,o,amt){var cs=chipPx(),bc=o.me?cs:Math.round(cs*(o.remote?0.86:0.62)),n=Math.min(5,nchips(amt)),sh=[],dk=o.me?'var(--sh)':darker(o.col,0.55);
   for(var i=1;i<n;i++)sh.push('0 '+(i*2)+'px 0 '+dk);el.style.setProperty('--cs',bc+'px');el.style.setProperty('--stk',sh.length?sh.join(','):'0 0 0 transparent');
-  el.className='bchip '+(o.me?dcls(amt):'bot');if(!o.me)el.style.background=o.col;el.textContent=short(amt);return n;}
+  el.className='bchip '+(o.me?dcls(amt):'bot'+(o.remote?' rmt':''));if(!o.me)el.style.background=o.col;el.textContent=short(amt);
+  /* real players' chips are bigger, ringed in white and carry their initial, so you can tell whose they are */
+  if(o.remote){el.setAttribute('data-ini',String(o.name||'?').replace(/^\W+/,'').charAt(0).toUpperCase()||'?');el.title=o.name+': '+money(amt);}else{el.removeAttribute('data-ini');el.removeAttribute('title');}return n;}
 function renderStacks(){
   var seen={};
   owners().forEach(function(o){for(var k in o.bets){var id=o.id+'|'+k,el=stackEls[id];seen[id]=1;
@@ -1926,7 +1930,7 @@ function buildSeats(){for(var i=0;i<5;i++){var d=document.createElement('div');d
   tarea.appendChild(d);SEATS.push({el:d,talk:d.querySelector('.talk'),av:d.querySelector('.av'),avc:d.querySelector('.avc'),nm:d.querySelector('.nm span'),tag:d.querySelector('.nm em'),ch:d.querySelector('.ch'),plate:d.querySelector('.plate'),rn:d.querySelector('.rn'),cx:0,cy:0,talkT:0});}}
 function seatOwner(i){if(i===2)return me;for(var k=0;k<bots.length;k++)if(bots[k].slot===i)return bots[k];var o=LV.others();for(k=0;k<o.length;k++)if(o[k].slot===i)return o[k];return null;}
 function renderSeats(){for(var i=0;i<5;i++){var s=SEATS[i],o=seatOwner(i);s.el.classList.toggle('gone',!o||!!(o&&o.leaving));if(!o)continue;
-  var nm=o.me&&LV.mode!=='solo'&&L?L.me.name:o.name;s.av.style.background=o.col;s.avc.textContent=o.me&&nm==='You'?'Y':nm.charAt(0).toUpperCase();s.nm.textContent=nm;s.tag.textContent=o.me||o.remote?(o.me&&LV.mode!=='solo'?'you':''):STY[o.sty].tag;
+  var nm=o.me&&LV.mode!=='solo'&&L?L.me.name:o.name;s.av.style.background=o.col;s.avc.textContent=o.me&&nm==='You'?'Y':nm.charAt(0).toUpperCase();s.nm.textContent=nm;s.tag.textContent=o.remote?(onTable(o)>0?money(onTable(o))+' bet':'live'):o.me?(LV.mode!=='solo'?'you':''):STY[o.sty].tag;
   s.ch.textContent=money(o.bank+onTable(o));if(s.rn){var rv=o.roundNet;if(rv===undefined||rv===null){s.rn.className='rn';s.rn.textContent='';}else{s.rn.className='rn on '+(rv>0?'w':rv<0?'l':'e');s.rn.textContent=rv>0?'+'+money(rv):rv<0?'\u2212'+money(-rv):'Even';}}s.plate.title=o.me?'You':o.remote?o.name:o.name+' ('+STY[o.sty].tag+'): '+STY[o.sty].desc;}}
 function botsSeated(){return bots.length;}
 function fill(t,b,extra){extra=extra||{};return String(t).replace(/\{n\}/g,b.fav?b.fav[0]:lastNum!==null?nn(lastNum):'17').replace(/\{side\}/g,SIDEL[b.side]||'Red')
@@ -2337,7 +2341,7 @@ var LV=(function(){
   X.rejoin=function(){var ls=X.lastState;phase='wait';if(ls&&ls.phase==='bet'){X.openRound=-1;openLive(ls);}setButtons();};
   function openLive(st){
     if(phase==='spin'||phase==='broke')return;
-    X.openRound=st.round;X.wanted=-1;for(var k in X.remote){var o=X.remote[k];if(o.round!==st.round){o.bets={};}}
+    X.openRound=st.round;X.wanted=-1;for(var k in X.remote){var o=X.remote[k];if(o.next&&o.next.round===st.round){o.bets=o.next.bets;o.round=st.round;o.next=null;}else if(o.round!==st.round){o.bets={};}}
     phase='bet';clearWin();dealerSay('Place your bets');SFX.chime();speak('Place your bets');
     setMsg('<b>Live table</b> &middot; round '+st.round+'. Place your bets, then press Spin when you are ready.');
     renderStacks();renderSeats();hud();setButtons();sendBets(true);
@@ -2455,6 +2459,8 @@ var LV=(function(){
     L.on('msg:state',function(st,from){X.apply(st,from);});
     L.on('msg:bets',function(p,from){if(X.mode==='solo'||!p)return;assignSlots();var o=X.remote[from];if(!o)return;o.name=String(p.name||o.name||'Guest').slice(0,18);o.bank=+p.bank||0;
       if(p.round===X.openRound&&(phase==='bet'||(X.mode==='host'&&X.H&&X.H.phase==='bet'))){o.bets=cleanBets(p.bets);o.round=p.round;}
+      /* bets for a round you haven't opened yet (still watching the last spin, or the tab was away) wait here until it opens */
+      else if(p.round>X.openRound){o.next={round:p.round,bets:cleanBets(p.bets)};}
       renderStacks();renderSeats();});
     L.on('msg:ready',function(p,from){if(X.mode==='host')X.hostReady(from,p||{});});
     L.on('msg:hello',function(p,from){if(X.mode==='solo')return;if(X.mode==='host'&&X.H){var st=X.lastState;if(st){var c=JSON.parse(JSON.stringify(st));c.seq=++X.seq;c.closesAt=Math.max(0,X.H.until-Date.now());L.send('state',c,from);}}sendBets(true,from);});
