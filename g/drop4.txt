@@ -46,6 +46,10 @@ h1 span{display:block;color:var(--green)}
 html.has-d4_red .disc.r,html.has-d4_red .pc.r,html.has-d4_red .ghost.r{background:url(https://saddleup-arcade.vercel.app/art/d4_red.webp) center/contain no-repeat!important;box-shadow:none!important}
 html.has-d4_gold .disc.y,html.has-d4_gold .pc.y,html.has-d4_gold .ghost.y{background:url(https://saddleup-arcade.vercel.app/art/d4_gold.webp) center/contain no-repeat!important;box-shadow:none!important}
 html.has-d4_board .board{background:url(https://saddleup-arcade.vercel.app/art/d4_board.webp) center/100% 100% no-repeat;box-shadow:0 12px 30px rgba(0,0,0,.6)}
+/* line the slots up with the painted holes: padding in % follows the page, not the board, so the grid is sized from the board's own width instead
+   (holes measured on d4_board.webp: 7 columns 190.7px apart from x=128.5, 6 rows 190.4px apart from y=124.5, on a 1400x1200 board) */
+.board{padding:0;grid-template-columns:repeat(7,13.619%);justify-content:center}
+.board>.col{padding:2.09cqw 0 2.02cqw}
 html.has-d4_board .cell::before{background:rgba(5,10,25,.55)}
 @media (min-width:900px){.board,.stage>.plate{width:min(100%,820px,calc((var(--fsvh,100vh) - 215px)*7/6))}.stage>.plate{max-width:none}}
 .side{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:16px;background:rgba(8,6,4,.72);border:1px solid rgba(242,210,126,.25)}
