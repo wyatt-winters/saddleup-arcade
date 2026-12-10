@@ -317,6 +317,17 @@ html.fs .m-phone .topbar{top:22px}
 .m-desk .lobHead{padding-top:10px}
 .m-desk .dock{position:static;transform:none;border-radius:0;border-width:1px 0 0;border-color:rgba(242,210,126,.16);background:rgba(0,0,0,.25);box-shadow:none;padding:8px 10px 10px;gap:6px}
 .m-desk .dk,html.fs .m-desk .dock .fsopt-btn{flex:1;min-width:0;height:58px;font-size:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}
+/* tight docks (phone bar, narrow side panel): labels fit their buttons, the ? sits in the row like the rest, and focus is a soft gold ring */
+.dock .dk span{max-width:100%;overflow:hidden;text-overflow:ellipsis;letter-spacing:0}
+.m-phone .dk,.m-desk .dk,html.fs .m-phone .dock .fsopt-btn,html.fs .m-desk .dock .fsopt-btn{padding:4px 1px;font-size:10.5px}
+html.fs .dock .fsopt-btn.fsopt-help,.dock .fsopt-help{flex:0 0 32px!important;width:32px!important;min-width:32px!important;max-width:32px;height:auto!important;align-self:stretch;margin:0!important;padding:0!important;border-radius:13px!important;background:rgba(242,210,126,.08)!important;border:1px solid rgba(242,210,126,.45)!important;color:#fde68a!important}
+html.fs .m-land .dock .fsopt-btn.fsopt-help,.m-land .dock .fsopt-help{flex:0 0 32px!important;width:100%!important;max-width:none;height:32px!important;align-self:stretch}
+.dock .dk:focus,.dock .fsopt-btn:focus{outline:none}
+.dock .dk:focus-visible,.dock .fsopt-btn:focus-visible{outline:2px solid rgba(253,230,138,.85);outline-offset:-2px}
+.dock{gap:3px}
+.m-desk .dock{gap:4px;padding:8px 6px 10px}
+.m-desk .dk,html.fs .m-desk .dock .fsopt-btn{font-size:10px;padding:4px 0}
+.m-desk .dk span{letter-spacing:-.01em}
 .m-desk .dk.on{border-color:rgba(52,211,153,.5)}
 .m-desk .feed{left:calc(var(--ml) + 14px);right:auto;bottom:auto;top:14px;align-items:flex-start;max-width:min(440px,calc(100% - var(--ml) - 90px))}
 .m-desk .hint{left:calc(var(--ml) + (100% - var(--ml)) / 2);top:auto;bottom:16px}
