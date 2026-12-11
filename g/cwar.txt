@@ -744,7 +744,8 @@ function artFor(c){
   var k=RANK_TXT[c.r];if(cardSkinDir())return skinCardArt(c,k);/* the skin's own borderless set wins; Aces without art are drawn clean */var e=FACE_ART&&FACE_ART[k];
   if(!e)return '';if(typeof e==='string')return safeUrl(e);return safeUrl(e[c.s]||e.all||'');
 }
-function cardFrontHTML(c){
+function cardFrontHTML(c){return (window.__nzCard&&c&&c.s?window.__nzCard(c):'')+cardFrontHTML0(c);}
+function cardFrontHTML0(c){
   var rk=RANK_TXT[c.r],corner='<span class="rk">'+rk+'</span>'+suitSvg(c.s,'cs');
   var h='<div class="tl">'+corner+'</div><div class="br">'+corner+'</div>';
   var aceArt=c.r===1?artFor(c):'';

@@ -1456,7 +1456,7 @@ addEventListener('blur',function(){up();});
 /* ===== polish layer: living scene, skin flavors, painted backdrops, and other anglers across the water ===== */
 function skinKey(){var d=document.documentElement,k=d.getAttribute('data-season')||d.getAttribute('data-skin')||'anime';return k==='anime'?'classic':k;}
 /* painted backdrops (art/fish/<skin>/<spot>.webp) drawn under the live water; the drawn scene stays as the fallback */
-var FART='';var BGART=/*FISHBG*/{"classic":["creek","pond","canyon","lake","bayou","pier"]}/*FISHBG*/;
+var FART='';var BGART=/*FISHBG*/{"classic":["creek","pond","canyon","lake","bayou","pier"],"neon":["creek","pond","canyon","lake","bayou","pier"]}/*FISHBG*/;
 function bgArt(L){var ks=[skinKey(),'classic'];for(var i=0;i<(ks[0]==='xmas'?2:1);i++){var k=ks[i]==='anime'?'classic':ks[i],m=BGART[k];if(m&&m.indexOf(L.scene)>=0)return 'https://saddleup-arcade.vercel.app/art/fish/'+k+'/'+L.scene+'.webp?v=1';}return '';}
 /* painted catches (art/fish/catch/<spot>_<n>.webp, bottle.webp), shared by every skin; the drawn fish stays as the fallback */
 var FISHPIC=null;function fishPic(nm){if(!FISHPIC){FISHPIC={'Message in a Bottle':'bottle'};LOCS.forEach(function(L){L.fish.forEach(function(f,i){FISHPIC[f[0]+'|'+L.id]=L.scene+'_'+i;if(!FISHPIC[f[0]])FISHPIC[f[0]]=L.scene+'_'+i;});});delete FISHPIC['pier_0'];}
