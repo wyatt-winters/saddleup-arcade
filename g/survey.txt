@@ -60,6 +60,11 @@ h1 span{display:block;color:var(--green)}
 .lv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .lv button{padding:12px 6px;border-radius:12px;font-weight:900;font-size:15px;background:linear-gradient(180deg,#fde68a,#c6a75e);color:#1a1206;box-shadow:0 5px 0 #7c5a1e}
 .lv button small{display:block;font-size:11px;font-weight:700;margin-top:3px;color:#4a3410}
+.orl{display:flex;align-items:center;gap:10px;margin:14px 0 10px;color:#a8946a;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.orl:before,.orl:after{content:'';flex:1;height:1px;background:rgba(242,210,126,.25)}
+.locb{width:100%;padding:12px 8px;border-radius:12px;font-weight:900;font-size:15px;background:linear-gradient(180deg,#bfdbfe,#60a5fa);color:#0b1a33;box-shadow:0 5px 0 #1e3a8a}.locb small{display:block;font-size:11px;font-weight:700;margin-top:3px;color:#1e3a5f}
+.tnames{display:grid;gap:8px;margin:2px 0 4px}.tnames label{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#d6c08f;text-align:left}
+.tnames input{display:block;width:100%;margin-top:4px;height:44px;border-radius:12px;border:2px solid rgba(242,210,126,.5);background:#fdf6e3;color:#2a1a08;font:800 16px Inter,sans-serif;padding:0 12px;outline:none}.tnames input:focus{border-color:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.35)}
+.lback{display:block;margin:10px auto 0;background:none;color:#a8946a;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .go{width:100%;margin-top:8px;min-height:48px;border-radius:14px;font-weight:900;font-size:16px;color:#04221a;background:linear-gradient(180deg,#6ee7b7,#34d399 45%,#059669);box-shadow:0 6px 0 #065f46}
 .rules{color:var(--muted);font-size:13px;line-height:1.6;margin-top:14px}.rules b{color:var(--text)}
 @media (max-width:520px){.board{grid-template-columns:1fr;grid-auto-flow:row}.board.c5,.board.c6,.board.c8{grid-template-rows:none}.slot{min-height:38px}.fam b,.bankb b{font-size:21px}#felt{padding:10px 8px 12px;border-width:7px}}
@@ -519,7 +524,7 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
   <div id="felt">
     <div class="top" data-optbtn><button class="sm" type="button" id="newBtn">New game</button></div>
     <div class="title">Saloon Survey<small id="mult">Round 1</small></div>
-    <div class="fams"><div class="fam" id="pA"><em>Your family</em><b id="scA">0</b></div><div class="bankb"><em>Round bank</em><b id="bank">0</b></div><div class="fam" id="pB"><em id="nmB">Dusty&rsquo;s Bunch</em><b id="scB">0</b></div></div>
+    <div class="fams"><div class="fam" id="pA"><em id="nmA">Your family</em><b id="scA">0</b></div><div class="bankb"><em>Round bank</em><b id="bank">0</b></div><div class="fam" id="pB"><em id="nmB">Dusty&rsquo;s Bunch</em><b id="scB">0</b></div></div>
     <div class="qcard" id="qText">&nbsp;</div>
     <div class="board c6" id="board"></div>
     <button type="button" class="nextq hide" id="nextQ">Next question &rarr;</button>
@@ -529,8 +534,8 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
     <form class="ans" id="ans" onsubmit="return false"><input id="guess" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" aria-label="Your answer" placeholder="Type your answer&hellip;"><button type="button" id="go" class="gobtn">Answer</button></form>
     <div class="bigx" id="bigx" aria-hidden="true"></div>
     <div class="sheet hide" id="sheet"><div class="box">
-      <div id="shStart"><h2>Saloon Survey</h2><p>Your family against one of the saloon regulars&rsquo; families. Win the face-off, find every answer before three strikes, and the points are yours. Rounds 3 and 4 pay double and triple.</p>
-        <div class="lv"><button type="button" data-lv="easy">Easy<small>they guess wild</small></button><button type="button" data-lv="normal">Normal<small>a fair fight</small></button><button type="button" data-lv="hard">Hard<small>they know folks</small></button></div></div>
+      <div id="shStart"><h2>Saloon Survey</h2><p>Pick a level to take on one of the saloon regulars&rsquo; families, or play two teams on one screen. Win the face-off, find every answer before three strikes, and the points are yours. Rounds 3 and 4 pay double and triple.</p>
+        <div class="lv"><button type="button" data-lv="easy">Easy<small>they guess wild</small></button><button type="button" data-lv="normal">Normal<small>a fair fight</small></button><button type="button" data-lv="hard">Hard<small>they know folks</small></button></div><div class="orl">or</div><button type="button" class="locb" id="locBtn">Two teams, one screen<small>pass the device and play head to head</small></button></div><div id="shLocal" class="hide"><h2>Two teams</h2><p>Name your teams. Each team types its answer when it&rsquo;s their turn, so pass the device or take turns at the keyboard.</p><div class="tnames"><label>Team 1<input id="tn1" type="text" maxlength="20" autocomplete="off" placeholder="Team 1"></label><label>Team 2<input id="tn2" type="text" maxlength="20" autocomplete="off" placeholder="Team 2"></label></div><button class="go" type="button" id="locGo">Start the game</button><button class="lback" type="button" id="locBack">Back</button></div>
       <div id="shEnd" class="hide"><h2 id="ovT">You win!</h2><p id="ovP"></p><button class="go" type="button" id="again">Play again</button></div>
     </div></div>
   </div>
@@ -832,10 +837,35 @@ function clearT(){timers.forEach(clearTimeout);timers=[];}
 function nextQ(){if(!deck.length)deck=shuffle(QS.slice());return deck.pop();}
 function newGame(lv){clearT();var f=FAM[rnd(FAM.length)];
   G={lv:LV[lv]||LV.normal,lvk:lv,them:f[0],lead:f[1],score:[0,0],round:0,Q:null,shown:[],bank:0,ctrl:-1,strikes:0,phase:'idle',over:false};
-  $('nmB').textContent=G.them;hideSheet();startRound();}
+  $('nmA').textContent='Your family';$('nmB').textContent=G.them;hideSheet();startRound();}
+/* ---------- two teams on one screen ---------- */
+function newLocal(a,b){clearT();G={local:true,names:[a,b],lv:LV.normal,them:b,lead:b,score:[0,0],round:0,Q:null,shown:[],bank:0,ctrl:-1,strikes:0,phase:'idle',over:false,turn:0,first:0,f1:null};
+  $('nmA').textContent=a;$('nmB').textContent=b;$('bot').className='bot';hideSheet();startRound();}
+function tn(i){return G.names[i];}
+function tnp(i){var n=G.names[i];return n+(/s$/i.test(n)?'’':'’s');}
+function localSubmit(v,i){
+  if(G.phase==='face'){
+    if(G.f1===null){
+      if(i===0){reveal(0);say('Top answer! "'+G.Q.a[0][0]+'"',tn(G.turn)+' takes control.');return later(function(){control(G.turn);},1500);}
+      if(i>0)reveal(i);else bigX(1);G.f1=i;G.turn=1-G.turn;score();
+      say((i>0?'"'+G.Q.a[i][0]+'" is on the board!':'Not on the board.'),tn(G.turn)+', your shot. Beat it!');return later(function(){ask(true,tnp(G.turn)+' answer…');},900);}
+    var bi=(i>=0&&i!==G.f1&&!G.shown[i])?i:-1;if(bi>=0)reveal(bi);else bigX(1);
+    if(G.f1<0&&bi<0){G.f1=null;G.turn=G.first;score();say('Nobody hit it.','Face-off again. '+tn(G.turn)+' goes first.');return later(function(){ask(true,tnp(G.turn)+' answer…');},1300);}
+    var w=(G.f1>=0&&(bi<0||G.f1<bi))?G.first:1-G.first;
+    say(tnp(w)+' answer ranks higher.',tn(w)+' takes control.');return later(function(){control(w);},1400);}
+  if(G.phase==='play'){
+    if(i>=0&&G.shown[i]){say('Already on the board.','Try another, '+tn(G.ctrl)+'.');ask(true,tnp(G.ctrl)+' answer…');return;}
+    if(i>=0){reveal(i);say('Good answer!','');if(!left())return later(function(){endRound(G.ctrl);},1200);ask(true,tnp(G.ctrl)+' answer…');return;}
+    G.strikes++;drawStrikes();bigX(G.strikes);
+    if(G.strikes<3){say('Strike '+G.strikes+'.','Keep going, '+tn(G.ctrl)+'.');ask(true,tnp(G.ctrl)+' answer…');return;}
+    G.phase='steal';G.turn=1-G.ctrl;score();say('Three strikes!',tn(G.turn)+', one answer steals the whole bank.');return later(function(){ask(true,tnp(G.turn)+' steal…');},1300);}
+  if(G.phase==='steal'){
+    if(i>=0&&!G.shown[i]){reveal(i);say(tn(G.turn)+' stole it!','');later(function(){endRound(G.turn,true);},1400);}
+    else{SFX.buzz();say(i>=0?'That one’s already up. No steal.':'No steal.','');later(function(){endRound(G.ctrl);},1400);}}}
 function startRound(){var Q=G.Q=nextQ();G.shown=Q.a.map(function(){return false;});G.bank=0;G.ctrl=-1;G.strikes=0;G.phase='face';
   $('qText').textContent=Q.q;$('mult').textContent=MULT[G.round]>1?(MULT[G.round]===2?'Double points':'Triple points'):'Round '+(G.round+1);
   drawBoard();drawStrikes();score();
+  if(G.local){G.first=G.turn=G.round%2;G.f1=null;score();say(tn(G.turn)+', face-off!','Type the most popular answer you can think of.');ask(true,tnp(G.turn)+' answer…');q('play');return;}
   say('Face-off! Type the most popular answer you can think of.','You buzzed in first.');ask(true);q('play');}
 /* ---------- board ---------- */
 function drawBoard(){var Q=G.Q,h='';for(var i=0;i<Q.a.length;i++){var on=G.shown[i];
@@ -846,7 +876,7 @@ function reveal(i,by){if(G.shown[i])return 0;G.shown[i]=by||true;var pts=G.Q.a[i
 function drawStrikes(){var h='';for(var i=0;i<3;i++)h+='<i class="'+(i<G.strikes?'on':'')+'">✖</i>';$('strikes').innerHTML=h;}
 function bigX(n){var x=$('bigx');x.innerHTML=new Array(n+1).join('✖');x.classList.remove('on');void x.offsetWidth;x.classList.add('on');SFX.buzz();}
 function score(){$('scA').textContent=G.score[0];$('scB').textContent=G.score[1];$('bank').textContent=G.bank*MULT[G.round];
-  $('pA').classList.toggle('ctl',G.ctrl===0);$('pB').classList.toggle('ctl',G.ctrl===1);}
+  var hl=G.local&&G.phase!=='end'?G.turn:G.ctrl;$('pA').classList.toggle('ctl',hl===0);$('pB').classList.toggle('ctl',hl===1);}
 function left(){var n=0;G.shown.forEach(function(s){if(!s)n++;});return n;}
 /* ---------- talking ---------- */
 function say(a,b){$('host').innerHTML='<b>'+esc(a)+'</b>'+(b?'<span>'+esc(b)+'</span>':'');}
@@ -860,6 +890,7 @@ function botPick(chance){var Q=G.Q,open=[];for(var i=0;i<Q.a.length;i++)if(!G.sh
 /* ---------- your answer ---------- */
 function submit(){var v=$('guess').value.trim();if(!v||G.over)return;ask(false);
   var i=which(v,G.Q);
+  if(G.local)return localSubmit(v,i);
   if(G.phase==='face')return faceYou(v,i);
   if(G.phase==='play')return playYou(v,i);
   if(G.phase==='steal')return stealYou(v,i);}
@@ -876,8 +907,9 @@ function faceYou(v,i){
       var you=i>=0&&(bi<0||i<bi);
       say(you?'Your answer ranks higher.':G.them+' ranks higher.',you?'You take control.':'They take control.');
       later(function(){control(you?0:1);},1300);},1200);},1300);}
-function control(who){G.ctrl=who;G.phase='play';G.strikes=0;drawStrikes();score();$('bot').className='bot';
+function control(who){G.ctrl=who;G.phase='play';G.strikes=0;if(G.local)G.turn=who;drawStrikes();score();$('bot').className='bot';
   if(!left())return endRound(who);
+  if(G.local){say(tn(who)+' is playing.','Find the rest of the board before 3 strikes.');ask(true,tnp(who)+' answer…');return;}
   if(who===0){say('Your family is playing.','Find the rest of the board before 3 strikes.');ask(true);}
   else{say(G.them+' is playing.','Get ready to steal if they strike out.');later(botTurn,1300);}}
 function playYou(v,i){
@@ -901,29 +933,38 @@ function stealYou(v,i){
 /* ---------- end of a round ---------- */
 function endRound(who,stolen){G.phase='end';ask(false);var win=G.bank*MULT[G.round];G.score[who]+=win;score();
   later(function(){for(var i=0;i<G.Q.a.length;i++)if(!G.shown[i])reveal(i,'r');},900);
-  say((who===0?'Your family':G.them)+(stolen?' steals ':' takes ')+win+' points!',G.score[0]>=GOAL||G.score[1]>=GOAL||G.round>=3?'Take a look at the board.':'Take a look at the board, then tap Next question.');
-  if(who===0)SFX.win();
+  say((G.local?tn(who):who===0?'Your family':G.them)+(stolen?' steals ':' takes ')+win+' points!',G.score[0]>=GOAL||G.score[1]>=GOAL||G.round>=3?'Take a look at the board.':'Take a look at the board, then tap Next question.');
+  if(who===0||G.local)SFX.win();
   /* pause on the full board: the next question waits for you */
   var last=G.score[0]>=GOAL||G.score[1]>=GOAL||G.round>=3;
   later(function(){var nb=$('nextQ');nb.textContent=last?'See the final score \u2192':'Next question \u2192';nb.classList.remove('hide');setTimeout(function(){try{nb.focus();}catch(e){}},30);},2200);}
 function nextRound(){var nb=$('nextQ');if(!G||G.phase!=='end'||nb.classList.contains('hide'))return;nb.classList.add('hide');
   if(G.score[0]>=GOAL||G.score[1]>=GOAL||G.round>=3)return finish();G.round++;startRound();}
 function finish(){G.over=true;var won=G.score[0]>G.score[1],tie=G.score[0]===G.score[1];q('over');if(won)q('win');
+  if(G.local){var wi=G.score[0]>G.score[1]?0:1;$('ovT').textContent=tie?'It’s a tie!':tn(wi)+' wins!';
+    $('ovP').innerHTML='Final score: <b>'+esc(tn(0))+' '+G.score[0]+'</b> to <b>'+esc(tn(1))+' '+G.score[1]+'</b>'+(tie?'<br>Run it back to settle it.':'<br>The whole saloon’s cheering for '+esc(tn(wi))+'.');showSheet('end');SFX.win();return;}
   $('ovT').textContent=tie?'It’s a tie!':won?'You win!':G.them+' wins';
   $('ovP').innerHTML='Final score: <b>'+G.score[0]+'</b> to <b>'+G.score[1]+'</b>'+(won?'<br>The whole saloon’s cheering for your family.':'<br>Shake hands and run it back.');
   showSheet('end');if(won)SFX.win();}
 /* ---------- sheets ---------- */
-function showSheet(k){$('sheet').classList.remove('hide');$('shStart').classList.toggle('hide',k!=='start');$('shEnd').classList.toggle('hide',k!=='end');}
+function showSheet(k){$('sheet').classList.remove('hide');$('shStart').classList.toggle('hide',k!=='start');$('shLocal').classList.toggle('hide',k!=='local');$('shEnd').classList.toggle('hide',k!=='end');}
 function hideSheet(){$('sheet').classList.add('hide');}
 [].forEach.call(document.querySelectorAll('[data-lv]'),function(b){b.addEventListener('click',function(){ac();newGame(b.getAttribute('data-lv'));});});
 $('again').addEventListener('click',function(){showSheet('start');});
+var LOCN=['',''];try{LOCN=JSON.parse(localStorage.getItem('su_survey_teams')||'["",""]');}catch(e){}
+$('locBtn').addEventListener('click',function(){ac();$('tn1').value=LOCN[0]||'';$('tn2').value=LOCN[1]||'';showSheet('local');setTimeout(function(){try{$('tn1').focus();}catch(e){}},30);});
+$('locBack').addEventListener('click',function(){showSheet('start');});
+function locStart(){var a=$('tn1').value.trim().slice(0,20),b=$('tn2').value.trim().slice(0,20);LOCN=[a,b];try{localStorage.setItem('su_survey_teams',JSON.stringify(LOCN));}catch(e){}
+  a=a||'Team 1';b=b||'Team 2';if(a.toLowerCase()===b.toLowerCase()){a+=' (1)';b+=' (2)';}ac();newLocal(a,b);}
+$('locGo').addEventListener('click',locStart);
+['tn1','tn2'].forEach(function(id,k){$(id).addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Enter'){e.preventDefault();if(k===0)$('tn2').focus();else locStart();}});});
 $('go').addEventListener('click',submit);
 $('nextQ').addEventListener('click',nextRound);
 addEventListener('keydown',function(e){if(e.key==='Enter'&&G&&G.phase==='end'){e.preventDefault();nextRound();}});
 $('guess').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();submit();}});
 $('newBtn').addEventListener('click',function(){clearT();G=null;$('nextQ').classList.add('hide');showSheet('start');});
 showSheet('start');
-window.__survey_dbg={state:function(){return G;},match:which,newGame:newGame,answer:function(t){$('guess').value=t;submit();}};
+window.__survey_dbg={state:function(){return G;},match:which,newGame:newGame,newLocal:newLocal,answer:function(t){$('guess').value=t;submit();}};
 })();
 
 <\u002fscript>
