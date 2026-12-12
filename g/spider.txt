@@ -271,6 +271,20 @@ html .card .front .big{color:inherit!important}
 
 .felt{background:#0b4a37!important;isolation:isolate;box-shadow:inset 0 0 0 1px rgba(242,210,126,.28),inset 0 0 0 7px rgba(5,20,14,.55),inset 0 0 0 8px rgba(242,210,126,.16),inset 0 0 70px rgba(0,0,0,.55)!important}
 .felt::before{content:'';position:absolute;inset:-7%;z-index:-1;pointer-events:none;background:url(https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ae40024d542268bb4c1cea9.webp) center/cover no-repeat}
+/* card face layout (all skins): big suit top-left, big number in the middle, big suit bottom-right, thin inner frame */
+html .card .front .pips,html .card .front .art,html .card .front .big svg{display:none!important}
+html .card .front::after{content:'';position:absolute;inset:4.5%;border:max(1.5px,calc(var(--cw)*.022)) solid rgba(17,17,17,.92);border-radius:calc(var(--cw)*.075);pointer-events:none;z-index:1}
+html .card .front .tl,html .card .front .br{display:block!important;position:absolute!important;width:calc(var(--cw)*.25)!important;height:calc(var(--cw)*.25)!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;z-index:3}
+html .card .front .tl{left:9.5%!important;top:8%!important;right:auto!important;bottom:auto!important;transform:none!important}
+html .card .front .br{right:9.5%!important;bottom:8%!important;left:auto!important;top:auto!important;transform:rotate(180deg)!important}
+html .card .front .tl .rk,html .card .front .br .rk{display:none!important}
+html .card .front .tl .cs,html .card .front .br .cs{display:block!important;width:100%!important;height:100%!important;margin:0!important}
+html .card .front .big{display:flex!important;position:absolute!important;inset:0!important;top:0!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:0!important;z-index:2;color:inherit!important;text-shadow:none!important}
+html .card .front .big .bn{display:block!important;font-size:calc(var(--cw)*.5)!important;line-height:1!important;font-weight:900!important;letter-spacing:-.04em!important;margin:0!important}
+/* stacked columns only show the top strip of each card, so the corner also carries the number here */
+html .card .front .tl{width:auto!important;height:auto!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:calc(var(--cw)*.02)!important}
+html .card .front .tl .rk{display:block!important;font-size:calc(var(--cw)*.24)!important;font-weight:900;line-height:1}
+html .card .front .tl .cs{width:calc(var(--cw)*.21)!important;height:calc(var(--cw)*.21)!important}
 </style>
 <style>.wrap{padding-top:12px!important}</style><style>:root{--su-word:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad790e8c5c884efe3e529e6.svg");--su-mark:url("https://assets.cdn.filesafe.space/iB2q5QJOsnXjnbSKdJ0s/media/6ad79093c5c884efe3e51d61.svg")}.pill>i:first-child{width:22px!important;height:22px!important;border-radius:0!important;background:var(--su-mark) center/contain no-repeat!important;box-shadow:none!important;margin:-4px 0}</style><style>
 html.fs,html.fs body{height:100%;overflow:hidden!important}
