@@ -1408,7 +1408,9 @@ function paintCards(){paintLanes();if(!cards){cards=document.createElement('div'
   cards.innerHTML=h;[].forEach.call(cards.querySelectorAll('.emo button'),function(b){b.onclick=function(e){e.stopPropagation();if(LV&&liveOn){try{LV.send('say',{t:b.textContent});}catch(x){}}toast('You: '+b.textContent);};});}
 
 /* ---- the other bowlers' score cards, under yours ---- */
-var lanesOn=true;try{lanesOn=localStorage.getItem('su_bowl_lanes')!=='0';}catch(e){}
+/* other bowlers' cards: shown on bigger screens, folded away on phones until you tap Lanes */
+var lnPhone=false;try{lnPhone=matchMedia('(max-width:600px)').matches;}catch(e){}
+var lanesOn=!lnPhone;try{var lnS=localStorage.getItem(lnPhone?'su_bowl_lanes_m':'su_bowl_lanes');if(lnS!==null)lanesOn=lnS!=='0';}catch(e){}
 function rollsOf(R){return !!R&&R.some(function(r){return r&&r.length;});}
 function paintLanes(){var el=$('lanes'),bt=$('bLanes');if(!el)return;el.classList.toggle('off',!lanesOn);if(bt)bt.classList.toggle('on',lanesOn);if(!lanesOn){el.innerHTML='';return;}
   var h='';NB.slice().sort(function(a,b){return a.side-b.side;}).forEach(function(L){var w=L.who;if(!w)return;var g=L.g,R=g.rolls,show=R,fin=false;
@@ -1418,7 +1420,9 @@ function paintLanes(){var el=$('lanes'),bt=$('bLanes');if(!el)return;el.classLis
     h+='<div class="lnr'+(L.ph==='roll'?' rolling':'')+'"><div class="who"><div class="av">'+av+(w.bot?'':'<i class="lv">LIVE</i>')+'</div><div class="nm"><b>'+esc(w.name)+'</b><span>Lane '+(L.side?3:1)+' · '+st+'</span></div></div>'+
       '<div class="card mini">'+cardHTML(show,fin?-1:g.f,fin||g.over)+'</div></div>';});
   el.innerHTML=h;}
-$('bLanes').addEventListener('click',function(e){e.stopPropagation();lanesOn=!lanesOn;try{localStorage.setItem('su_bowl_lanes',lanesOn?'1':'0');}catch(x){}paintLanes();});
+/* the lane picture follows the stage size, so folding the score cards away never stretches it */
+try{var lnRO=new ResizeObserver(function(){var r=stage.getBoundingClientRect();if(Math.abs(Math.round(r.width)-W)>1||(document.documentElement.classList.contains('fs')&&Math.abs(Math.round(r.height)-H)>1))fit();});lnRO.observe(stage);}catch(e){}
+$('bLanes').addEventListener('click',function(e){e.stopPropagation();lanesOn=!lanesOn;try{localStorage.setItem(lnPhone?'su_bowl_lanes_m':'su_bowl_lanes',lanesOn?'1':'0');}catch(x){}paintLanes();});
 /* react to your own rolls */
 function alleyReact(kind){if(!kind||!SAY[kind])return;NB.forEach(function(L,i){if(!L.who||!L.who.bot||Math.random()>(kind==='youX'?0.75:0.4))return;setTimeout(function(){speak(L,pick(SAY[kind]));},400+i*700+Math.random()*500);});}
 /* ---- background sound of a busy alley: murmur and far-off pins ---- */
