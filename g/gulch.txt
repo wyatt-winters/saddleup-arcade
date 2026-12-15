@@ -89,6 +89,22 @@ h1 span{display:block;color:var(--green)}
 .cd{display:inline-flex;align-items:center;gap:5px;background:var(--paper);color:var(--ink);border-radius:8px;padding:5px 8px;font-size:12px;font-weight:800;box-shadow:inset 0 0 0 2px var(--cc,#b45309),0 2px 0 rgba(0,0,0,.3)}
 .cd i{font-style:normal;font-size:15px}
 .cd.k0{--cc:#b91c1c}.cd.k1{--cc:#1d4ed8}.cd.k2{--cc:#047857}
+.npbtn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;background:#3b2a17;color:#f6e7c8;font:800 12.5px Inter,sans-serif;box-shadow:0 2px 0 rgba(0,0,0,.35);cursor:pointer;border:1px solid rgba(242,210,126,.45)}
+.npbtn:hover{filter:brightness(1.15)}
+.box .npbtn{float:right;margin:2px 0 6px 10px}
+#npFab{position:fixed;left:12px;bottom:14px;z-index:58;padding:10px 15px;font-size:13.5px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#npFab.hide,#npop.hide{display:none}
+#npop{position:fixed;z-index:60;right:14px;top:70px;width:min(340px,calc(100vw - 20px));background:var(--paper);color:var(--ink);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.65),0 0 0 2px rgba(242,210,126,.55);display:flex;flex-direction:column;max-height:calc(100vh - 90px);animation:npIn .18s ease-out}
+@keyframes npIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+#npop .nph{display:flex;align-items:center;gap:8px;padding:9px 10px 7px 14px;cursor:grab;touch-action:none;user-select:none;border-bottom:1px solid rgba(0,0,0,.1)}
+#npop .nph b{flex:1;font:900 16px Rye,Georgia,serif}
+#npop .nph small{font-size:10.5px;color:#6b5236;font-weight:700}
+#npop .npx{width:30px;height:30px;border-radius:9px;background:#eadcbc;color:#3b2a17;font:900 18px/1 Inter,sans-serif;cursor:pointer}
+#npop .npb{overflow:auto;padding:6px;flex:1;min-height:0}
+#npop .notes{max-height:none;padding:2px;font-size:12.5px}
+#npop .notes button{width:26px;height:23px}
+.notes-ph{font-size:12px;color:#a8946a;padding:6px 2px}
+@media (max-width:600px){#npop{left:8px!important;right:8px!important;top:auto!important;bottom:8px;width:auto;max-height:62vh}#npop .nph{cursor:default}}
 .notes{background:var(--paper);color:var(--ink);border-radius:10px;padding:6px;max-height:300px;overflow:auto;font-size:11.5px}
 .notes table{border-collapse:collapse;width:100%}
 .notes th{font-size:10px;font-weight:800;padding:2px 1px;color:#6b5236;position:sticky;top:0;background:var(--paper)}
@@ -618,6 +634,8 @@ html.fs .hud{position:absolute!important;z-index:40;pointer-events:auto}
       </div>
     </div>
     <div class="sheet hide" id="dlg"><div class="box" id="dbox"></div></div>
+<button type="button" class="npbtn hide" id="npFab" aria-label="Open detective notes">📝 Notes</button>
+<div id="npop" class="hide" role="dialog" aria-label="Detective notes"><div class="nph" id="nph"><b>Detective notes</b><small>tap a box to mark it</small><button type="button" class="npx" id="npX" aria-label="Close notes">&times;</button></div><div class="npb" id="npb"></div></div>
     <div class="toast" id="toast"></div>
   </div>
   <p class="rules"><b>How to play:</b> one suspect, one weapon and one room are sealed in the case file, and every other card is dealt out. On your turn, <b>roll</b> and walk that many squares, or take a <b>mine tunnel</b> between corner buildings. When you walk into a building you may make a <b>suggestion</b>: name a suspect and a weapon in that room. Going around the table, the first detective holding any of those cards must secretly show you one. Keep your notes, and when you are sure, make an <b>accusation</b>. Right, and you win; wrong, and you are out of the game but still show cards.</p>
@@ -1388,8 +1406,25 @@ function drawNotes(){if(!PUB)return;var P=PUB.players,mi=myIdx(),h='<table><tr><
   [].forEach.call($('notes').querySelectorAll('button'),function(b){b.onclick=function(){var k=b.getAttribute('data-k'),cur=marks[k]||'',nx={'':'y',y:'n',n:'q',q:''}[cur];if(nx)marks[k]=nx;else delete marks[k];drawNotes();};});}
 
 /* ---------- dialogs ---------- */
-function dlg(html,wire){var d=$('dlg');$('dbox').innerHTML=html;d.classList.remove('hide');try{var fr=$('felt').getBoundingClientRect(),vh=window.innerHeight||800,bx=$('dbox'),bh=bx.offsetHeight,top=Math.max(8,Math.min(fr.height-bh-8,-fr.top+(vh-bh)/2));bx.style.marginTop=top+'px';}catch(e){}[].forEach.call($('dbox').querySelectorAll('[data-x]'),function(b){b.onclick=function(){closeDlg();};});if(wire)wire($('dbox'));}
+function dlg(html,wire){var d=$('dlg');$('dbox').innerHTML=html;d.classList.remove('hide');try{var fr=$('felt').getBoundingClientRect(),vh=window.innerHeight||800,bx=$('dbox'),bh=bx.offsetHeight,top=Math.max(8,Math.min(fr.height-bh-8,-fr.top+(vh-bh)/2));bx.style.marginTop=top+'px';}catch(e){}[].forEach.call($('dbox').querySelectorAll('[data-x]'),function(b){b.onclick=function(){closeDlg();};});if(wire)wire($('dbox'));
+  if($('dbox').querySelector('.pick')){var nb=document.createElement('button');nb.type='button';nb.className='npbtn';nb.innerHTML='📝 My notes';nb.onclick=npToggle;var h2=$('dbox').querySelector('h2');$('dbox').insertBefore(nb,h2||$('dbox').firstChild);}}
 function closeDlg(){$('dlg').classList.add('hide');}
+/* ---------- pop-out detective notes: open them over the board or over a suggestion, mark them, close them ---------- */
+var NP={open:false,ph:null};
+function npOpen(){if(NP.open)return;var n=$('notes');if(!n)return;NP.ph=document.createElement('div');NP.ph.className='notes-ph';NP.ph.textContent='Your notes are popped out. Close them to put them back here.';
+  n.parentNode.insertBefore(NP.ph,n);$('npb').appendChild(n);$('npop').classList.remove('hide');NP.open=true;npFab();}
+function npClose(){if(!NP.open)return;var n=$('notes');if(NP.ph&&NP.ph.parentNode){NP.ph.parentNode.insertBefore(n,NP.ph);NP.ph.remove();}NP.ph=null;$('npop').classList.add('hide');NP.open=false;npFab();}
+function npToggle(){NP.open?npClose():npOpen();}
+function npFab(){var g=$('game');if(NP.open&&g&&g.classList.contains('hide')){npClose();return;}$('npFab').classList.toggle('hide',!g||g.classList.contains('hide')||NP.open);}
+$('npFab').onclick=npOpen;$('npX').onclick=npClose;
+addEventListener('keydown',function(e){if(e.key==='Escape'&&NP.open){npClose();}else if((e.key==='n'||e.key==='N')&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||'')&&!$('game').classList.contains('hide')){npToggle();}});
+(function(){var h=$('nph'),box=$('npop'),sx=0,sy=0,ox=0,oy=0,on=false;
+  h.addEventListener('pointerdown',function(e){if(e.target.closest('.npx')||innerWidth<=600)return;on=true;var r=box.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;h.setPointerCapture(e.pointerId);h.style.cursor='grabbing';});
+  h.addEventListener('pointermove',function(e){if(!on)return;var x=Math.max(4,Math.min(innerWidth-box.offsetWidth-4,ox+e.clientX-sx)),y=Math.max(4,Math.min(innerHeight-60,oy+e.clientY-sy));box.style.left=x+'px';box.style.top=y+'px';box.style.right='auto';});
+  h.addEventListener('pointerup',function(){on=false;h.style.cursor='';});})();
+window.__gulch_np={open:npOpen,close:npClose,pickTest:function(){dlg('<h2>Suggestion</h2><p>Who did it, and with what?</p>'+pickGrid('ps',0,NS,-1)+pickGrid('pw',NS,NS+NW,-1)+'<div class="lbtns"><button class="go gh" type="button" data-x="1">Cancel</button></div>');}};
+try{new MutationObserver(npFab).observe($('game'),{attributes:true,attributeFilter:['class']});}catch(e){}npFab();
+
 function pickGrid(id,from,to,sel){var h='<div class="pick" id="'+id+'">';for(var c=from;c<to;c++){var C=G.card(c),mine=HAND.indexOf(c)>=0;h+='<button type="button" data-c="'+c+'" class="k'+G.cat(c)+' '+(sel===c?'on':'')+(mine?' mine':known(c)?' no':'')+'"><i class="ci" style="background-image:url('+cimg(c)+')"></i>'+esc(C.n)+'</button>';}return h+'</div>';}
 function wirePick(box,id,cb){[].forEach.call(box.querySelector('#'+id).children,function(b){b.onclick=function(){[].forEach.call(b.parentNode.children,function(x){x.classList.remove('on');});b.classList.add('on');cb(+b.getAttribute('data-c'));};});}
 function sugDlg(){var me=PUB.players[myIdx()],r=PUB.tok[me.sus].r;if(r===undefined)return;var s=-1,w=-1;
