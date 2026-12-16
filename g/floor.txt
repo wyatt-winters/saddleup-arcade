@@ -1389,13 +1389,13 @@ var LAYOUTS={
   wide:{ps:1.1,ss:.92,W:1600,H:1000,bg:FLOOR_BG,aisles:[370,640,900],vcols:[{x:722,y0:0,y1:1000}],door:{x:800,y:985},bar:{x:807,w:555,ty:160},parlor:{x:196,y:996,top:906,sign:[418,953]},bingo:{x:1430,y:998,w:118},wheel:{x:1082,y:770,r:60,spots:[[1042,884,0],[1122,884,0]],sign:[1082,680]},
     stools:[[425,122,90],[425,219,90],[1172,122,-90],[1172,219,-90],[539,297,0],[633,297,0],[745,297,0],[852,297,0],[969,297,0],[1063,297,0]],cashier:[1482,482,-90],
     t:{bj1:[250,232,.78],roul:[1345,215,.82],bacc:[232,505,.72],holdem:[545,515,.78],pool1:[835,512,.68,1],craps:[1174,505,.68],crash:[255,778,.66],derby:[530,772,.66],bg1:[945,772,.88],war:[812,694,.5],slots:[1358,778,.78]}},
-  tall:{ps:1.34,ss:1.2,W:900,H:1640,bg:FLOOR_TALL,aisles:[385,604,826,1046,1266,1482],vcols:[{x:450,y0:0,y1:1640}],door:{x:450,y:1625},parlor:{x:112,y:1636,top:1562,sign:[246,1600],sm:1},wheel:{x:784,y:1540,r:46,spots:[[700,1546,90]],sign:[628,1540],side:1},bar:{x:450,w:560,ty:150},barCY:250,
+  tall:{ps:1.34,ss:1.2,W:900,H:1640,bg:FLOOR_TALL,aisles:[385,604,826,1046,1266,1574],vcols:[{x:450,y0:0,y1:1640}],door:{x:450,y:1625},parlor:{x:112,y:1636,top:1562,sign:[246,1600],sm:1},wheel:{x:784,y:1540,r:46,spots:[[700,1546,90]],sign:[628,1540],side:1},bar:{x:450,w:560,ty:150},barCY:250,
     stools:[[193,338,0],[264,338,0],[338,338,0],[412,338,0],[486,338,0],[558,338,0],[632,338,0],[706,338,0]],cashier:null,
     t:{bj1:[240,490,.7],roul:[655,490,.7],bacc:[240,714,.68],holdem:[655,716,.68],pool1:[245,934,.7,1],bg1:[655,938,.96],crash:[240,1160,.62],derby:[455,1478,.55],craps:[655,1156,.6],slots:[680,1372,.74],war:[108,1366,.47]}}
 };
 /* per-skin floor art: where that skin painted its bar and stools (Western uses the layouts above as they are) */
 var SKIN_LAYOUT={
-  anime:{wide:{bar:{x:800,w:880,ty:150},barCY:205,stools:[[300,230,90],[1300,230,-90],[488,275,0],[611,275,0],[734,275,0],[859,275,0],[981,275,0],[1101,275,0]]},
+  anime:{wide:{bar:{x:800,w:880,ty:150},barCY:205,stools:[[488,275,0],[611,275,0],[734,275,0],[859,275,0],[981,275,0],[1101,275,0]]},
          tall:{bar:{x:450,w:760,ty:95},barCY:150,stools:[[110,206,0],[208,206,0],[306,206,0],[402,206,0],[500,206,0],[596,206,0],[692,206,0],[786,206,0]]}}
 };
 (function(){var o=SKIN_LAYOUT[document.documentElement.getAttribute('data-skin')||''];if(!o)return;for(var k in o)if(LAYOUTS[k])for(var f in o[k])LAYOUTS[k][f]=o[k][f];})();
@@ -1748,7 +1748,32 @@ function route(from,fcy,to,tcy){
   if(a1!==a2){var lo=Math.min(a1,a2),hi=Math.max(a1,a2),best=null,bd=1e9;
     LAY.vcols.forEach(function(v){if(v.y0<=lo&&v.y1>=hi){var d=Math.abs(from.x-v.x)+Math.abs(to.x-v.x);if(d<bd){bd=d;best=v;}}});
     if(!best)best=LAY.vcols[LAY.vcols.length-1];pts.push({x:best.x,y:a1});pts.push({x:best.x,y:a2});}
-  pts.push({x:to.x,y:a2});pts.push({x:to.x,y:to.y});return pts;}
+  pts.push({x:to.x,y:a2});pts.push({x:to.x,y:to.y});
+  /* never walk across a table: a seat on the far side or the end of a table is reached by going around its edge */
+  var se=vDetour(from.x,from.y,a1);if(se!==null&&!from.door){pts.splice(0,1,{x:se,y:from.y},{x:se,y:a1});}
+  var te=vDetour(to.x,a2,to.y);if(te!==null&&!to.door){pts.splice(pts.length-2,1,{x:te,y:a2},{x:te,y:to.y});}
+  return fixPath([{x:from.x,y:from.y}].concat(pts)).slice(1);}
+/* walk around any table a straight stretch of the path would cross (the tables you leave from or sit at are handled above) */
+function tBoxes(){var o=[];for(var k in TB){var T=TB[k],b=T.geo&&T.geo.box;if(b)o.push({x:T.x+b[0]*T.s,y:T.y+b[1]*T.s,w:b[2]*T.s,h:b[3]*T.s});}var wl=LAY.wheel;if(wl)o.push({x:wl.x-wl.r*1.15,y:wl.y-wl.r*1.15,w:wl.r*2.3,h:wl.r*2.3});return o;}
+function inB(B,p){return p.x>=B.x-2&&p.x<=B.x+B.w+2&&p.y>=B.y-2&&p.y<=B.y+B.h+2;}
+function segBox(a,b,BX){for(var i=0;i<BX.length;i++){var B=BX[i];if(inB(B,a)||inB(B,b))continue;var ix=B.x+B.w*.1,iw=B.w*.8,iy=B.y+B.h*.14,ih=B.h*.72;
+    if(Math.abs(a.y-b.y)<1){if(a.y>iy&&a.y<iy+ih&&Math.max(a.x,b.x)>ix&&Math.min(a.x,b.x)<ix+iw)return B;}
+    else if(Math.abs(a.x-b.x)<1){if(a.x>ix&&a.x<ix+iw&&Math.max(a.y,b.y)>iy&&Math.min(a.y,b.y)<iy+ih)return B;}}return null;}
+function fixPath(pts){var BX=tBoxes();for(var pass=0;pass<8;pass++){var done=true;
+    for(var i=0;i<pts.length-1;i++){var a=pts[i],b=pts[i+1],B=segBox(a,b,BX);if(!B)continue;var rep=null,M=18;
+      if(Math.abs(a.y-b.y)<1){var d=b.x>a.x?1:-1,ex=d>0?B.x-M:B.x+B.w+M,xx=d>0?B.x+B.w+M:B.x-M,ys=[B.y+B.h+M,B.y-M];if(Math.abs(a.y-(B.y-M))<Math.abs(a.y-(B.y+B.h+M)))ys.reverse();
+        for(var j=0;j<2&&!rep;j++){var y=Math.max(12,Math.min(H-8,ys[j])),c=[{x:ex,y:a.y},{x:ex,y:y},{x:xx,y:y},{x:xx,y:a.y}];if(!segBox(c[1],c[2],BX))rep=c;}}
+      else{var d2=b.y>a.y?1:-1,ey=d2>0?B.y-M:B.y+B.h+M,yy=d2>0?B.y+B.h+M:B.y-M,xs=[B.x-M,B.x+B.w+M];if(Math.abs(a.x-xs[1])<Math.abs(a.x-xs[0]))xs.reverse();
+        for(var j2=0;j2<2&&!rep;j2++){var x=Math.max(12,Math.min(W-12,xs[j2])),c2=[{x:a.x,y:ey},{x:x,y:ey},{x:x,y:yy},{x:a.x,y:yy}];if(!segBox(c2[1],c2[2],BX))rep=c2;}}
+      if(rep){pts.splice.apply(pts,[i+1,0].concat(rep));done=false;break;}}
+    if(done)break;}
+  return pts;}
+function vHit(x,lo,hi){for(var k in TB){var T=TB[k],b=T.geo&&T.geo.box;if(!b)continue;var bx=T.x+b[0]*T.s,by=T.y+b[1]*T.s,bw=b[2]*T.s,bh=b[3]*T.s;
+    if(x>bx+bw*.1&&x<bx+bw*.9&&hi>by+bh*.14&&lo<by+bh*.86)return [bx,bw];}return null;}
+function vDetour(x,y1,y2){var lo=Math.min(y1,y2),hi=Math.max(y1,y2),h=vHit(x,lo,hi);if(!h)return null;
+  /* go around the nearer edge, unless that side runs into the next table; then the far edge */
+  var L=Math.max(12,h[0]-18),R=Math.min(W-12,h[0]+h[1]+18),c=(x-h[0]<h[0]+h[1]-x)?[L,R]:[R,L];
+  for(var i=0;i<2;i++)if(!vHit(c[i],lo,hi))return c[i];return c[0];}
 var prints=0;
 function print(p){if(motionOff()||prints>140)return;var r=deg(p.a),side=p.foot?5:-5,x=p.x+Math.cos(r)*side*PS,y=p.y+Math.sin(r)*side*PS;
   var col=p.kind==='human'?'#22c55e':p.kind==='me'?'#34d399':'#f2d27e';
@@ -2340,7 +2365,8 @@ function build(name){
 }
 var WAIT=null;
 function waitressTick(){if(!WAIT||WAIT.path||!people[WAIT.id])return;var A=LAY.aisles.slice(0,-1),ay=pick(A),x=40+rnd(W-80);
-  var pts=[{x:WAIT.x,y:aisleFor({x:WAIT.x,y:WAIT.y},WAIT.y-1)}];if(Math.abs(pts[0].y-ay)>2){var v=LAY.vcols[0];pts.push({x:v.x,y:pts[0].y});pts.push({x:v.x,y:ay});}pts.push({x:x,y:ay});walk(WAIT,pts,70);}
+  var onA=LAY.aisles.filter(function(q){return Math.abs(q-WAIT.y)<4;})[0],sy=onA!==undefined?onA:aisleFor({x:WAIT.x,y:WAIT.y},WAIT.y-1),pts=[{x:WAIT.x,y:sy}];
+  var wd=vDetour(WAIT.x,WAIT.y,sy);if(wd!==null)pts=[{x:wd,y:WAIT.y},{x:wd,y:sy}];if(Math.abs(pts[0].y-ay)>2){var v=LAY.vcols[0];pts.push({x:v.x,y:pts[0].y});pts.push({x:v.x,y:ay});}pts.push({x:x,y:ay});walk(WAIT,fixPath([{x:WAIT.x,y:WAIT.y}].concat(pts)).slice(1),70);}
 function wantLayout(){var r=felt.getBoundingClientRect(),fs=root.classList.contains('fs');
   if(fs)return r.width/Math.max(1,r.height)<.85?'tall':'wide';return (felt.parentNode.clientWidth||r.width)<640?'tall':'wide';}
 var MODE='',INS={t:0,r:0,b:0,l:0};
@@ -2416,7 +2442,7 @@ addEventListener('message',function(e){var d=e.data;if(!d||d.arcade!=='visible')
 myId=Live.me().id;LV=Live.watch(LIVE_NAMES,onLive);
 build(wantLayout());setMode(LNAME);applyCam();
 setTimeout(function(){if(!running&&document.visibilityState!=='hidden')resume(null);},60);
-window.__floor_dbg={live:function(m){onLive(m);},tables:function(){var o={};for(var k in TB){var T=TB[k];o[k]={seats:T.seats.length,taken:T.seats.filter(function(s){return s.occ;}).length,humans:T.humans.map(function(h){return h.name;})};}return o;},
+window.__floor_dbg={live:function(m){onLive(m);},bar:function(){return BAR.seats.map(function(se){return [Math.round(se.x),Math.round(se.y),se.a];});},seats:function(){var o={};for(var k in TB)o[k]=TB[k].seats.map(function(se){return [Math.round(se.x),Math.round(se.y),se.kind||se.t||'',se.a];});return o;},routeTo:function(k,i,fx,fy){var se=TB[k].seats[i];return {seat:[se.x,se.y],cy:centerY(se),pts:route({x:fx,y:fy},fy-1,seatPt(se),centerY(se))};},tables:function(){var o={};for(var k in TB){var T=TB[k];o[k]={seats:T.seats.length,taken:T.seats.filter(function(s){return s.occ;}).length,humans:T.humans.map(function(h){return h.name;})};}return o;},
   people:function(){return Object.keys(people).map(function(k){var p=people[k];return {id:p.id,kind:p.kind,name:p.name,walking:!!p.path,x:Math.round(p.x),y:Math.round(p.y)};});},
   layout:function(){return LNAME;},boxes:function(){var o={};for(var k in TB){var T=TB[k],b=T.geo.box;o[k]=[T.x+b[0]*T.s,T.y+b[1]*T.s,b[2]*T.s,b[3]*T.s];}return o;},svgEl:function(){return svg;},cam:function(){return cam;},go:function(id){go(TB[id]);},tick:lifeTick,win:bigWin,running:function(){return running;}};
 /* player photos: anyone who uploaded one shows as a round photo on the floor instead of a little figure */
